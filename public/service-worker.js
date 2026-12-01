@@ -2,7 +2,7 @@
  * Tidak menyimpan halaman, API, sesi, atau data akun ke cache.
  * Hanya aset statis yang di-cache agar aman untuk panel multi-user.
  */
-const CACHE_NAME = "ayasoft-static-v3"; // naikkan versi setiap ada perubahan aset agar cache lama dibuang
+const CACHE_NAME = "ayasoft-static-v4"; // naikkan versi setiap ada perubahan aset agar cache lama dibuang
 const STATIC_ASSETS = [
   "/assets/ayasoft-icon-192.png",
   "/assets/ayasoft-icon-512.png",
