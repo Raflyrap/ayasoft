@@ -68,27 +68,30 @@ function renderEmailShell({ title, introHtml, ctaText, ctaLink, noteHtml }) {
 </html>`;
 }
 
-// stage: 3 | 1 | 0
-function buildMail(stage, platform, expiresAt) {
+// stage: 3 (3 hari sebelum expired) | 0 (pas expired)
+function buildMail(stage, platform, expiresAt, name = "") {
   const label = PLATFORM_LABEL[platform] || platform;
+  const who = name ? esc(name) : "Pengguna";
   const when = new Date(expiresAt).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Jakarta" });
-  const title = stage === 0 ? "Paket Kamu Sudah Berakhir" : "Paket Kamu Akan Berakhir";
-  const badge = stage === 0 ? "EXPIRED" : "REMINDER";
+  const title = stage === 0
+    ? `Paket ${label} kamu sudah berakhir`
+    : `Paket ${label} berakhir 3 hari lagi`;
   const text = stage === 0
-    ? `Paket bot ${label} kamu sudah berakhir pada ${when}. Perpanjang sekarang agar bot aktif kembali dan database bot tidak hilang. Terima kasih!`
-    : `Paket bot ${label} kamu akan berakhir dalam ${stage} hari (${when}). Perpanjang sekarang agar bot tetap aktif dan database bot tidak hilang. Terima kasih!`;
-  const subject = stage === 0 ? `Paket ${label} kamu sudah berakhir` : `Paket ${label} kamu berakhir dalam ${stage} hari`;
-  const link = `${SITE_URL}/pricing.html`;
+    ? `Halo ${name || "Pengguna"},\n\nMasa aktif paket bot ${label} kamu telah berakhir pada ${when}. Perpanjang sekarang agar bot aktif kembali dan data tetap aman.`
+    : `Halo ${name || "Pengguna"},\n\nMasa aktif paket bot ${label} kamu akan berakhir dalam 3 hari (${when}). Perpanjang lebih awal supaya bot tetap jalan tanpa jeda.`;
+  const introHtml = stage === 0
+    ? `Halo <b>${who}</b>, masa aktif paket bot <b>${esc(label)}</b> kamu telah berakhir pada <b>${esc(when)}</b>. Perpanjang sekarang supaya bot aktif kembali dan data tidak terhapus.`
+    : `Halo <b>${who}</b>, masa aktif paket bot <b>${esc(label)}</b> kamu akan berakhir dalam <b>3 hari</b> (<b>${esc(when)}</b>). Perpanjang lebih awal agar bot tetap aktif tanpa jeda.`;
+  const subject = stage === 0
+    ? `Paket ${label} kamu sudah berakhir`
+    : `Pengingat: Paket ${label} berakhir 3 hari lagi`;
+  const link = `${SITE_URL}/pricing`;
   const html = renderEmailShell({
-    badge,
-    badgeBg: stage === 0 ? "#fee2e2" : "#eef2ff",
-    badgeColor: stage === 0 ? "#dc2626" : "#4f46e5",
     title,
-    introHtml: esc(text),
-    ctaText: "Perpanjang Sekarang",
+    introHtml,
+    ctaText: "Perpanjang Paket",
     ctaLink: link,
-    noteTitle: "Butuh bantuan?",
-    noteHtml: `Ada pertanyaan soal perpanjangan paket? <a href="${SITE_URL}/ticket.html" style="color:#4f46e5;font-weight:600;text-decoration:none">Hubungi tim CS AyaSoft</a>, kami siap membantu.`,
+    noteHtml: `Jika kamu sudah memperpanjang paket baru-baru ini, abaikan email ini. Butuh bantuan? Buka halaman <a href="${SITE_URL}/ticket" style="color:#4f46e5;text-decoration:none;font-weight:600">Ticket CS</a>.`,
   });
   return { subject, html, text: `${text}\n\nPerpanjang: ${link}` };
 }
@@ -195,9 +198,8 @@ async function sendMail(to, mail) {
 
 function stageFor(expiresAt, now) {
   const left = expiresAt - now;
-  if (left <= 0) return left > -7 * DAY ? 0 : null; // email "habis" hanya dalam 7 hari setelah berakhir
-  if (left <= 1 * DAY) return 1;
-  if (left <= 3 * DAY) return 3;
+  if (left <= 0) return left > -7 * DAY ? 0 : null; // pas expired (dalam 7 hari terakhir)
+  if (left <= 3 * DAY) return 3;                    // 3 hari sebelum expired
   return null;
 }
 
@@ -206,7 +208,7 @@ function stageFor(expiresAt, now) {
  *  - getUsers(): array user ({ id, email, ... })
  *  - getAccess(user, platform): { active, expiresAt } (pakai auth.getAccess)
  */
-function start({ dataDir, getUsers, getAccess, platforms = ["whatsapp", "telegram", "discord"], intervalMs = 3 * 3600 * 1000 }) {
+function start({ dataDir, getUsers, getAccess, platforms = ["whatsapp", "telegram", "discord"], intervalMs = 30 * 60 * 1000 }) {
   const file = path.join(dataDir, "expiry-email-sent.json");
   let sent = {};
   try { sent = JSON.parse(fs.readFileSync(file, "utf8")); } catch {}
@@ -225,8 +227,9 @@ function start({ dataDir, getUsers, getAccess, platforms = ["whatsapp", "telegra
         const key = `${u.id}:${p}:${a.expiresAt}:${stage}`;
         if (sent[key]) continue;
         try {
-          await sendMail(u.email, buildMail(stage, p, a.expiresAt));
+          await sendMail(u.email, buildMail(stage, p, a.expiresAt, u.name || ""));
           sent[key] = now; save();
+          console.log(`[expiryemail] terkirim (${stage === 0 ? "expired" : "H-3"}, ${p}) ke ${u.email}`);
         } catch (e) { console.error("[expiryemail]", u.email, e.message); }
       }
     }
