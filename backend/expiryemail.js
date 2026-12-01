@@ -16,46 +16,51 @@ function esc(s) { return String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<
 
 const LOGO_URL = `${SITE_URL}/assets/email-logo.png`;
 
-function renderEmailShell({ badge, badgeBg, badgeColor, title, introHtml, ctaText, ctaLink, noteTitle, noteHtml }) {
+function renderEmailShell({ title, introHtml, ctaText, ctaLink, noteHtml }) {
   return `<!doctype html>
 <html lang="id">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
-<body style="margin:0;padding:0;background:#eef2f7;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;color:#0f172a;-webkit-font-smoothing:antialiased">
-  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background:#eef2f7;padding:32px 14px">
+<body style="margin:0;padding:0;background:#f4f5f7;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#111827;-webkit-font-smoothing:antialiased">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background:#f4f5f7;padding:36px 16px">
     <tr>
       <td align="center">
-        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:540px;background:#ffffff;border-radius:20px;overflow:hidden;border:1px solid #e2e8f0;box-shadow:0 12px 32px rgba(15,23,42,.08)">
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:520px;background:#ffffff;border:1px solid #e5e7eb;border-radius:12px">
           <tr>
-            <td align="center" style="background:#0f1229;background-image:linear-gradient(135deg,#0f1229 0%,#1e1b4b 55%,#312e81 100%);padding:30px 28px 26px">
-              <img src="${LOGO_URL}" alt="AyaSoft" width="136" style="display:block;width:136px;max-width:100%;height:auto;border:0;margin:0 auto 12px">
-              <div style="font-size:20px;font-weight:800;letter-spacing:-.3px;color:#ffffff">Aya<span style="color:#a5b4fc">soft.</span></div>
-              <div style="font-size:12px;color:#c7d2fe;margin-top:4px;letter-spacing:.3px">Platform Bot WhatsApp, Telegram &amp; Discord</div>
+            <td style="padding:26px 32px 20px;border-bottom:1px solid #f1f5f9">
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+                <tr>
+                  <td style="vertical-align:middle">
+                    <img src="${LOGO_URL}" alt="AyaSoft" width="68" style="display:block;width:68px;height:auto;border:0">
+                  </td>
+                  <td align="right" style="vertical-align:middle;font-size:12px;color:#9ca3af;font-weight:500">
+                    ayasoft.my.id
+                  </td>
+                </tr>
+              </table>
             </td>
           </tr>
           <tr>
-            <td style="padding:32px 30px 28px">
-              <div style="text-align:center;margin-bottom:16px">
-                <span style="display:inline-block;background:${badgeBg};color:${badgeColor};font-size:11px;font-weight:700;letter-spacing:1.1px;padding:6px 14px;border-radius:999px;text-transform:uppercase">${badge}</span>
+            <td style="padding:28px 32px 30px">
+              <h1 style="margin:0 0 14px;font-size:20px;line-height:1.35;font-weight:700;color:#111827;letter-spacing:-.2px">${title}</h1>
+              <p style="margin:0 0 24px;font-size:14.5px;line-height:1.65;color:#374151">${introHtml}</p>
+              <div style="margin:0 0 26px">
+                <a href="${ctaLink}" style="display:inline-block;background:#111827;color:#ffffff;text-decoration:none;font-size:14px;font-weight:600;padding:12px 24px;border-radius:8px">${ctaText}</a>
               </div>
-              <h1 style="margin:0 0 12px;font-size:23px;line-height:1.3;font-weight:800;color:#0f172a;text-align:center">${title}</h1>
-              <p style="margin:0 0 26px;font-size:14.5px;line-height:1.7;color:#475569;text-align:center">${introHtml}</p>
-              <div style="text-align:center;margin:0 0 26px">
-                <a href="${ctaLink}" style="display:inline-block;background:#4f46e5;background-image:linear-gradient(135deg,#4f46e5,#7c3aed);color:#ffffff;text-decoration:none;font-size:14.5px;font-weight:700;padding:14px 34px;border-radius:12px;letter-spacing:.2px">${ctaText}</a>
-              </div>
-              <div style="background:#f8fafc;border:1px solid #e2e8f0;border-left:4px solid #4f46e5;border-radius:12px;padding:14px 16px;margin:0 0 22px">
-                <div style="font-size:13px;font-weight:700;color:#0f172a;margin-bottom:4px">${noteTitle}</div>
-                <div style="font-size:12.5px;line-height:1.6;color:#475569">${noteHtml}</div>
-              </div>
-              <div style="border-top:1px solid #f1f5f9;padding-top:16px;text-align:center">
-                <p style="margin:0 0 6px;font-size:12px;color:#64748b">Tombol tidak berfungsi? Salin &amp; buka tautan berikut di browser:</p>
+              <p style="margin:0 0 20px;font-size:13px;line-height:1.6;color:#6b7280">${noteHtml}</p>
+              <div style="border-top:1px solid #f1f5f9;padding-top:16px">
+                <p style="margin:0 0 4px;font-size:12px;color:#9ca3af">Atau salin tautan ini ke browser:</p>
                 <a href="${ctaLink}" style="font-size:12px;color:#4f46e5;word-break:break-all;text-decoration:none">${ctaLink}</a>
               </div>
             </td>
           </tr>
         </table>
-        <p style="margin:18px 0 0;font-size:11.5px;color:#64748b;text-align:center">
-          &copy; ${new Date().getFullYear()} AyaSoft &middot; <a href="${SITE_URL}" style="color:#4f46e5;text-decoration:none">ayasoft.my.id</a>
-        </p>
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:520px">
+          <tr>
+            <td style="padding:16px 4px 0;font-size:12px;color:#9ca3af">
+              &copy; ${new Date().getFullYear()} AyaSoft &middot; Email otomatis, tidak perlu dibalas.
+            </td>
+          </tr>
+        </table>
       </td>
     </tr>
   </table>
