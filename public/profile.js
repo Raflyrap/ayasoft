@@ -1,0 +1,154 @@
+// Foto profil bersama untuk semua halaman aplikasi.
+// Tanpa foto upload, avatar memakai inisial nama (warna tetap per nama).
+// Di halaman selain Setting, script ini juga mengisi nama dan email di popover profil.
+(function () {
+  var COLORS = ["#5b5ef4", "#7c3aed", "#db2777", "#e11d48", "#ea580c", "#16a34a", "#0891b2", "#2563eb"];
+
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  // Dua kata atau lebih: huruf pertama dua kata awal. Satu kata: dua huruf pertama.
+  function initials(name) {
+    var parts = String(name || "").trim().split(/\s+/).filter(Boolean);
+    if (!parts.length) return "?";
+    var chars = parts.length > 1 ? [Array.from(parts[0])[0], Array.from(parts[1])[0]] : Array.from(parts[0]).slice(0, 2);
+    return chars.join("").toUpperCase();
+  }
+  function colorOf(name) {
+    var h = 0, s = String(name || "");
+    for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+    return COLORS[h % COLORS.length];
+  }
+  // Isi HTML avatar: foto bila ada, kalau tidak lingkaran berisi inisial.
+  function html(name, url) {
+    if (url) return '<img alt="Foto profil" src="' + esc(url) + '" />';
+    var t = initials(name);
+    return '<svg class="ini-svg" viewBox="0 0 40 40" aria-label="' + esc(name || "Akun") + '">' +
+      '<rect width="40" height="40" fill="' + colorOf(name) + '"/>' +
+      '<text x="20" y="20" text-anchor="middle" dominant-baseline="central" fill="#fff" font-weight="700" ' +
+      'font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="' + (Array.from(t).length > 1 ? 16 : 19) + '">' + esc(t) + '</text></svg>';
+  }
+
+  var css = document.createElement("style");
+  css.textContent =
+    ".avatar-btn img,.avatar-box img{width:100%;height:100%;object-fit:cover;display:block}" +
+    ".avatar-btn svg.ini-svg{width:100%;height:100%}.avatar-box svg.ini-svg{width:100%;height:100%}";
+  document.head.appendChild(css);
+
+  window.AyaProfile = { initials: initials, html: html };
+
+  // Grup Sites tetap tampil; user yang belum pernah Nitro diberi tanda kunci.
+  function markSitesLocked() {
+    document.querySelectorAll("#drawer .nav-group").forEach(function (w) {
+      var t = w.querySelector(".nav-toggle span");
+      if (!t || t.textContent.trim() !== "Sites" || t.querySelector(".nav-lock")) return;
+      var tag = document.createElement("em");
+      tag.className = "nav-lock";
+      tag.textContent = "Nitro";
+      tag.style.cssText = "margin-left:8px;font-size:10px;font-style:normal;padding:2px 6px;border-radius:999px;background:rgba(139,92,246,.2);color:#c4a8ff;";
+      t.appendChild(tag);
+    });
+  }
+
+  // ----- Drawer: grup menu bisa dibuka satu per satu, dan kartu profil di bawah -----
+  function groupDrawer() {
+    var nav = document.querySelector("#drawer nav.nav");
+    if (!nav || nav.getAttribute("data-grouped")) return;
+    nav.setAttribute("data-grouped", "1");
+    var groups = [], lead = [], cur = null;
+    Array.prototype.slice.call(nav.children).forEach(function (el) {
+      if (el.classList.contains("nav-section")) { cur = { title: el.textContent.trim(), items: [] }; groups.push(cur); }
+      else if (cur) cur.items.push(el);
+      else lead.push(el);
+    });
+    nav.innerHTML = "";
+    lead.forEach(function (el) { nav.appendChild(el); });
+    groups.forEach(function (g) {
+      var wrap = document.createElement("div");
+      wrap.className = "nav-group";
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "nav-section nav-toggle";
+      btn.setAttribute("aria-expanded", "false");
+      btn.innerHTML = "<span></span><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m6 9 6 6 6-6\"/></svg>";
+      btn.firstChild.textContent = g.title;
+      var body = document.createElement("div");
+      body.className = "nav-items";
+      g.items.forEach(function (el) { body.appendChild(el); });
+      wrap.appendChild(btn);
+      wrap.appendChild(body);
+      nav.appendChild(wrap);
+    });
+    var wraps = Array.prototype.slice.call(nav.querySelectorAll(".nav-group"));
+    function setOpen(w, on) {
+      w.classList.toggle("open", on);
+      w.querySelector(".nav-toggle").setAttribute("aria-expanded", on ? "true" : "false");
+    }
+    var initial = wraps.filter(function (w) { return w.querySelector(".nav-link.active"); })[0] || wraps[0];
+    if (initial) setOpen(initial, true);
+    wraps.forEach(function (w) {
+      w.querySelector(".nav-toggle").addEventListener("click", function () {
+        var willOpen = !w.classList.contains("open");
+        wraps.forEach(function (x) { setOpen(x, false); });
+        if (willOpen) setOpen(w, true);
+      });
+    });
+  }
+
+  function buildDrawerFoot() {
+    var drawer = document.getElementById("drawer");
+    if (!drawer || drawer.querySelector(".drawer-foot")) return;
+    var foot = document.createElement("div");
+    foot.className = "drawer-foot";
+    foot.innerHTML = '<div class="drawer-av" aria-hidden="true"></div>' +
+      '<div class="drawer-who"><b>Akun</b><span>Memuat…</span></div>' +
+      '<button type="button" class="drawer-out" aria-label="Keluar"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button>';
+    drawer.appendChild(foot);
+    foot.querySelector(".drawer-out").addEventListener("click", function () {
+      fetch("/api/auth/logout", { method: "POST", keepalive: true }).finally(function () { location.href = "login"; });
+    });
+    fetch("/api/account/me").then(function (r) { return r.ok ? r.json() : null; }).then(function (me) {
+      if (!me) return;
+      foot.querySelector(".drawer-av").innerHTML = html(me.name, me.avatar);
+      foot.querySelector(".drawer-who b").textContent = me.name || "Akun";
+    }).catch(function () {});
+    fetch("/api/auth/me").then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+      if (!d || !d.user) return;
+      var a = d.user.access || {};
+      foot.querySelector(".drawer-who span").textContent = a.status === "paid" ? "Nitro" : "Free";
+      if (!d.user.everNitro) markSitesLocked();
+    }).catch(function () {});
+  }
+
+  // Saat drawer terbuka, halaman di belakangnya tidak ikut ter-scroll.
+  function lockWhileDrawerOpen() {
+    var drawer = document.getElementById("drawer");
+    if (!drawer || !window.MutationObserver) return;
+    var sync = function () { document.documentElement.classList.toggle("aya-lock", drawer.classList.contains("open")); };
+    new MutationObserver(sync).observe(drawer, { attributes: true, attributeFilter: ["class"] });
+    sync();
+  }
+
+  function initDrawer() { groupDrawer(); buildDrawerFoot(); lockWhileDrawerOpen(); }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initDrawer); else initDrawer();
+
+  // Halaman Setting mengatur avatar-nya sendiri (ada kotak foto besar).
+  if (document.getElementById("avatarBox")) return;
+
+  function apply(me) {
+    var btn = document.getElementById("avatarBtn");
+    if (btn) btn.innerHTML = html(me.name, me.avatar);
+    var who = document.querySelector("#profilePop .who");
+    if (who) {
+      var b = who.querySelector("b"), sp = who.querySelector("span");
+      if (b) b.textContent = me.name || "Akun";
+      if (sp) sp.textContent = me.email || "";
+    }
+  }
+  function init() {
+    fetch("/api/account/me").then(function (r) { return r.ok ? r.json() : null; }).then(function (me) { if (me) apply(me); }).catch(function () {});
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
+})();

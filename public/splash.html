@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="color-scheme" content="light">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="icon" href="/assets/ayasoft-icon-192.png">
+  <link rel="apple-touch-icon" href="/assets/ayasoft-icon-192.png">
+  <title>AYASOFT</title>
+  <script>
+  </script>
+  <script>
+    // Dibuka lewat browser biasa: langsung ke landing page sebelum logo sempat tampil.
+    // Splash hanya tampil saat aplikasi dibuka dari layar utama (mode standalone / PWA).
+    (function () {
+      var standalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+      if (!standalone) window.location.replace("/landing");
+    })();
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; margin: 0; }
+    body {
+      overflow: hidden;
+      background: #fff;
+      color: #252525;
+      font-family: Roboto, "Segoe UI", Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .splash {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-height: 100svh;
+      background: #fff;
+    }
+    .brand-mark {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 164px;
+      height: 164px;
+      transform: translate(-50%, -50%);
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: #08051f;
+      box-shadow: 0 2px 10px rgba(12, 8, 40, .08);
+      animation: appear .55s ease-out both;
+    }
+    .brand-mark img {
+      display: block;
+      width: 88%;
+      height: 88%;
+      object-fit: contain;
+    }
+    .brand-caption {
+      position: absolute;
+      left: 20px;
+      right: 20px;
+      bottom: max(6.2vh, calc(env(safe-area-inset-bottom) + 30px));
+      text-align: center;
+      color: #333;
+      font-size: clamp(17px, 4.5vw, 25px);
+      font-weight: 400;
+      letter-spacing: .1px;
+      white-space: nowrap;
+      animation: fade .8s ease-out .15s both;
+    }
+    @keyframes appear {
+      from { opacity: 0; transform: translate(-50%, -47%) scale(.94); }
+      to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    }
+    @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; }
+    }
+    /* Sembunyikan scrollbar. Halaman dan area yang bisa di-scroll tetap bisa digeser. */
+  html, body, * { scrollbar-width: none; -ms-overflow-style: none; }
+  *::-webkit-scrollbar { display: none; width: 0; height: 0; }
+</style>
+</head>
+<body>
+  <main class="splash" aria-label="Memuat AyaSoft">
+    <div class="brand-mark">
+      <img src="/assets/logo-ayasoft.png" alt="Logo AS AyaSoft">
+    </div>
+    <div class="brand-caption">AYASOFT - WhatsApp Bot Hosting</div>
+  </main>
+  <script>
+    (() => {
+      const startedAt = Date.now();
+      const MIN_SPLASH_MS = 1600;
+      let redirected = false;
+
+      function go(path) {
+        if (redirected) return;
+        redirected = true;
+        const remaining = Math.max(0, MIN_SPLASH_MS - (Date.now() - startedAt));
+        setTimeout(() => { window.location.replace(path); }, remaining);
+      }
+
+      fetch("/api/auth/me", {
+        method: "GET",
+        credentials: "same-origin",
+        cache: "no-store",
+        headers: { "Accept": "application/json" }
+      })
+      .then(response => go(response.ok ? "/dashboard" : "/login"))
+      .catch(() => go("/login"));
+
+      setTimeout(() => go("/login"), 9000);
+    })();
+  </script>
+</body>
+</html>

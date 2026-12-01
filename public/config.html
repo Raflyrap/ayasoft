@@ -1,0 +1,1083 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="theme-color" content="#ffffff" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<link rel="apple-touch-icon" href="/assets/ayasoft-icon-192.png" />
+
+<title>Config Bot | AyaSoft</title>
+<meta name="description" content="Config Bot - AyaSoft, panel manajemen bot WhatsApp." />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --brand-1: #5b5ef4;
+    --brand-2: #8b5cf6;
+    --bg: #0a0b13;
+    --surface: #11131d;
+    --surface-2: #161927;
+    --border: #232839;
+    --text: #f3f4fa;
+    --text-2: #c3c7da;
+    --muted: #7d8299;
+    --link: #8b8dff;
+    --green: #22c55e;
+    --amber: #d99a10;
+    --red: #e5483b;
+    --mint: #bbf7d0;
+    --peach: #fdd7cc;
+    --gold: #fde68a;
+    font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  body.light {
+    --bg: #f5f6fb;
+    --surface: #ffffff;
+    --surface-2: #f3f4fa;
+    --border: #e1e4ef;
+    --text: #151729;
+    --text-2: #3d4259;
+    --muted: #7a7f96;
+    --link: #5b5ef4;
+  }
+
+  html, body { min-height: 100%; }
+  body { background: var(--bg); color: var(--text); transition: background .3s, color .3s; }
+  button { font-family: inherit; }
+
+  /* ================= TOP BAR ================= */
+  .topbar {
+    position: sticky; top: 0; z-index: 30;
+    height: 64px;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 18px;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+  }
+  .top-right { display: flex; align-items: center; gap: 10px; position: relative; }
+  .icon-btn {
+    width: 40px; height: 40px; border-radius: 12px;
+    border: 1px solid var(--border); background: var(--surface);
+    color: var(--text-2); cursor: pointer;
+    display: grid; place-items: center;
+    transition: color .2s, border-color .2s, transform .15s;
+  }
+  .icon-btn:hover { color: var(--text); border-color: var(--brand-1); }
+  .icon-btn:active { transform: scale(.96); }
+  .icon-btn svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .icon-btn.plain { border: none; background: transparent; }
+
+  .avatar-btn {
+    width: 40px; height: 40px; border-radius: 50%;
+    border: 2px solid var(--border); background: #fff;
+    cursor: pointer; padding: 0; overflow: hidden;
+    display: grid; place-items: center;
+    transition: border-color .2s;
+  }
+  .avatar-btn:hover { border-color: var(--brand-1); }
+  .avatar-btn svg { width: 40px; height: 40px; }
+
+  /* ================= POPOVER ================= */
+  .popover {
+    position: absolute; top: 52px; right: 0;
+    width: 300px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    box-shadow: 0 20px 40px -12px rgba(0,0,0,.55);
+    z-index: 50;
+    display: none;
+    overflow: hidden;
+    animation: pop .18s ease;
+  }
+  .popover.open { display: block; }
+  .pop-head {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 14px 16px; border-bottom: 1px solid var(--border);
+  }
+  .pop-head strong { font-size: 14px; }
+  .pop-head .head-actions { display: flex; align-items: center; gap: 10px; }
+  .mark-read { font-size: 12px; color: var(--link); background: none; border: none; cursor: pointer; font-weight: 500; }
+  .mark-read:hover { text-decoration: underline; }
+  .close { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 18px; line-height: 1; padding: 2px 4px; }
+  .notif { padding: 14px 16px; }
+  .notif h4 { font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+  .notif p { font-size: 12px; line-height: 1.6; color: var(--muted); margin-bottom: 8px; }
+  .notif .time { font-size: 11px; color: var(--muted); }
+
+  .profile-menu { width: 230px; padding: 6px 0; right: 0; }
+  .profile-menu .who { padding: 12px 16px 10px; border-bottom: 1px solid var(--border); margin-bottom: 6px; }
+  .profile-menu .who b { display: block; font-size: 13px; }
+  .profile-menu .who span { font-size: 11px; color: var(--muted); }
+  .pm-item {
+    width: 100%; display: flex; align-items: center; gap: 11px;
+    padding: 10px 16px; background: none; border: none; cursor: pointer;
+    font-size: 13px; color: var(--text-2); text-align: left;
+    transition: background .15s, color .15s;
+  }
+  .pm-item:hover { background: var(--surface-2); color: var(--text); }
+  .pm-item svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+  .pm-item.danger { color: var(--red); }
+
+  /* ================= DRAWER SIDEBAR ================= */
+  .overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,.5);
+    opacity: 0; pointer-events: none; transition: opacity .25s; z-index: 40;
+  }
+  .overlay.open { opacity: 1; pointer-events: auto; }
+  .drawer {
+    position: fixed; top: 0; left: 0; bottom: 0;
+    width: 260px; max-width: 82vw;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    transform: translateX(-100%);
+    transition: transform .28s ease;
+    z-index: 45;
+    display: flex; flex-direction: column;
+  }
+  .drawer.open { transform: translateX(0); }
+  .drawer-logo {
+    height: 64px; display: flex; align-items: center; gap: 10px;
+    padding: 0 20px; font-size: 18px; font-weight: 700; letter-spacing: -.01em;
+    border-bottom: 1px solid var(--border);
+  }
+  .drawer-logo svg { width: 26px; height: 26px; }
+  .drawer-logo img { width: 52px; height: 52px; object-fit: contain; flex-shrink: 0; }
+  .drawer-logo em { font-style: normal; color: var(--brand-1); }
+  .nav { flex: 1; overflow-y: auto; padding: 14px 12px 24px; }
+  .nav-section { font-size: 11px; font-weight: 600; letter-spacing: .06em; color: var(--muted); padding: 16px 12px 8px; text-transform: uppercase; }
+  .nav-link {
+    position: relative; display: flex; align-items: center; gap: 12px;
+    padding: 10px 12px; border-radius: 10px;
+    font-size: 14px; color: var(--text-2); text-decoration: none;
+    transition: background .15s, color .15s;
+  }
+  .nav-link:hover { background: var(--surface-2); color: var(--text); }
+  .nav-link svg { width: 17px; height: 17px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+  .nav-link.active { background: rgba(91,94,244,.16); color: #b3b5ff; font-weight: 500; }
+  .nav-link.active::after {
+    content: ""; position: absolute; right: -12px; top: 8px; bottom: 8px;
+    width: 3px; border-radius: 3px; background: var(--brand-1);
+  }
+  .beta {
+    margin-left: auto;
+    font-size: 9px; font-weight: 700; letter-spacing: .04em;
+    padding: 2px 6px; border-radius: 5px;
+    background: rgba(245,158,11,.18); color: #f59e0b;
+  }
+
+  /* ================= MAIN ================= */
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 16px 16px 60px; display: grid; gap: 14px; }
+  .stats { display: grid; grid-template-columns: 1fr; gap: 12px; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    animation: rise .45s ease both;
+  }
+  .stat { padding: 18px; display: flex; justify-content: space-between; align-items: center; }
+  .stat-label { font-size: 13px; color: var(--muted); margin-bottom: 8px; }
+  .stat-value { font-size: 22px; font-weight: 700; letter-spacing: -.01em; display: flex; align-items: center; gap: 9px; }
+  .stat-icon {
+    width: 46px; height: 46px; border-radius: 12px; flex-shrink: 0;
+    display: grid; place-items: center;
+  }
+  .stat-icon svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .ic-status { background: rgba(91,94,244,.18); color: #8f93ff; }
+  .ic-date   { background: var(--peach); color: #e0654a; }
+  .ic-time   { background: var(--mint); color: #16a34a; }
+  .ic-role   { background: var(--gold); color: #d69e2e; }
+
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--muted); flex-shrink: 0; }
+  .dot.online { background: var(--green); animation: pulse 1.8s infinite; }
+  .dot.connecting { background: #f0a500; animation: pulse 1s infinite; }
+
+  /* ---------- Terminal ---------- */
+  .terminal { overflow: hidden; }
+  .term-head {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 14px;
+    background: var(--surface-2);
+    border-bottom: 1px solid var(--border);
+    font-family: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+    font-size: 11.5px; color: var(--muted);
+  }
+  .traffic { display: flex; gap: 6px; }
+  .traffic span { width: 10px; height: 10px; border-radius: 50%; }
+  .traffic span:nth-child(1) { background: #ff5f57; }
+  .traffic span:nth-child(2) { background: #febc2e; }
+  .traffic span:nth-child(3) { background: #28c840; }
+  .term-title { flex: 1; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .live { display: inline-flex; align-items: center; gap: 6px; color: var(--green); }
+  .live::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--green); }
+  .clear-btn {
+    font: inherit; font-size: 11px; color: var(--muted);
+    background: transparent; border: 1px solid var(--border);
+    border-radius: 6px; padding: 3px 9px; cursor: pointer;
+  }
+  .clear-btn:hover { color: var(--text); }
+  .term-body {
+    max-height: 110px; overflow-y: auto; padding: 12px 14px;
+    background: #0d0f18;
+    font-family: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+    font-size: 12px; line-height: 1.7; color: #a7f3d0;
+  }
+  .term-body .line { white-space: pre-wrap; word-break: break-word; }
+  .term-body .ts { color: #6b7394; }
+  .term-body .prompt { color: #a7f3d0; }
+  .term-body .muted { color: #6b7394; }
+  .term-body .warn { color: #fcd34d; }
+  .term-body .err { color: #fca5a5; }
+
+  /* ---------- Kontrol Bot ---------- */
+  .section-head { padding: 18px 20px 16px; border-bottom: 1px solid var(--border); }
+  .section-head h3 { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
+  .section-head p { font-size: 13px; color: var(--muted); }
+  .section-body { padding: 20px; }
+
+  .placeholder {
+    min-height: 110px; border: 1.5px dashed var(--border); border-radius: 14px;
+    display: grid; place-items: center; text-align: center;
+    color: var(--muted); font-size: 14px; padding: 20px;
+  }
+  .online-note {
+    min-height: 110px; border: 1.5px dashed var(--border); border-radius: 14px;
+    display: grid; place-items: center; text-align: center;
+    color: var(--muted); font-size: 14px; padding: 20px; line-height: 1.6;
+  }
+  .qr-box {
+    width: 100%; max-width: 260px; aspect-ratio: 1; margin: 0 auto;
+    background: #fff; border-radius: 16px; padding: 14px;
+    display: grid; place-items: center;
+  }
+  .qr-box svg { width: 100%; height: 100%; }
+  .link-btn {
+    display: block; width: 100%; margin-top: 16px; text-align: center;
+    font-size: 13px; color: var(--link); background: none; border: none; cursor: pointer;
+  }
+  .link-btn:hover { text-decoration: underline; }
+
+  .field-label { font-size: 13px; color: var(--text-2); margin-bottom: 8px; display: block; }
+  .field-label .req { color: #f87171; }
+  .input {
+    width: 100%; height: 46px; padding: 0 14px;
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px;
+    color: var(--text); font-size: 14px; outline: none;
+    transition: border-color .2s, box-shadow .2s;
+  }
+  .input:focus { border-color: var(--brand-1); box-shadow: 0 0 0 4px rgba(91,94,244,.18); }
+
+  .btn-main {
+    width: 100%; height: 46px; margin-top: 12px; border: none; border-radius: 10px;
+    background: #6b6fee; color: #fff; font-size: 14px; font-weight: 600; cursor: pointer;
+    box-shadow: 0 10px 22px -12px rgba(107,111,238,.7);
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    transition: filter .2s, transform .15s;
+  }
+  .btn-main:hover { filter: brightness(1.06); }
+  .btn-main:active { transform: scale(.99); }
+  .btn-main:disabled { opacity: .7; cursor: wait; }
+  .spin { width: 14px; height: 14px; border: 2px solid rgba(255,255,255,.35); border-top-color: #fff; border-radius: 50%; animation: spin .8s linear infinite; }
+
+  .pair-label { font-size: 13px; color: var(--text-2); margin-bottom: 12px; display: block; }
+  .code-row { display: flex; justify-content: center; align-items: center; gap: 6px; margin-bottom: 14px; flex-wrap: wrap; }
+  .code-box {
+    width: 36px; height: 44px; border-radius: 9px;
+    background: var(--surface-2); border: 1px solid var(--border);
+    display: grid; place-items: center;
+    font-family: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+    font-size: 18px; font-weight: 700;
+    animation: rise .35s ease both;
+  }
+  .code-sep { color: var(--muted); font-weight: 700; margin: 0 2px; }
+  .pair-help { font-size: 12.5px; color: var(--muted); text-align: center; line-height: 1.6; }
+
+  .controls {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+    margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--border);
+  }
+  .ctl {
+    height: 44px; border: none; border-radius: 10px; color: #fff;
+    font-size: 14px; font-weight: 600; cursor: pointer;
+    transition: transform .15s, opacity .2s, filter .2s;
+  }
+  .ctl:hover:not(:disabled) { filter: brightness(1.08); }
+  .ctl:active:not(:disabled) { transform: scale(.98); }
+  .ctl:disabled { opacity: .4; cursor: not-allowed; }
+  .ctl-start { background: var(--green); }
+  .ctl-stop  { background: var(--amber); }
+  .ctl-del   { background: var(--red); }
+
+  /* ---------- FAQ ---------- */
+  .faq-wrap { padding: 4px 20px 20px; }
+  .faq-q {
+    width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    padding: 16px 18px; margin-top: 12px; background: var(--surface-2); border: 1px solid var(--border);
+    border-radius: 12px; cursor: pointer;
+    color: var(--text); font-size: 14px; font-weight: 600; text-align: left; line-height: 1.4;
+    transition: border-color .2s;
+  }
+  .faq-q:hover { border-color: var(--brand-1); }
+  .chev { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2; flex-shrink: 0; transition: transform .25s; color: var(--muted); }
+  .faq-item.open .chev { transform: rotate(180deg); }
+  .faq-a { max-height: 0; overflow: hidden; transition: max-height .3s ease; padding: 0 18px; font-size: 13.5px; line-height: 1.7; color: var(--text-2); }
+  .faq-item.open .faq-a { max-height: 400px; padding: 12px 18px 14px; }
+  .faq-a ol { padding-left: 18px; }
+  .faq-a li { margin-bottom: 8px; }
+  .faq-a b { color: var(--text); font-weight: 600; }
+
+  /* ---------- Layar lebar ---------- */
+  @media (min-width: 760px) {
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .wrap { padding: 22px 28px 60px; }
+    .popover { width: 320px; }
+  }
+
+  /* ---------- Animasi ---------- */
+  @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  @keyframes pop { from { opacity: 0; transform: translateY(-6px) scale(.98); } to { opacity: 1; transform: none; } }
+  @keyframes pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(34,197,94,.45); } 70% { box-shadow: 0 0 0 7px rgba(34,197,94,0); } }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ================= HALAMAN CONFIG ================= */
+  .page-head { padding: 6px 2px 2px; }
+  .page-head h1 { font-size: 26px; font-weight: 700; letter-spacing: -.02em; margin-bottom: 6px; }
+  .page-head p { font-size: 13.5px; color: var(--muted); line-height: 1.6; }
+
+  .cfg-card { padding: 0; }
+  .cfg-card .section-body { padding: 18px 20px 20px; }
+  .cfg-card .section-head h3 { font-size: 16px; }
+  .cfg-card .section-head p { line-height: 1.5; }
+
+  .field { margin-bottom: 18px; }
+  .field:last-child { margin-bottom: 0; }
+  .flabel { display: block; font-size: 13px; color: var(--text-2); margin-bottom: 8px; font-weight: 500; }
+  .flabel .req { color: #f87171; margin-left: 2px; }
+  .hint { font-size: 12px; line-height: 1.6; color: var(--muted); margin-top: 7px; }
+  .hint b { color: var(--text-2); font-weight: 600; }
+  .input.invalid { border-color: #ef4444; box-shadow: 0 0 0 3px rgba(239,68,68,.15); }
+  .input::placeholder { color: var(--muted); opacity: .75; }
+
+  .seg { display: flex; gap: 6px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 4px; width: fit-content; max-width: 100%; }
+  .seg button {
+    flex: 0 0 auto; border: none; background: transparent; color: var(--muted);
+    font-size: 13px; font-weight: 500; padding: 8px 14px; border-radius: 9px; cursor: pointer;
+    transition: background .2s, color .2s;
+  }
+  .seg button:hover { color: var(--text); }
+  .seg button.on { background: #6b6fee; color: #fff; box-shadow: 0 6px 14px -8px rgba(107,111,238,.8); }
+
+  .chk-row { display: flex; gap: 12px; align-items: flex-start; cursor: pointer; padding: 10px 0; }
+  .chk-row + .chk-row { border-top: 1px solid var(--border); }
+  .chk-row .chk-title { font-size: 14px; font-weight: 500; color: var(--text); margin-bottom: 2px; }
+  .chk-row .hint { margin-top: 3px; }
+  .chk {
+    appearance: none; -webkit-appearance: none; flex-shrink: 0;
+    width: 18px; height: 18px; margin-top: 2px;
+    border: 1.5px solid var(--border); border-radius: 5px; background: var(--surface-2); cursor: pointer;
+    display: grid; place-items: center; transition: all .2s;
+  }
+  .chk:hover { border-color: #6b6fee; }
+  .chk:checked { background: #6b6fee; border-color: #6b6fee; }
+  .chk:checked::after {
+    content: ""; width: 5px; height: 9px; border: solid #fff; border-width: 0 2px 2px 0;
+    transform: rotate(45deg) translate(-1px, -1px);
+  }
+  .chk-sub { margin-top: 8px; }
+  .chk-sub .chk-row:first-child { border-top: none; }
+
+  .sub-panel {
+    margin-top: 16px; padding: 16px; border-radius: 12px;
+    background: var(--surface-2); border: 1px solid var(--border);
+    display: none;
+  }
+  .sub-panel.open { display: block; animation: rise .3s ease both; }
+
+  .count-pill {
+    font-size: 11.5px; font-weight: 600; padding: 4px 10px; border-radius: 999px;
+    background: rgba(91,94,244,.16); color: #a3a6ff; white-space: nowrap;
+  }
+  .section-head .row-h { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+
+  .owner-empty {
+    border: 1.5px dashed var(--border); border-radius: 14px; padding: 28px 18px;
+    text-align: center; color: var(--muted);
+  }
+  .owner-empty .ico {
+    width: 44px; height: 44px; border-radius: 12px; margin: 0 auto 12px;
+    background: var(--surface-2); display: grid; place-items: center; color: var(--muted);
+  }
+  .owner-empty .ico svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .owner-empty strong { display: block; color: var(--text); font-size: 14px; margin-bottom: 6px; }
+  .owner-empty p { font-size: 12px; line-height: 1.6; margin-bottom: 14px; }
+
+  .btn-ghost {
+    height: 36px; padding: 0 14px; border-radius: 10px; cursor: pointer;
+    border: 1px solid rgba(91,94,244,.45); background: rgba(91,94,244,.1); color: #a3a6ff;
+    font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px;
+    transition: background .2s, border-color .2s;
+  }
+  .btn-ghost:hover { background: rgba(91,94,244,.2); border-color: #6b6fee; }
+  .btn-ghost:disabled { opacity: .4; cursor: not-allowed; }
+  .btn-ghost svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 2.4; stroke-linecap: round; }
+
+  .owner-list { display: grid; gap: 12px; }
+  .owner-item {
+    border: 1px solid var(--border); border-radius: 14px; padding: 14px; background: var(--surface-2);
+    animation: rise .3s ease both;
+  }
+  .owner-item .field { margin-bottom: 12px; }
+  .owner-item .field:last-of-type { margin-bottom: 0; }
+  .btn-remove {
+    width: 100%; height: 38px; margin-top: 12px; border-radius: 10px; cursor: pointer;
+    border: 1px solid rgba(239,68,68,.5); background: rgba(239,68,68,.08); color: #f87171;
+    font-size: 13px; font-weight: 600;
+  }
+  .btn-remove:hover { background: rgba(239,68,68,.16); }
+
+  .prefix-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+
+  /* ---------- Sticky footer ---------- */
+  .savebar {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 35;
+    display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+    background: color-mix(in srgb, var(--bg) 92%, transparent);
+    backdrop-filter: blur(10px);
+    border-top: 1px solid var(--border);
+  }
+  .savebar small { font-size: 12px; color: var(--muted); }
+  body { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+  .savebar small span { color: #f87171; }
+  /* Desktop: bar sejajar dengan lebar konten, tidak melebar penuh layar */
+  @media (min-width: 1024px) {
+    body .savebar { left: calc(260px + max(0px, (100vw - 260px - 1100px) / 2) + 28px) !important; right: auto !important;
+      width: calc(min(1100px, 100vw - 260px) - 56px) !important; transform: none !important; padding-left: 22px !important; padding-right: 22px !important; }
+  }
+  /* Jarak bar simpan ke kartu terakhir: ruang bawah dihitung dari tinggi bar */
+  body { padding-bottom: 0 !important; }
+  body .wrap { padding-bottom: calc(94px + env(safe-area-inset-bottom, 0px)) !important; }
+  .btn-save {
+    height: 42px; padding: 0 22px; border: none; border-radius: 12px; cursor: pointer;
+    background: #6b6fee; color: #fff; font-size: 14px; font-weight: 600;
+    box-shadow: 0 10px 22px -12px rgba(107,111,238,.8);
+    transition: filter .2s, transform .15s;
+  }
+  .btn-save:hover { filter: brightness(1.07); }
+  .btn-save:active { transform: scale(.98); }
+
+  .toast {
+    position: fixed; left: 50%; bottom: 84px; transform: translateX(-50%) translateY(10px);
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    padding: 11px 16px; font-size: 13px; color: var(--text);
+    box-shadow: 0 16px 34px -12px rgba(0,0,0,.6);
+    opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s; z-index: 60;
+    max-width: calc(100vw - 32px);
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .toast.err { border-color: rgba(239,68,68,.5); color: #fca5a5; }
+  .toast.ok { border-color: rgba(34,197,94,.45); color: #86efac; }
+
+  .wrap { padding-bottom: 110px; }
+
+  /* Bot Telegram & Discord */
+  .plat-row { display:flex; gap:8px; align-items:stretch; }
+  .plat-row .input { flex:1; min-width:0; }
+  .plat-pill { display:inline-block; padding:3px 10px; border-radius:999px; font-size:12px; font-weight:600; border:1px solid var(--border); color:var(--muted); }
+  .plat-pill.online { color:var(--green); border-color:rgba(34,197,94,.45); }
+  .plat-pill.connecting { color:var(--amber); border-color:rgba(217,154,16,.45); }
+  .plat-pill.error { color:var(--red); border-color:rgba(229,72,59,.45); }
+  .plat-err { color:var(--red); font-size:13px; margin-top:8px; line-height:1.5; }
+  .plat-actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:14px; }
+  .plat-log { margin-top:12px; font-size:12px; color:var(--muted); line-height:1.7; max-height:120px; overflow:auto; }
+  .plat-steps { font-size:12.5px; line-height:1.7; color:var(--muted); margin:6px 0 0 18px; }
+  .plat-steps b { color:var(--text-2); font-weight:600; }
+  /* Sembunyikan scrollbar. Halaman dan area yang bisa di-scroll tetap bisa digeser. */
+  html, body, * { scrollbar-width: none; -ms-overflow-style: none; }
+  *::-webkit-scrollbar { display: none; width: 0; height: 0; }
+</style>
+<script id="ayaNotifScript">
+(function () {
+  function box() {
+    var b = document.getElementById("ayaNotifs");
+    if (!b) { b = document.createElement("div"); b.id = "ayaNotifs"; b.setAttribute("aria-live", "polite"); b.style.cssText = "position:fixed;top:0;left:0;right:0;z-index:99999;display:flex;flex-direction:column;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top,0px) + 12px) 12px 0;pointer-events:none"; (document.body || document.documentElement).appendChild(b); }
+    return b;
+  }
+  window.ayaNotify = function (msg, kind) {
+    var err = kind === "err" || kind === "error";
+    var el = document.createElement("div");
+    el.className = "aya-notif " + (err ? "err" : "ok");
+    el.setAttribute("role", err ? "alert" : "status");
+    var ico = document.createElement("span"); ico.className = "ico"; ico.textContent = err ? "!" : "\u2713";
+    var tx = document.createElement("span"); tx.className = "msg"; tx.textContent = String(msg == null ? "" : msg);
+    var cl = document.createElement("button"); cl.className = "cls"; cl.type = "button"; cl.setAttribute("aria-label", "Tutup"); cl.textContent = "\u00d7";
+    el.appendChild(ico); el.appendChild(tx); el.appendChild(cl);
+    var b = box(); b.prepend(el);
+    while (b.children.length > 3) b.lastChild.remove();
+    requestAnimationFrame(function () { el.classList.add("show"); });
+    var done = false;
+    function close() { if (done) return; done = true; el.classList.remove("show"); setTimeout(function () { el.remove(); }, 260); }
+    cl.addEventListener("click", close);
+    setTimeout(close, err ? 4500 : 3200);
+  };
+})();
+</script>
+<style id="ayaNavStyle">
+  .nav-link.soon { opacity: .55; cursor: default; }
+  .nav-link.soon:hover { background: transparent; color: inherit; }
+  .nav-link.soon::after { content: "Segera"; margin-left: auto; font-size: 9.5px; font-weight: 600; letter-spacing: .02em; padding: 2px 7px; border-radius: 999px; background: var(--surface-2); color: var(--muted); }
+  .nav-link.soon .beta { margin-left: auto; }
+  .nav-link.soon .beta + * { display: none; }
+  .nav-link.soon:has(.beta)::after { margin-left: 8px; }
+  .drawer-logo { cursor: pointer; }
+  /* ===== Aksesibilitas, performa, dan polesan modern ===== */
+  html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+  body { -webkit-tap-highlight-color: transparent; text-rendering: optimizeLegibility; }
+  h1, h2, h3 { text-wrap: balance; }
+  :focus-visible { outline: 2px solid var(--link, #8b8dff); outline-offset: 2px; border-radius: 8px; }
+  button, .icon-btn, .avatar-btn { touch-action: manipulation; }
+  .icon-btn, .avatar-btn { min-width: 40px; min-height: 40px; }
+  .skip-link { position: absolute; left: 12px; top: -48px; z-index: 100; background: #5b5ef4; color: #fff; padding: 10px 14px; border-radius: 10px; text-decoration: none; transition: top .2s; }
+  .skip-link:focus { top: 12px; }
+  .faq-item { content-visibility: auto; contain-intrinsic-size: auto 72px; }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  }
+</style>
+<script id="ayaNavScript">
+/* Navigasi seragam: menu profil, tombol Keluar, logo, dan item menu yang belum tersedia */
+document.addEventListener("click", function (e) {
+  var soon = e.target.closest(".nav-link.soon");
+  if (soon) { e.preventDefault(); return; }
+  var logo = e.target.closest(".drawer-logo");
+  if (logo) { location.href = "dashboard"; return; }
+  var it = e.target.closest(".pm-item");
+  if (!it) return;
+  var map = { profile: "setting", pricing: "pricing", faq: "faq", keluar: "login" };
+  var key = it.textContent.trim().toLowerCase();
+  if (map[key]) location.href = map[key];
+});
+</script>
+<link rel="stylesheet" href="soft-ui.css" />
+<script src="theme-wipe.js" defer></script>
+<script src="soft-theme.js" defer></script>
+</head>
+<body>
+
+<!-- ===== Top bar ===== -->
+<a class="skip-link" href="#main">Lewati ke konten</a>
+<header class="topbar">
+  <button class="icon-btn plain" id="menuBtn" aria-label="Menu" aria-controls="drawer" aria-expanded="false">
+    <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+  </button>
+
+  <div class="top-right">
+    <button class="icon-btn" id="bellBtn" aria-label="Notifikasi" aria-haspopup="true" aria-expanded="false">
+      <svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+    </button>
+
+    <div class="popover" id="notifPop">
+      <div class="pop-head">
+        <strong>Notifikasi</strong>
+        <div class="head-actions">
+          <button class="mark-read" id="markRead">Tandai sudah dibaca</button>
+          <button class="close" id="closeNotif" aria-label="Tutup">×</button>
+        </div>
+      </div>
+      <div class="notif">
+        <h4>UI baru di dashboard</h4>
+        <p>Tampilan dashboard baru saja diperbarui. Lebih bersih, responsif, dan dark mode lengkap. Selamat menjelajah!</p>
+        <span class="time" id="notifTime">baru</span>
+      </div>
+    </div>
+
+    <button class="icon-btn" id="themeBtn" aria-label="Ganti tema">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+    </button>
+
+    <button class="avatar-btn" id="avatarBtn" aria-label="Profil" aria-haspopup="true" aria-expanded="false">
+      <img src="/assets/logo-ayasoft.png" alt="" style="width:100%;height:100%;object-fit:cover;display:block;background:#fff" />
+    </button>
+
+    <div class="popover profile-menu" id="profilePop">
+      <div class="who">
+        <b>Nara Store</b>
+        <span>email@kamu.com</span>
+      </div>
+      <button class="pm-item" onclick="location.href='setting'"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Profile</button>
+      <button class="pm-item"><svg viewBox="0 0 24 24"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>Pricing</button>
+      <button class="pm-item"><svg viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>FAQ</button>
+      <button class="pm-item danger"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>Keluar</button>
+    </div>
+  </div>
+</header>
+
+<!-- ===== Drawer sidebar ===== -->
+<div class="overlay" id="overlay"></div>
+<aside class="drawer" id="drawer">
+  <div class="drawer-logo"><img src="/assets/logo-ayasoft.png" alt="" width="52" height="52" /><span>Aya<em>soft.</em></span>
+  </div>
+  <nav class="nav" aria-label="Menu utama">
+    <div class="nav-section">Utama</div>
+    <a class="nav-link" href="dashboard"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Dashboard</a>
+    <a class="nav-link" href="pricing"><svg viewBox="0 0 24 24"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>Pricing</a>
+    <a class="nav-link" href="faq"><svg viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>FAQ's</a>
+    <a class="nav-link" href="changelog"><svg viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>Changelog</a>
+
+    <div class="nav-section">Platform</div>
+    <a class="nav-link" href="telegram"><svg viewBox="0 0 24 24"><path d="m22 2-11 11M22 2l-7 20-4-9-9-4z"/></svg>Bot Telegram</a>
+    <a class="nav-link" href="discord"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="4"/><circle cx="9" cy="12" r="1.2"/><circle cx="15" cy="12" r="1.2"/></svg>Bot Discord</a>
+    <div class="nav-section">Bot WhatsApp</div>
+    <a class="nav-link active" href="config"><svg viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></svg>Config</a>
+    <a class="nav-link" href="bot-tambahan"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>Bot tambahan</a>
+    <a class="nav-link" href="mess"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Mess</a>
+    <a class="nav-link" href="command"><svg viewBox="0 0 24 24"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></svg>Command</a>
+    <a class="nav-link" href="galeri"><svg viewBox="0 0 24 24"><path d="M22 3H2l8 9.46V19l4 2v-8.54z"/></svg>Filter Command</a>
+    <a class="nav-link" href="script"><svg viewBox="0 0 24 24"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></svg>Script</a>
+    <a class="nav-link" href="galeri"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg>Galeri Script</a>
+    <a class="nav-link" href="menu"><svg viewBox="0 0 24 24"><path d="M12 2 2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>Menu</a>
+    <a class="nav-link" href="statistik"><svg viewBox="0 0 24 24"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>Statistik</a>
+    <a class="nav-link soon" href="#" aria-disabled="true" tabindex="-1"><svg viewBox="0 0 24 24"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg>Catalog</a>
+
+    <div class="nav-section">Bot Telegram</div>
+    <a class="nav-link" href="config-telegram"><svg viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></svg>Config</a>
+    <a class="nav-link" href="menu-telegram"><svg viewBox="0 0 24 24"><path d="M12 2 2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>Menu Telegram</a>
+    <a class="nav-link soon" href="#" aria-disabled="true" tabindex="-1"><svg viewBox="0 0 24 24"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></svg>Command Telegram</a>
+    <a class="nav-link soon" href="#" aria-disabled="true" tabindex="-1"><svg viewBox="0 0 24 24"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></svg>Script Telegram</a>
+    <a class="nav-link" href="galeri"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg>Galeri Script</a>
+
+    <div class="nav-section">Bot Discord</div>
+    <a class="nav-link" href="config-discord"><svg viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></svg>Config</a>
+    <a class="nav-link" href="menu-discord"><svg viewBox="0 0 24 24"><path d="M12 2 2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>Menu Discord</a>
+    <a class="nav-link soon" href="#" aria-disabled="true" tabindex="-1"><svg viewBox="0 0 24 24"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></svg>Command Discord</a>
+    <a class="nav-link soon" href="#" aria-disabled="true" tabindex="-1"><svg viewBox="0 0 24 24"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></svg>Script Discord</a>
+    <a class="nav-link" href="galeri"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg>Galeri Script</a>
+
+    <div class="nav-section">Sites</div>
+    <a class="nav-link" href="sites"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></svg>Sites<span class="beta">BETA</span></a>
+<div class="nav-section">Akun</div>
+    <a class="nav-link" href="setting"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Setting</a>
+    <a class="nav-link" href="ticket"><svg viewBox="0 0 24 24"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2z"/></svg>Ticket</a>
+    <a class="nav-link" href="invoices"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M16 13H8M16 17H8"/></svg>Invoice</a>
+    <a class="nav-link" href="affiliate"><svg viewBox="0 0 24 24"><circle cx="9" cy="7" r="4"/><path d="M17 11l2 2 4-4M3 21a6 6 0 0 1 12 0"/></svg>Affiliate</a>
+  </nav>
+</aside>
+
+
+<main class="wrap" id="main" tabindex="-1">
+
+  <div class="page-head">
+    <h1>Config Bot</h1>
+    <p>Atur identitas, batas, dan perilaku bot WhatsApp kamu. Hover atau baca penjelasan tiap field kalau bingung.</p>
+  </div>
+
+  <!-- Identitas Bot -->
+  <div class="card cfg-card" style="animation-delay:.02s">
+    <div class="section-head">
+      <h3>Identitas Bot</h3>
+      <p>Nama dan branding yang muncul di pesan dan sticker.</p>
+    </div>
+    <div class="section-body">
+      <div class="field">
+  <label class="flabel" for="botName">Nama Bot<span class="req">*</span></label>
+  <input class="input" id="botName" type="text" placeholder="Contoh: Aya Bot" value=""  />
+  <p class="hint">Nama yang bot pakai saat menyapa user. Muncul di greeting message dan beberapa template.</p>
+</div>
+      <div class="field">
+  <label class="flabel" for="packname">Packname Sticker<span class="req">*</span></label>
+  <input class="input" id="packname" type="text" placeholder="Contoh: AyaSoft" value=""  />
+  <p class="hint">Nama "pack" yang muncul di info sticker (tap &amp; hold sticker → lihat info). Cocok buat branding channel atau toko kamu.</p>
+</div>
+      <div class="field">
+  <label class="flabel" for="author">Author Sticker<span class="req">*</span></label>
+  <input class="input" id="author" type="text" placeholder="Contoh: Aya Team" value=""  />
+  <p class="hint">Nama pembuat yang muncul di sticker, biasanya nama kamu atau brand.</p>
+</div>
+      <div class="field">
+  <label class="flabel" for="footer">Footer Text</label>
+  <input class="input" id="footer" type="text" placeholder="Contoh: powered by AyaSoft" value=""  />
+  <p class="hint">Teks kecil yang muncul di bawah pesan menu bot. Cocok buat tagline atau credit.</p>
+</div>
+    </div>
+  </div>
+
+  <!-- Limit & Balance -->
+  <div class="card cfg-card" style="animation-delay:.06s">
+    <div class="section-head">
+      <h3>Limit &amp; Balance</h3>
+      <p>Batas pemakaian harian dan biaya tiap aksi.</p>
+    </div>
+    <div class="section-body">
+      <div class="field">
+  <label class="flabel" for="limitDaily">Limit harian<span class="req">*</span></label>
+  <input class="input" id="limitDaily" type="number" placeholder="" value="100"  />
+  <p class="hint">Jatah limit harian tiap user. Limit dipotong setiap kali pakai perintah, jumlahnya tergantung command (ada yang potong 1, ada yang potong 3, dst). Kalau limit habis, user tidak bisa lagi pakai command yang membutuhkan limit. Limit otomatis di-reset setiap 24 jam, tepatnya jam <b>05:05 WIB</b>. Plan kamu <b>Nitro</b>: maksimal <b>100</b>.</p>
+</div>
+      <div class="field">
+  <label class="flabel" for="balancePerLimit">Balance per Limit<span class="req">*</span></label>
+  <input class="input" id="balancePerLimit" type="number" placeholder="" value="100"  />
+  <p class="hint">Harga 1 limit dalam balance. Kalau limit user habis sebelum reset, mereka bisa beli tambahan limit pakai balance (mata uang di bot). Misal ini <b>100</b>, berarti <b>1 limit = 100 balance</b>.</p>
+</div>
+    </div>
+  </div>
+
+  <!-- Owner Bot -->
+  <div class="card cfg-card" style="animation-delay:.10s">
+    <div class="section-head">
+      <div class="row-h">
+        <div>
+          <h3>Owner Bot</h3>
+          <p>Nomor yang punya akses penuh ke bot (bypass limit, perintah owner-only).</p>
+        </div>
+        <span class="count-pill" id="ownerCount">0/5 terpakai</span>
+      </div>
+    </div>
+    <div class="section-body">
+      <div id="ownerEmpty" class="owner-empty">
+        <div class="ico"><svg viewBox="0 0 24 24"><circle cx="9" cy="7" r="4"/><path d="M17 11l2 2 4-4M3 21a6 6 0 0 1 12 0"/></svg></div>
+        <strong>Belum ada owner</strong>
+        <p>Tambah minimal 1 nomor owner agar kamu bisa pakai perintah owner-only dan bypass limit.</p>
+        <button class="btn-ghost" id="addOwnerEmpty"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg> Tambah Owner</button>
+      </div>
+      <div id="ownerArea" style="display:none">
+        <div class="owner-list" id="ownerList"></div>
+        <button class="btn-ghost" id="addOwner" style="margin-top:12px"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg> Tambah Owner</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Prefix Perintah -->
+  <div class="card cfg-card" style="animation-delay:.14s">
+    <div class="section-head">
+      <h3>Prefix Perintah</h3>
+      <p>Karakter di depan command supaya bot tahu user lagi panggil bot.</p>
+    </div>
+    <div class="section-body">
+      <div class="field">
+  <label class="flabel" for="prefixChars">Karakter prefix<span class="req">*</span></label>
+  <input class="input" id="prefixChars" type="text" placeholder="" value="!#$./?"  />
+  <p class="hint">Contoh: kalau diisi <b>#</b>, user ketik <b>#menu</b> untuk panggil menu. Bisa multi karakter, misal <b>#!/</b> kalau pakai mode Multi.</p>
+</div>
+      <div class="field">
+        <label class="flabel">Mode prefix</label>
+        <div class="seg" id="prefixMode">
+          <button type="button" data-mode="multi" class="on">Multi</button>
+          <button type="button" data-mode="single">Single</button>
+          <button type="button" data-mode="none">Tanpa prefix</button>
+        </div>
+        <p class="hint" id="prefixHint">Bot menerima banyak prefix sekaligus, misal '#', '!', '/'.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notifikasi Otomatis -->
+  <div class="card cfg-card" style="animation-delay:.18s">
+    <div class="section-head">
+      <h3>Notifikasi Otomatis</h3>
+      <p>Atur kapan bot kirim pemberitahuan otomatis.</p>
+    </div>
+    <div class="section-body" style="padding-top:8px; padding-bottom:12px">
+      <label class="chk-row">
+  <input type="checkbox" class="chk" id="nOnline" />
+  <div>
+    <div class="chk-title">Online saat terhubung</div>
+    <p class="hint">Status WhatsApp bot otomatis "online" setiap kali terhubung ke server. Matikan kalau mau bot tetap "offline" terlihat agar lebih stealth.</p>
+  </div>
+</label>
+      <label class="chk-row">
+  <input type="checkbox" class="chk" id="nPremium" />
+  <div>
+    <div class="chk-title">Notif premium</div>
+    <p class="hint">Bot otomatis kirim notifikasi ke user saat premium habis, ke user saat premium ditambahkan, dan ke owner saat premium user habis.</p>
+  </div>
+</label>
+      <label class="chk-row">
+  <input type="checkbox" class="chk" id="nGroup" />
+  <div>
+    <div class="chk-title">Notif sewa ke grup</div>
+    <p class="hint">Bot kirim notifikasi ke dalam grup pas masa sewa bot di grup itu hampir habis.</p>
+  </div>
+</label>
+      <label class="chk-row">
+  <input type="checkbox" class="chk" id="nOwner" />
+  <div>
+    <div class="chk-title">Notif sewa ke owner</div>
+    <p class="hint">Owner bot dapat notifikasi DM pas ada grup sewaan yang hampir habis. Berguna buat follow-up customer.</p>
+  </div>
+</label>
+    </div>
+  </div>
+
+  <!-- Join To Use -->
+  <div class="card cfg-card" style="animation-delay:.22s">
+    <div class="section-head">
+      <h3>Join To Use</h3>
+      <p>Wajibkan user gabung grup/komunitas tertentu sebelum bisa pakai bot.</p>
+    </div>
+    <div class="section-body" style="padding-top:8px">
+      <label class="chk-row">
+  <input type="checkbox" class="chk" id="joinOn" />
+  <div>
+    <div class="chk-title">Aktifkan Join To Use</div>
+    <p class="hint">User yang belum gabung ke grup/komunitas yang kamu tentukan tidak bisa pakai command bot sampai mereka join.</p>
+  </div>
+</label>
+      <div class="sub-panel" id="joinPanel">
+        <div class="field">
+  <label class="flabel" for="joinId">ID Grup / Komunitas</label>
+  <input class="input" id="joinId" type="text" placeholder="120363xxxxxx@g.us" value=""  />
+  <p class="hint">Format ID grup WhatsApp (akhirnya <b>@g.us</b>) atau komunitas. Bot bakal cek apakah user sudah anggota grup ini.</p>
+</div>
+        <div class="field">
+  <label class="flabel" for="joinCooldown">Cooldown pesan (menit)</label>
+  <input class="input" id="joinCooldown" type="number" placeholder="" value="0"  />
+  <p class="hint">Jeda menit sebelum bot kirim ulang pesan &quot;silakan join dulu&quot; ke user yang sama. <b>0</b> = tidak pakai cooldown (boleh spam pesan).</p>
+</div>
+        <div class="chk-sub">
+          <label class="chk-row">
+  <input type="checkbox" class="chk" id="joinNoCache" />
+  <div>
+    <div class="chk-title">Jangan pakai cache member list</div>
+    <p class="hint">Bot selalu cek list anggota grup secara live. Lebih akurat tapi lebih lambat dan konsumsi resource lebih besar. Nyalakan kalau sering ada user baru join.</p>
+  </div>
+</label>
+          <label class="chk-row">
+  <input type="checkbox" class="chk" id="joinPrivOnly" />
+  <div>
+    <div class="chk-title">Hanya berlaku di chat private</div>
+    <p class="hint">Validasi Join To Use cuma di chat private (DM bot). Di grup, user tetap bisa pakai bot tanpa harus join grup yang kamu tentukan.</p>
+  </div>
+</label>
+          <label class="chk-row">
+  <input type="checkbox" class="chk" id="joinBypassPremium" />
+  <div>
+    <div class="chk-title">Bypass untuk user premium</div>
+    <p class="hint">User premium tidak perlu join. Tetap bisa pakai bot meskipun belum anggota grup.</p>
+  </div>
+</label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<div class="savebar">
+  <small><span>*</span> wajib diisi</small>
+  <button class="btn-save" id="saveBtn">Simpan Config</button>
+</div>
+
+
+<script>
+  const $ = (id) => document.getElementById(id);
+
+  // ---------- Tema ----------
+  $("themeBtn").addEventListener("click", () => document.body.classList.toggle("light"));
+
+  // ---------- Drawer ----------
+  const drawer = $("drawer"), overlay = $("overlay");
+  function openDrawer(open) { drawer.classList.toggle("open", open); overlay.classList.toggle("open", open); }
+  $("menuBtn").addEventListener("click", () => openDrawer(true));
+  overlay.addEventListener("click", () => openDrawer(false));
+
+  // ---------- Popover ----------
+  const notifPop = $("notifPop"), profilePop = $("profilePop");
+  $("bellBtn").addEventListener("click", (e) => { e.stopPropagation(); profilePop.classList.remove("open"); notifPop.classList.toggle("open"); });
+  $("avatarBtn").addEventListener("click", (e) => { e.stopPropagation(); notifPop.classList.remove("open"); profilePop.classList.toggle("open"); });
+  $("closeNotif").addEventListener("click", () => notifPop.classList.remove("open"));
+  $("markRead").addEventListener("click", () => { $("notifTime").textContent = "sudah dibaca"; });
+  document.addEventListener("click", (e) => {
+    if (!notifPop.contains(e.target)) notifPop.classList.remove("open");
+    if (!profilePop.contains(e.target)) profilePop.classList.remove("open");
+  });
+
+  // ---------- Notifikasi toast ----------
+  function toast(msg, kind) { window.ayaNotify(msg, kind); }
+
+  // ---------- Join To Use ----------
+  function syncJoin() { $("joinPanel").classList.toggle("open", $("joinOn").checked); }
+  $("joinOn").addEventListener("change", syncJoin);
+  syncJoin();
+
+  // ---------- Prefix mode ----------
+  const prefixHints = {
+    multi: "Bot menerima banyak prefix sekaligus, misal '#', '!', '/'.",
+    single: "Bot hanya menerima satu prefix yang kamu set di atas.",
+    none: "Bot merespons walau tanpa awalan. Contoh: kirim 'menu' langsung tanpa '#menu'."
+  };
+  let prefixMode = "multi";
+  document.querySelectorAll("#prefixMode button").forEach((b) => {
+    b.addEventListener("click", () => {
+      prefixMode = b.dataset.mode;
+      document.querySelectorAll("#prefixMode button").forEach((x) => x.classList.toggle("on", x === b));
+      $("prefixHint").textContent = prefixHints[prefixMode];
+    });
+  });
+
+  // ---------- Owner Bot ----------
+  let MAX_OWNER = 5;
+  let OWNER_NOTE = "";
+  let owners = [];
+  let nextId = 1;
+
+  function renderOwners() {
+    const list = $("ownerList");
+    list.innerHTML = "";
+    owners.forEach((o) => {
+      const card = document.createElement("div");
+      card.className = "owner-item";
+      card.innerHTML = `
+        <div class="field">
+          <label class="flabel">Nama</label>
+          <input class="input" type="text" placeholder="Nama owner" value="${o.name.replace(/"/g, "&quot;")}" data-id="${o.id}" data-k="name" />
+        </div>
+        <div class="field">
+          <label class="flabel">Nomor</label>
+          <input class="input ${o.invalid ? "invalid" : ""}" type="tel" placeholder="6281234567890" value="${o.phone.replace(/"/g, "&quot;")}" data-id="${o.id}" data-k="phone" />
+        </div>
+        <button class="btn-remove" data-remove="${o.id}">× Hapus owner</button>`;
+      list.appendChild(card);
+    });
+    list.querySelectorAll("input").forEach((inp) => {
+      inp.addEventListener("input", () => {
+        const o = owners.find((x) => x.id === +inp.dataset.id);
+        o[inp.dataset.k] = inp.value;
+        if (inp.dataset.k === "phone") {
+          o.invalid = o.phone !== "" && !/^\d{8,15}$/.test(o.phone);
+          inp.classList.toggle("invalid", o.invalid);
+        }
+      });
+    });
+    list.querySelectorAll("[data-remove]").forEach((b) => {
+      b.addEventListener("click", () => {
+        owners = owners.filter((x) => x.id !== +b.dataset.remove);
+        renderOwners();
+      });
+    });
+    const n = owners.length;
+    $("ownerCount").textContent = `${n}/${MAX_OWNER} terpakai`;
+    $("ownerEmpty").style.display = n === 0 ? "block" : "none";
+    $("ownerArea").style.display = n === 0 ? "none" : "block";
+    $("addOwner").disabled = n >= MAX_OWNER;
+  }
+  function addOwner() {
+    if (owners.length >= MAX_OWNER) return toast(OWNER_NOTE || `Maksimal ${MAX_OWNER} owner.`, "err");
+    owners.push({ id: nextId++, name: "", phone: "", invalid: false });
+    renderOwners();
+  }
+  $("addOwnerEmpty").addEventListener("click", addOwner);
+  $("addOwner").addEventListener("click", addOwner);
+  renderOwners();
+
+  // ---------- Muat & simpan ke backend ----------
+  const TEXT_FIELDS = ["botName", "packname", "author", "limitDaily", "balancePerLimit", "prefixChars", "joinId", "joinCooldown"];
+  const CHECK_FIELDS = ["joinOn", "joinNoCache", "joinPrivOnly", "joinBypassPremium"];
+  const ALLOW_FIELDS = ["nOnline", "nPremium", "nGroup", "nOwner"];
+
+  function applySettings(s) {
+    TEXT_FIELDS.forEach((id) => { $(id).value = s[id] ?? ""; });
+    CHECK_FIELDS.forEach((id) => { $(id).checked = !!s[id]; });
+    ALLOW_FIELDS.forEach((id) => { $(id).checked = !!(s.allow || {})[id]; });
+    prefixMode = s.prefixMode || "multi";
+    document.querySelectorAll("#prefixMode button").forEach((x) => x.classList.toggle("on", x.dataset.mode === prefixMode));
+    $("prefixHint").textContent = prefixHints[prefixMode];
+    MAX_OWNER = s.maxOwners || 5;
+    OWNER_NOTE = MAX_OWNER === 1 ? "Trial hanya boleh 1 owner. Perpanjang paket untuk menambah owner." : "";
+    nextId = 1;
+    owners = (s.owners || []).map((o) => ({ id: nextId++, name: o.name || "", phone: o.phone || "", invalid: false }));
+    renderOwners();
+    syncJoin();
+  }
+
+  async function loadSettings() {
+    const r = await fetch("/api/bot/settings", { credentials: "same-origin" });
+    if (r.status === 401) { location.href = "login"; return; }
+    applySettings(await r.json());
+  }
+
+  $("saveBtn").addEventListener("click", async () => {
+    const required = ["botName", "packname", "author", "limitDaily", "balancePerLimit", "prefixChars"];
+    let firstBad = null;
+    required.forEach((id) => {
+      const el = $(id);
+      const empty = el.value.trim() === "";
+      el.classList.toggle("invalid", empty);
+      if (empty && !firstBad) firstBad = el;
+    });
+    const badOwner = owners.some((o) => o.invalid || o.phone === "" || o.name.trim() === "");
+    if (firstBad) {
+      firstBad.scrollIntoView({ behavior: "smooth", block: "center" });
+      return toast("Lengkapi field yang wajib diisi.", "err");
+    }
+    if (badOwner) return toast("Lengkapi nama dan nomor owner dengan benar.", "err");
+
+    const body = { prefixMode, owners: owners.map((o) => ({ name: o.name.trim(), phone: o.phone.trim() })), allow: {}, };
+    TEXT_FIELDS.forEach((id) => { body[id] = $(id).value; });
+    CHECK_FIELDS.forEach((id) => { body[id] = $(id).checked; });
+    ALLOW_FIELDS.forEach((id) => { body.allow[id] = $(id).checked; });
+
+    const btn = $("saveBtn");
+    btn.disabled = true;
+    try {
+      const r = await fetch("/api/bot/settings", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      if (r.status === 401) { location.href = "login"; return; }
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(d.error || "Gagal menyimpan config.");
+      applySettings(d);
+      toast("Config berhasil disimpan.", "ok");
+    } catch (err) {
+      toast(err.message, "err");
+    } finally {
+      btn.disabled = false;
+    }
+  });
+  loadSettings();
+
+  // Hapus tanda error saat user mengetik
+  ["botName", "packname", "author", "limitDaily", "balancePerLimit", "prefixChars"].forEach((id) => {
+    $(id).addEventListener("input", () => $(id).classList.remove("invalid"));
+  });
+
+</script>
+
+
+<script src="profile.js"></script>
+<script src="notif.js" defer></script>
+<script>
+// Sinkronkan aria-expanded dengan kelas "open"; Escape menutup menu/popup.
+(function () {
+  [["menuBtn", "drawer"], ["bellBtn", "notifPop"], ["avatarBtn", "profilePop"]].forEach(function (p) {
+    var b = document.getElementById(p[0]), t = document.getElementById(p[1]);
+    if (!b || !t) return;
+    b.setAttribute("aria-expanded", "false");
+    new MutationObserver(function () { b.setAttribute("aria-expanded", t.classList.contains("open")); })
+      .observe(t, { attributes: true, attributeFilter: ["class"] });
+  });
+  document.querySelectorAll(".faq-item").forEach(function (it) {
+    var q = it.querySelector(".faq-q"); if (!q) return;
+    var sync = function () { q.setAttribute("aria-expanded", it.classList.contains("open")); };
+    sync(); new MutationObserver(sync).observe(it, { attributes: true, attributeFilter: ["class"] });
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Escape") return;
+    var ov = document.getElementById("overlay"); if (ov && ov.classList.contains("open")) ov.click();
+    document.querySelectorAll("#notifPop.open,#profilePop.open").forEach(function (el) { el.classList.remove("open"); });
+  });
+})();
+</script>
+<script>
+(() => {
+})();
+</script>
+</body>
+</html>

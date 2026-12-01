@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="theme-color" content="#ffffff" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<link rel="apple-touch-icon" href="/assets/ayasoft-icon-192.png" />
+
+<title>Affiliate | AyaSoft</title>
+<meta name="robots" content="noindex" />
+<link rel="stylesheet" href="soft-ui.css" />
+<script src="soft-theme.js" defer></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --brand-1: #5b5ef4; --brand-2: #8b5cf6;
+    --green: #22c55e; --amber: #d99a10; --red: #e5483b;
+    font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  html, body { min-height: 100%; }
+  body { background: var(--bg); color: var(--text); transition: background .3s, color .3s; }
+  button { font-family: inherit; }
+
+  /* ===== Topbar & Drawer ===== */
+  .topbar {
+    position: sticky; top: 0; z-index: 30; height: 64px;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 18px; background: var(--bg); border-bottom: 1px solid var(--border);
+  }
+  .top-right { display: flex; align-items: center; gap: 10px; position: relative; }
+  .icon-btn {
+    width: 40px; height: 40px; border-radius: 14px; border: 1px solid var(--border);
+    background: var(--surface); color: var(--text-2); cursor: pointer;
+    display: grid; place-items: center; transition: color .2s, transform .15s;
+  }
+  .icon-btn:hover { color: var(--text); }
+  .icon-btn:active { transform: scale(.96); }
+  .icon-btn svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .avatar-btn {
+    width: 40px; height: 40px; border-radius: 50%; border: 0;
+    background: #fff; cursor: pointer; padding: 0; overflow: hidden; display: grid; place-items: center;
+  }
+  .popover {
+    position: absolute; top: 52px; right: 0; width: 300px;
+    background: var(--surface); border-radius: 16px;
+    box-shadow: var(--su-raise); z-index: 50; display: none; overflow: hidden;
+  }
+  .popover.open { display: block; }
+  .pop-head { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; border-bottom: 1px solid var(--su-line, var(--border)); }
+  .pop-head strong { font-size: 14px; }
+  .pop-head .head-actions { display: flex; align-items: center; gap: 10px; }
+  .mark-read { font-size: 12px; color: var(--brand-1); background: none; border: none; cursor: pointer; font-weight: 600; }
+  .close { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 18px; line-height: 1; padding: 2px 4px; }
+  .notif { padding: 14px 16px; }
+  .notif h4 { font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+  .notif p { font-size: 12px; line-height: 1.6; color: var(--muted); margin-bottom: 8px; }
+  .notif .time { font-size: 11px; color: var(--muted); }
+  .profile-menu { width: 230px; padding: 6px 0; right: 0; }
+  .profile-menu .who { padding: 12px 16px 10px; border-bottom: 1px solid var(--su-line, var(--border)); margin-bottom: 6px; }
+  .profile-menu .who b { display: block; font-size: 13px; }
+  .profile-menu .who span { font-size: 11px; color: var(--muted); }
+  .pm-item {
+    width: 100%; display: flex; align-items: center; gap: 11px; padding: 10px 16px;
+    background: none; border: none; cursor: pointer; font-size: 13px; color: var(--text-2); text-align: left;
+  }
+  .pm-item:hover { background: var(--surface-2); color: var(--text); }
+  .pm-item svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+  .pm-item.danger { color: var(--red); }
+
+  .overlay { position: fixed; inset: 0; background: rgba(0,0,0,.5); opacity: 0; pointer-events: none; transition: opacity .25s; z-index: 40; }
+  .overlay.open { opacity: 1; pointer-events: auto; }
+  .drawer {
+    position: fixed; top: 0; left: 0; bottom: 0; width: 260px; max-width: 82vw;
+    background: var(--surface); border-right: 1px solid var(--border);
+    transform: translateX(-100%); transition: transform .28s ease; z-index: 45;
+    display: flex; flex-direction: column;
+  }
+  .drawer.open { transform: translateX(0); }
+  .drawer-logo {
+    height: 64px; display: flex; align-items: center; gap: 10px; padding: 0 20px;
+    font-size: 18px; font-weight: 700; letter-spacing: -.01em; border-bottom: 1px solid var(--su-line, var(--border)); cursor: pointer;
+  }
+  .drawer-logo img { width: 52px; height: 52px; object-fit: contain; flex-shrink: 0; }
+  .drawer-logo em { font-style: normal; color: var(--brand-1); }
+  .nav { flex: 1; overflow-y: auto; padding: 14px 12px 24px; }
+  .nav-section { font-size: 11px; font-weight: 600; letter-spacing: .06em; color: var(--muted); padding: 16px 12px 8px; text-transform: uppercase; }
+  .nav-link {
+    position: relative; display: flex; align-items: center; gap: 12px; padding: 10px 12px;
+    border-radius: 12px; font-size: 14px; color: var(--text-2); text-decoration: none;
+  }
+  .nav-link:hover { background: var(--surface-2); color: var(--text); }
+  .nav-link svg { width: 17px; height: 17px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+  .nav-link.active { background: rgba(91,94,244,.16); color: #b3b5ff; font-weight: 600; }
+  .nav-link.soon { opacity: .55; cursor: default; }
+  .nav-link.soon::after { content: "Segera"; margin-left: auto; font-size: 9.5px; font-weight: 600; padding: 2px 7px; border-radius: 999px; background: var(--surface-2); color: var(--muted); }
+  .beta { margin-left: auto; font-size: 9px; font-weight: 700; padding: 2px 6px; border-radius: 5px; background: rgba(245,158,11,.18); color: #f59e0b; }
+
+  /* ===== Layout Affiliate yang Jelas & Visual ===== */
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 24px 20px 80px; display: grid; gap: 20px; }
+
+  /* 1. Hero Banner + Kotak Share langsung di atas */
+  .hero-banner {
+    position: relative; overflow: hidden;
+    border-radius: 26px; padding: 30px 32px; color: #fff;
+    background:
+      radial-gradient(620px 360px at 0% 0%, rgba(255,255,255,.22), transparent 60%),
+      radial-gradient(480px 320px at 100% 100%, rgba(217,119,255,.35), transparent 60%),
+      linear-gradient(135deg, #4346e5 0%, #5b5ef4 48%, #7c3aed 100%);
+    box-shadow: 0 20px 44px -20px rgba(91, 94, 244, .65);
+    display: grid; grid-template-columns: 1fr; gap: 24px; align-items: center;
+  }
+  .hero-banner::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .16;
+    background-image: radial-gradient(rgba(255,255,255,.8) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+  .hero-left, .hero-share { position: relative; z-index: 1; }
+  .hero-tag {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 5px 12px; margin-bottom: 14px; border-radius: 999px;
+    background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.24);
+    font-size: 12px; font-weight: 700;
+  }
+  .hero-tag i { width: 7px; height: 7px; border-radius: 50%; background: #4ade80; }
+  .hero-left h1 {
+    font-size: clamp(24px, 3vw, 34px); line-height: 1.15; font-weight: 800;
+    letter-spacing: -.025em; margin-bottom: 10px;
+  }
+  .hero-left p { font-size: 14.5px; line-height: 1.6; color: rgba(255,255,255,.88); max-width: 480px; }
+  .hero-rule {
+    display: inline-flex; align-items: center; gap: 7px;
+    margin-top: 14px; padding: 6px 12px; border-radius: 10px;
+    background: rgba(15, 18, 42, .25); border: 1px solid rgba(255,255,255,.16);
+    font-size: 12px; color: rgba(255,255,255,.92);
+  }
+  .hero-rule svg { width: 14px; height: 14px; stroke: #fde047; fill: none; stroke-width: 2.2; flex-shrink: 0; }
+
+  .hero-share {
+    padding: 20px; border-radius: 20px;
+    background: rgba(15, 18, 42, .28); border: 1px solid rgba(255,255,255,.2);
+    backdrop-filter: blur(12px);
+    display: grid; gap: 12px;
+  }
+  .hs-label { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: rgba(255,255,255,.72); }
+  .hs-code-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 12px 14px; border-radius: 14px;
+    background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.18);
+  }
+  .hs-code {
+    font-family: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+    font-size: 22px; font-weight: 800; letter-spacing: .08em; color: #fff;
+  }
+  .hs-mini-btn {
+    height: 34px; padding: 0 12px; border: 0; border-radius: 10px;
+    background: #fff; color: #4338ca; font-size: 12.5px; font-weight: 700; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 6px;
+    transition: transform .15s ease, filter .15s ease;
+  }
+  .hs-mini-btn:hover { filter: brightness(.95); transform: translateY(-1px); }
+  .hs-mini-btn:active { transform: scale(.97); }
+  .hs-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .hs-btn {
+    height: 42px; padding: 0 14px; border: 0; border-radius: 12px;
+    font-size: 13px; font-weight: 700; cursor: pointer; text-decoration: none;
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    transition: transform .15s ease, filter .15s ease;
+  }
+  .hs-btn:hover { transform: translateY(-1px); filter: brightness(1.06); }
+  .hs-btn.copy { background: rgba(255,255,255,.18); color: #fff; border: 1px solid rgba(255,255,255,.25); }
+  .hs-btn.wa { background: #22c55e; color: #fff; box-shadow: 0 8px 18px -8px rgba(34,197,94,.8); }
+  .hs-btn svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* 2. Ringkasan 3 Angka */
+  .stats-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .stat-card {
+    background: var(--surface); border-radius: 20px; padding: 18px 20px; box-shadow: var(--su-raise);
+    display: flex; align-items: center; gap: 14px;
+  }
+  .stat-ic {
+    width: 46px; height: 46px; border-radius: 14px; flex-shrink: 0;
+    background: var(--field); box-shadow: var(--su-inset);
+    display: grid; place-items: center; color: var(--c, var(--brand-1));
+  }
+  .stat-ic svg { width: 21px; height: 21px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .stat-card small { display: block; font-size: 12.5px; color: var(--muted); margin-bottom: 3px; }
+  .stat-card b { font-size: 24px; font-weight: 800; letter-spacing: -.02em; color: var(--text); font-variant-numeric: tabular-nums; }
+
+  /* 3. Alur 3 Langkah Ringkas (Horizontal di Desktop) */
+  .steps-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .step-card {
+    background: var(--surface); border-radius: 20px; padding: 20px; box-shadow: var(--su-raise);
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .step-top { display: flex; align-items: center; justify-content: space-between; }
+  .step-badge {
+    width: 30px; height: 30px; border-radius: 10px;
+    background: linear-gradient(135deg, var(--brand-1), var(--brand-2)); color: #fff;
+    font-size: 13px; font-weight: 800; display: grid; place-items: center;
+  }
+  .step-tag { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+  .step-card b { font-size: 15px; font-weight: 750; color: var(--text); }
+  .step-card p { font-size: 13px; line-height: 1.55; color: var(--muted); }
+
+  /* 4. Kartu Aktivitas Bertab (Teman | Riwayat Bonus) */
+  .act-card {
+    background: var(--surface); border-radius: 22px; padding: 22px; box-shadow: var(--su-raise);
+    display: grid; gap: 16px;
+  }
+  .act-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+  .act-head h2 { font-size: 17px; font-weight: 750; }
+  .act-tabs {
+    display: inline-flex; padding: 4px; border-radius: 13px;
+    background: var(--field); box-shadow: var(--su-inset); gap: 4px;
+  }
+  .act-tab {
+    height: 34px; padding: 0 14px; border: 0; border-radius: 10px;
+    background: transparent; color: var(--muted); font-size: 13px; font-weight: 700; cursor: pointer;
+    transition: background .2s, color .2s;
+  }
+  .act-tab.on { background: var(--brand-1); color: #fff; box-shadow: 0 6px 14px -6px rgba(91,94,244,.75); }
+
+  .row-list { display: grid; gap: 10px; }
+  .row-item {
+    display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+    padding: 14px 16px; border-radius: 16px; background: var(--field); box-shadow: var(--su-inset);
+  }
+  .row-who { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .row-av {
+    width: 38px; height: 38px; border-radius: 12px; flex-shrink: 0;
+    background: var(--surface); box-shadow: var(--su-raise-sm);
+    display: grid; place-items: center; font-weight: 800; font-size: 14px; color: var(--brand-1);
+    text-transform: uppercase;
+  }
+  .row-who b { display: block; font-size: 14px; color: var(--text); }
+  .row-who small { font-size: 12px; color: var(--muted); }
+  .row-right { display: flex; align-items: center; gap: 10px; }
+  .pill-ok {
+    padding: 4px 11px; border-radius: 999px; font-size: 12px; font-weight: 700;
+    background: rgba(34,197,94,.16); color: #22c55e;
+  }
+  .pill-wait {
+    padding: 4px 11px; border-radius: 999px; font-size: 12px; font-weight: 600;
+    background: var(--surface); color: var(--muted); box-shadow: var(--su-raise-sm);
+  }
+  .empty {
+    text-align: center; padding: 34px 18px; border-radius: 16px;
+    background: var(--field); box-shadow: var(--su-inset); color: var(--muted); font-size: 13.5px; line-height: 1.6;
+  }
+  .empty b { display: block; color: var(--text); font-size: 14.5px; margin-bottom: 4px; }
+
+  @media (min-width: 860px) {
+    .hero-banner { grid-template-columns: 1.15fr .85fr; padding: 34px 36px; gap: 32px; }
+  }
+  @media (max-width: 720px) {
+    .stats-row, .steps-grid { grid-template-columns: 1fr; }
+    .hero-banner { padding: 22px 20px; }
+    .hs-actions { grid-template-columns: 1fr; }
+  }
+</style>
+<script id="ayaNotifScript">
+(function () {
+  function box() {
+    var b = document.getElementById("ayaNotifs");
+    if (!b) { b = document.createElement("div"); b.id = "ayaNotifs"; b.setAttribute("aria-live", "polite"); b.style.cssText = "position:fixed;top:0;left:0;right:0;z-index:99999;display:flex;flex-direction:column;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top,0px) + 12px) 12px 0;pointer-events:none"; (document.body || document.documentElement).appendChild(b); }
+    return b;
+  }
+  window.ayaNotify = function (msg, kind) {
+    var err = kind === "err" || kind === "error";
+    var el = document.createElement("div");
+    el.className = "aya-notif " + (err ? "err" : "ok");
+    el.setAttribute("role", err ? "alert" : "status");
+    var ico = document.createElement("span"); ico.className = "ico"; ico.textContent = err ? "!" : "\u2713";
+    var tx = document.createElement("span"); tx.className = "msg"; tx.textContent = String(msg == null ? "" : msg);
+    var cl = document.createElement("button"); cl.className = "cls"; cl.type = "button"; cl.setAttribute("aria-label", "Tutup"); cl.textContent = "\u00d7";
+    el.appendChild(ico); el.appendChild(tx); el.appendChild(cl);
+    var b = box(); b.prepend(el);
+    while (b.children.length > 3) b.lastChild.remove();
+    requestAnimationFrame(function () { el.classList.add("show"); });
+    var done = false;
+    function close() { if (done) return; done = true; el.classList.remove("show"); setTimeout(function () { el.remove(); }, 260); }
+    cl.addEventListener("click", close);
+    setTimeout(close, err ? 4500 : 3200);
+  };
+})();
+</script>
+<script id="ayaNavScript">
+document.addEventListener("click", function (e) {
+  var soon = e.target.closest(".nav-link.soon");
+  if (soon) { e.preventDefault(); return; }
+  var logo = e.target.closest(".drawer-logo");
+  if (logo) { location.href = "dashboard"; return; }
+  var it = e.target.closest(".pm-item");
+  if (!it) return;
+  var map = { profile: "setting", pricing: "pricing", faq: "faq", keluar: "login" };
+  var key = it.textContent.trim().toLowerCase();
+  if (map[key]) location.href = map[key];
+});
+</script>
+</head>
+<body>
+
+<header class="topbar">
+  <button class="icon-btn plain" id="menuBtn" aria-label="Menu" aria-controls="drawer" aria-expanded="false">
+    <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+  </button>
+  <div class="top-right">
+    <button class="icon-btn" id="bellBtn" aria-label="Notifikasi" aria-haspopup="true" aria-expanded="false">
+      <svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+    </button>
+    <div class="popover" id="notifPop">
+      <div class="pop-head">
+        <strong>Notifikasi</strong>
+        <div class="head-actions">
+          <button class="mark-read" id="markRead">Tandai sudah dibaca</button>
+          <button class="close" id="closeNotif" aria-label="Tutup">×</button>
+        </div>
+      </div>
+      <div class="notif">
+        <h4>Program Affiliate aktif!</h4>
+        <p>Ajak teman pakai kode referral kamu dan dapatkan bonus +3 hari gratis setiap teman order minimal 30 hari.</p>
+        <span class="time" id="notifTime">baru</span>
+      </div>
+    </div>
+    <button class="icon-btn" id="themeBtn" aria-label="Ganti tema">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+    </button>
+    <button class="avatar-btn" id="avatarBtn" aria-label="Profil" aria-haspopup="true" aria-expanded="false">
+      <img src="/assets/logo-ayasoft.png" alt="" style="width:100%;height:100%;object-fit:cover;display:block;background:#fff" />
+    </button>
+    <div class="popover profile-menu" id="profilePop">
+      <div class="who"><b>AyaSoft</b><span>email@kamu.com</span></div>
+      <button class="pm-item" onclick="location.href='setting'"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Profile</button>
+      <button class="pm-item"><svg viewBox="0 0 24 24"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>Pricing</button>
+      <button class="pm-item"><svg viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>FAQ</button>
+      <button class="pm-item danger"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>Keluar</button>
+    </div>
+  </div>
+</header>
+
+<div class="overlay" id="overlay"></div>
+<aside class="drawer" id="drawer">
+  <div class="drawer-logo"><img src="/assets/logo-ayasoft.png" alt="" width="52" height="52" /><span>Aya<em>soft.</em></span></div>
+  <nav class="nav" aria-label="Menu utama">
+    <div class="nav-section">Utama</div>
+    <a class="nav-link" href="dashboard"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Dashboard</a>
+    <a class="nav-link" href="pricing"><svg viewBox="0 0 24 24"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>Pricing</a>
+    <a class="nav-link" href="faq"><svg viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>FAQ's</a>
+    <a class="nav-link" href="changelog"><svg viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>Changelog</a>
+
+    <div class="nav-section">Platform</div>
+    <a class="nav-link" href="telegram"><svg viewBox="0 0 24 24"><path d="m22 2-11 11M22 2l-7 20-4-9-9-4z"/></svg>Bot Telegram</a>
+    <a class="nav-link" href="discord"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="4"/><circle cx="9" cy="12" r="1.2"/><circle cx="15" cy="12" r="1.2"/></svg>Bot Discord</a>
+
+    <div class="nav-section">Bot WhatsApp</div>
+    <a class="nav-link" href="config"><svg viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></svg>Config</a>
+    <a class="nav-link" href="bot-tambahan"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>Bot tambahan</a>
+    <a class="nav-link" href="mess"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Mess</a>
+    <a class="nav-link" href="command"><svg viewBox="0 0 24 24"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></svg>Command</a>
+    <a class="nav-link" href="galeri"><svg viewBox="0 0 24 24"><path d="M22 3H2l8 9.46V19l4 2v-8.54z"/></svg>Filter Command</a>
+    <a class="nav-link" href="script"><svg viewBox="0 0 24 24"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></svg>Script</a>
+    <a class="nav-link" href="galeri"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg>Galeri Script</a>
+    <a class="nav-link" href="menu"><svg viewBox="0 0 24 24"><path d="M12 2 2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>Menu</a>
+    <a class="nav-link" href="statistik"><svg viewBox="0 0 24 24"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>Statistik</a>
+    <a class="nav-link soon" href="#" aria-disabled="true" tabindex="-1"><svg viewBox="0 0 24 24"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg>Catalog</a>
+
+    <div class="nav-section">Bot Telegram</div>
+    <a class="nav-link" href="config-telegram"><svg viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></svg>Config</a>
+    <a class="nav-link" href="menu-telegram"><svg viewBox="0 0 24 24"><path d="M12 2 2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>Menu Telegram</a>
+    <a class="nav-link soon" href="#" aria-disabled="true" tabindex="-1"><svg viewBox="0 0 24 24"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></svg>Command Telegram</a>
+    <a class="nav-link soon" href="#" aria-disabled="true" tabindex="-1"><svg viewBox="0 0 24 24"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></svg>Script Telegram</a>
+    <a class="nav-link" href="galeri"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg>Galeri Script</a>
+
+    <div class="nav-section">Bot Discord</div>
+    <a class="nav-link" href="config-discord"><svg viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></svg>Config</a>
+    <a class="nav-link" href="menu-discord"><svg viewBox="0 0 24 24"><path d="M12 2 2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>Menu Discord</a>
+    <a class="nav-link soon" href="#" aria-disabled="true" tabindex="-1"><svg viewBox="0 0 24 24"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></svg>Command Discord</a>
+    <a class="nav-link soon" href="#" aria-disabled="true" tabindex="-1"><svg viewBox="0 0 24 24"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></svg>Script Discord</a>
+    <a class="nav-link" href="galeri"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg>Galeri Script</a>
+
+    <div class="nav-section">Sites</div>
+    <a class="nav-link" href="sites"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></svg>Sites<span class="beta">BETA</span></a>
+
+    <div class="nav-section">Akun</div>
+    <a class="nav-link" href="setting"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Setting</a>
+    <a class="nav-link" href="ticket"><svg viewBox="0 0 24 24"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2z"/></svg>Ticket</a>
+    <a class="nav-link" href="invoices"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M16 13H8M16 17H8"/></svg>Invoice</a>
+    <a class="nav-link active" aria-current="page" href="affiliate"><svg viewBox="0 0 24 24"><circle cx="9" cy="7" r="4"/><path d="M17 11l2 2 4-4M3 21a6 6 0 0 1 12 0"/></svg>Affiliate</a>
+  </nav>
+</aside>
+
+<main class="wrap" id="main" tabindex="-1">
+  <!-- 1. Banner Utama + Share Langsung -->
+  <section class="hero-banner">
+    <div class="hero-left">
+      <span class="hero-tag"><i></i>Bonus +3 Hari Gratis</span>
+      <h1>Undang teman, nikmati free billing otomatis</h1>
+      <p>Bagikan kode atau link kamu. Setiap teman yang daftar pakai kodemu lalu order paket minimal <b>30 hari</b>, kamu otomatis dapat <b>+3 hari gratis</b>.</p>
+      <div class="hero-rule">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+        Bonus hanya untuk pemilik kode referral (bukan pemakai kode).
+      </div>
+    </div>
+
+    <div class="hero-share">
+      <span class="hs-label">Kode Referral Kamu</span>
+      <div class="hs-code-row">
+        <span class="hs-code" id="refCode">--------</span>
+        <button class="hs-mini-btn" id="copyCode" type="button">Salin</button>
+      </div>
+      <div class="hs-actions">
+        <button class="hs-btn copy" id="copyLink" type="button">
+          <svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+          Salin Link
+        </button>
+        <a class="hs-btn wa" id="shareWa" href="#" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          Share WA
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Statistik Singkat -->
+  <section class="stats-row">
+    <div class="stat-card">
+      <div class="stat-ic" style="--c:#5b5ef4"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+      <div><small>Teman Mendaftar</small><b id="stInvited">0</b></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-ic" style="--c:#38bdf8"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></div>
+      <div><small>Order ≥ 30 Hari</small><b id="stQual">0</b></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-ic" style="--c:#22c55e"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+      <div><small>Total Bonus Didapat</small><b id="stBonus">+0 hari</b></div>
+    </div>
+  </section>
+
+  <!-- 3. 3 Langkah Mudah -->
+  <section class="steps-grid">
+    <div class="step-card">
+      <div class="step-top"><span class="step-badge">1</span><span class="step-tag">Bagikan</span></div>
+      <b>Kirim link atau kode</b>
+      <p>Tekan tombol <b>Salin Link</b> atau <b>Share WA</b> di atas lalu kirim ke temanmu.</p>
+    </div>
+    <div class="step-card">
+      <div class="step-top"><span class="step-badge">2</span><span class="step-tag">Teman Order</span></div>
+      <b>Order paket ≥ 30 hari</b>
+      <p>Teman daftar memakai kodemu dan membeli paket berdurasi minimal 30 hari.</p>
+    </div>
+    <div class="step-card">
+      <div class="step-top"><span class="step-badge">3</span><span class="step-tag">Otomatis</span></div>
+      <b>Dapat +3 hari gratis</b>
+      <p>Begitu pembayaran teman lunas, masa aktif akunmu langsung bertambah +3 hari.</p>
+    </div>
+  </section>
+
+  <!-- 4. Aktivitas (1 Kartu dengan 2 Tab) -->
+  <section class="act-card">
+    <div class="act-head">
+      <h2>Aktivitas Referral</h2>
+      <div class="act-tabs" role="tablist">
+        <button class="act-tab on" type="button" data-tab="refs" id="tabRefs">Teman Mendaftar (0)</button>
+        <button class="act-tab" type="button" data-tab="rewards" id="tabRewards">Riwayat Bonus (0)</button>
+      </div>
+    </div>
+    <div id="actBody"><div class="empty">Memuat data affiliate...</div></div>
+  </section>
+</main>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s || "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const fmtDate = (ts) => ts ? new Date(ts).toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" }) : "-";
+
+  $("themeBtn").addEventListener("click", () => document.body.classList.toggle("light"));
+  const drawer = $("drawer"), overlay = $("overlay");
+  const openDrawer = (o) => { drawer.classList.toggle("open", o); overlay.classList.toggle("open", o); };
+  $("menuBtn").addEventListener("click", () => openDrawer(true));
+  overlay.addEventListener("click", () => openDrawer(false));
+
+  const notifPop = $("notifPop"), profilePop = $("profilePop");
+  $("bellBtn").addEventListener("click", (e) => { e.stopPropagation(); profilePop.classList.remove("open"); notifPop.classList.toggle("open"); });
+  $("avatarBtn").addEventListener("click", (e) => { e.stopPropagation(); notifPop.classList.remove("open"); profilePop.classList.toggle("open"); });
+  $("closeNotif").addEventListener("click", () => notifPop.classList.remove("open"));
+  $("markRead").addEventListener("click", () => { $("notifTime").textContent = "sudah dibaca"; });
+  document.addEventListener("click", (e) => {
+    if (!notifPop.contains(e.target)) notifPop.classList.remove("open");
+    if (!profilePop.contains(e.target)) profilePop.classList.remove("open");
+  });
+
+  async function copyText(text, label) {
+    try {
+      await navigator.clipboard.writeText(text);
+      window.ayaNotify(label + " berhasil disalin!", "ok");
+    } catch (_) {
+      window.ayaNotify("Gagal menyalin.", "err");
+    }
+  }
+
+  let refCode = "", shareUrl = "", activeTab = "refs", dataCache = { referrals: [], rewards: [] };
+  $("copyCode").addEventListener("click", () => refCode && copyText(refCode, "Kode referral"));
+  $("copyLink").addEventListener("click", () => shareUrl && copyText(shareUrl, "Link referral"));
+
+  function renderTab() {
+    document.querySelectorAll(".act-tab").forEach((b) => b.classList.toggle("on", b.dataset.tab === activeTab));
+    if (activeTab === "refs") {
+      const refs = dataCache.referrals || [];
+      $("actBody").innerHTML = refs.length ? `<div class="row-list">${refs.map((r) => `
+        <div class="row-item">
+          <div class="row-who">
+            <div class="row-av">${esc((r.name || "U")[0])}</div>
+            <div><b>${esc(r.name)}</b><small>${esc(r.email)} · Daftar ${fmtDate(r.joinedAt)}</small></div>
+          </div>
+          <div class="row-right">
+            ${r.qualifiedOrders > 0
+              ? `<span class="pill-ok">+${r.bonusDays} hari (${r.qualifiedOrders}× order)</span>`
+              : `<span class="pill-wait">Menunggu order ≥ 30 hari</span>`}
+          </div>
+        </div>`).join("")}</div>`
+        : `<div class="empty"><b>Belum ada teman yang mendaftar</b>Bagikan link referral kamu di atas agar temanmu mulai bergabung.</div>`;
+    } else {
+      const rws = dataCache.rewards || [];
+      $("actBody").innerHTML = rws.length ? `<div class="row-list">${rws.map((r) => `
+        <div class="row-item">
+          <div class="row-who">
+            <div class="row-av">+${r.bonusDays}</div>
+            <div><b>${esc(r.referredName)} · ${esc(r.planName)}</b><small>${fmtDate(r.createdAt)} · Platform ${esc(r.platform)}</small></div>
+          </div>
+          <div class="row-right"><span class="pill-ok">+${r.bonusDays} hari gratis</span></div>
+        </div>`).join("")}</div>`
+        : `<div class="empty"><b>Belum ada bonus masuk</b>Bonus +3 hari akan langsung masuk otomatis setelah temanmu order paket minimal 30 hari.</div>`;
+    }
+  }
+
+  document.querySelectorAll(".act-tab").forEach((b) => b.addEventListener("click", () => { activeTab = b.dataset.tab; renderTab(); }));
+
+  async function loadAffiliate() {
+    try {
+      const res = await fetch("/api/affiliate", { cache: "no-store" });
+      if (res.status === 401) { location.href = "login"; return; }
+      const d = await res.json();
+      if (!res.ok) throw new Error(d.error || "Gagal memuat data affiliate.");
+
+      refCode = d.refCode || "";
+      shareUrl = d.shareUrl || "";
+      dataCache = d;
+      $("refCode").textContent = refCode || "-";
+      const waMsg = `Cobain AyaSoft! Panel bot WhatsApp, Telegram & Discord tanpa coding, online 24 jam.\nDaftar lewat link aku ya:\n${shareUrl}\n\nKode referral: ${refCode}`;
+      $("shareWa").href = `https://wa.me/?text=${encodeURIComponent(waMsg)}`;
+
+      $("stInvited").textContent = d.stats?.invited ?? 0;
+      $("stQual").textContent = d.stats?.qualifiedOrders ?? 0;
+      $("stBonus").textContent = `+${d.stats?.totalBonusDays ?? 0} hari`;
+      $("tabRefs").textContent = `Teman Mendaftar (${(d.referrals || []).length})`;
+      $("tabRewards").textContent = `Riwayat Bonus (${(d.rewards || []).length})`;
+      renderTab();
+    } catch (e) {
+      window.ayaNotify(e.message || "Gagal memuat data affiliate.", "err");
+    }
+  }
+  loadAffiliate();
+</script>
+<script src="theme-wipe.js" defer></script>
+<script src="profile.js"></script>
+<script src="notif.js" defer></script>
+</body>
+</html>

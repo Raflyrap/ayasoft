@@ -1,0 +1,1499 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="theme-color" content="#ffffff" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<link rel="apple-touch-icon" href="/assets/ayasoft-icon-192.png" />
+
+<title>Pricing | AyaSoft</title>
+<meta name="description" content="Lihat paket dan harga AyaSoft, panel bot WhatsApp. Pilih paket yang pas, bot online 24 jam, atur fitur dan perintah tanpa coding." />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --brand-1: #5b5ef4;
+    --brand-2: #8b5cf6;
+    --bg: #0a0b13;
+    --surface: #11131d;
+    --surface-2: #161927;
+    --border: #232839;
+    --text: #f3f4fa;
+    --text-2: #c3c7da;
+    --muted: #7d8299;
+    --link: #8b8dff;
+    --green: #22c55e;
+    --amber: #d99a10;
+    --red: #e5483b;
+    --mint: #bbf7d0;
+    --peach: #fdd7cc;
+    --gold: #fde68a;
+    font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  body.light {
+    --bg: #f5f6fb;
+    --surface: #ffffff;
+    --surface-2: #f3f4fa;
+    --border: #e1e4ef;
+    --text: #151729;
+    --text-2: #3d4259;
+    --muted: #7a7f96;
+    --link: #5b5ef4;
+  }
+
+  html, body { min-height: 100%; }
+  body { background: var(--bg); color: var(--text); transition: background .3s, color .3s; }
+  button { font-family: inherit; }
+
+  /* ================= TOP BAR ================= */
+  .topbar {
+    position: sticky; top: 0; z-index: 30;
+    height: 64px;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 18px;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+  }
+  .top-right { display: flex; align-items: center; gap: 10px; position: relative; }
+  .icon-btn {
+    width: 40px; height: 40px; border-radius: 12px;
+    border: 1px solid var(--border); background: var(--surface);
+    color: var(--text-2); cursor: pointer;
+    display: grid; place-items: center;
+    transition: color .2s, border-color .2s, transform .15s;
+  }
+  .icon-btn:hover { color: var(--text); border-color: var(--brand-1); }
+  .icon-btn:active { transform: scale(.96); }
+  .icon-btn svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .icon-btn.plain { border: none; background: transparent; }
+
+  .avatar-btn {
+    width: 40px; height: 40px; border-radius: 50%;
+    border: 2px solid var(--border); background: #fff;
+    cursor: pointer; padding: 0; overflow: hidden;
+    display: grid; place-items: center;
+    transition: border-color .2s;
+  }
+  .avatar-btn:hover { border-color: var(--brand-1); }
+  .avatar-btn svg { width: 40px; height: 40px; }
+
+  /* ================= POPOVER ================= */
+  .popover {
+    position: absolute; top: 52px; right: 0;
+    width: 300px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    box-shadow: 0 20px 40px -12px rgba(0,0,0,.55);
+    z-index: 50;
+    display: none;
+    overflow: hidden;
+    animation: pop .18s ease;
+  }
+  .popover.open { display: block; }
+  .pop-head {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 14px 16px; border-bottom: 1px solid var(--border);
+  }
+  .pop-head strong { font-size: 14px; }
+  .pop-head .head-actions { display: flex; align-items: center; gap: 10px; }
+  .mark-read { font-size: 12px; color: var(--link); background: none; border: none; cursor: pointer; font-weight: 500; }
+  .mark-read:hover { text-decoration: underline; }
+  .close { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 18px; line-height: 1; padding: 2px 4px; }
+  .notif { padding: 14px 16px; }
+  .notif h4 { font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+  .notif p { font-size: 12px; line-height: 1.6; color: var(--muted); margin-bottom: 8px; }
+  .notif .time { font-size: 11px; color: var(--muted); }
+
+  .profile-menu { width: 230px; padding: 6px 0; right: 0; }
+  .profile-menu .who { padding: 12px 16px 10px; border-bottom: 1px solid var(--border); margin-bottom: 6px; }
+  .profile-menu .who b { display: block; font-size: 13px; }
+  .profile-menu .who span { font-size: 11px; color: var(--muted); }
+  .pm-item {
+    width: 100%; display: flex; align-items: center; gap: 11px;
+    padding: 10px 16px; background: none; border: none; cursor: pointer;
+    font-size: 13px; color: var(--text-2); text-align: left;
+    transition: background .15s, color .15s;
+  }
+  .pm-item:hover { background: var(--surface-2); color: var(--text); }
+  .pm-item svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+  .pm-item.danger { color: var(--red); }
+
+  /* ================= DRAWER SIDEBAR ================= */
+  .overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,.5);
+    opacity: 0; pointer-events: none; transition: opacity .25s; z-index: 40;
+  }
+  .overlay.open { opacity: 1; pointer-events: auto; }
+  .drawer {
+    position: fixed; top: 0; left: 0; bottom: 0;
+    width: 260px; max-width: 82vw;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    transform: translateX(-100%);
+    transition: transform .28s ease;
+    z-index: 45;
+    display: flex; flex-direction: column;
+  }
+  .drawer.open { transform: translateX(0); }
+  .drawer-logo {
+    height: 64px; display: flex; align-items: center; gap: 10px;
+    padding: 0 20px; font-size: 18px; font-weight: 700; letter-spacing: -.01em;
+    border-bottom: 1px solid var(--border);
+  }
+  .drawer-logo svg { width: 26px; height: 26px; }
+  .drawer-logo img { width: 52px; height: 52px; object-fit: contain; flex-shrink: 0; }
+  .drawer-logo em { font-style: normal; color: var(--brand-1); }
+  .nav { flex: 1; overflow-y: auto; padding: 14px 12px 24px; }
+  .nav-section { font-size: 11px; font-weight: 600; letter-spacing: .06em; color: var(--muted); padding: 16px 12px 8px; text-transform: uppercase; }
+  .nav-link {
+    position: relative; display: flex; align-items: center; gap: 12px;
+    padding: 10px 12px; border-radius: 10px;
+    font-size: 14px; color: var(--text-2); text-decoration: none;
+    transition: background .15s, color .15s;
+  }
+  .nav-link:hover { background: var(--surface-2); color: var(--text); }
+  .nav-link svg { width: 17px; height: 17px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+  .nav-link.active { background: rgba(91,94,244,.16); color: #b3b5ff; font-weight: 500; }
+  .nav-link.active::after {
+    content: ""; position: absolute; right: -12px; top: 8px; bottom: 8px;
+    width: 3px; border-radius: 3px; background: var(--brand-1);
+  }
+  .beta {
+    margin-left: auto;
+    font-size: 9px; font-weight: 700; letter-spacing: .04em;
+    padding: 2px 6px; border-radius: 5px;
+    background: rgba(245,158,11,.18); color: #f59e0b;
+  }
+
+  /* ================= MAIN ================= */
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 16px 16px 60px; display: grid; gap: 14px; }
+  .stats { display: grid; grid-template-columns: 1fr; gap: 12px; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    animation: rise .45s ease both;
+  }
+  .stat { padding: 18px; display: flex; justify-content: space-between; align-items: center; }
+  .stat-label { font-size: 13px; color: var(--muted); margin-bottom: 8px; }
+  .stat-value { font-size: 22px; font-weight: 700; letter-spacing: -.01em; display: flex; align-items: center; gap: 9px; }
+  .stat-icon {
+    width: 46px; height: 46px; border-radius: 12px; flex-shrink: 0;
+    display: grid; place-items: center;
+  }
+  .stat-icon svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .ic-status { background: rgba(91,94,244,.18); color: #8f93ff; }
+  .ic-date   { background: var(--peach); color: #e0654a; }
+  .ic-time   { background: var(--mint); color: #16a34a; }
+  .ic-role   { background: var(--gold); color: #d69e2e; }
+
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--muted); flex-shrink: 0; }
+  .dot.online { background: var(--green); animation: pulse 1.8s infinite; }
+  .dot.connecting { background: #f0a500; animation: pulse 1s infinite; }
+
+  /* ---------- Terminal ---------- */
+  .terminal { overflow: hidden; }
+  .term-head {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 14px;
+    background: var(--surface-2);
+    border-bottom: 1px solid var(--border);
+    font-family: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+    font-size: 11.5px; color: var(--muted);
+  }
+  .traffic { display: flex; gap: 6px; }
+  .traffic span { width: 10px; height: 10px; border-radius: 50%; }
+  .traffic span:nth-child(1) { background: #ff5f57; }
+  .traffic span:nth-child(2) { background: #febc2e; }
+  .traffic span:nth-child(3) { background: #28c840; }
+  .term-title { flex: 1; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .live { display: inline-flex; align-items: center; gap: 6px; color: var(--green); }
+  .live::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--green); }
+  .clear-btn {
+    font: inherit; font-size: 11px; color: var(--muted);
+    background: transparent; border: 1px solid var(--border);
+    border-radius: 6px; padding: 3px 9px; cursor: pointer;
+  }
+  .clear-btn:hover { color: var(--text); }
+  .term-body {
+    max-height: 110px; overflow-y: auto; padding: 12px 14px;
+    background: #0d0f18;
+    font-family: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+    font-size: 12px; line-height: 1.7; color: #a7f3d0;
+  }
+  .term-body .line { white-space: pre-wrap; word-break: break-word; }
+  .term-body .ts { color: #6b7394; }
+  .term-body .prompt { color: #a7f3d0; }
+  .term-body .muted { color: #6b7394; }
+  .term-body .warn { color: #fcd34d; }
+  .term-body .err { color: #fca5a5; }
+
+  /* ---------- Kontrol Bot ---------- */
+  .section-head { padding: 18px 20px 16px; border-bottom: 1px solid var(--border); }
+  .section-head h3 { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
+  .section-head p { font-size: 13px; color: var(--muted); }
+  .section-body { padding: 20px; }
+
+  .placeholder {
+    min-height: 110px; border: 1.5px dashed var(--border); border-radius: 14px;
+    display: grid; place-items: center; text-align: center;
+    color: var(--muted); font-size: 14px; padding: 20px;
+  }
+  .online-note {
+    min-height: 110px; border: 1.5px dashed var(--border); border-radius: 14px;
+    display: grid; place-items: center; text-align: center;
+    color: var(--muted); font-size: 14px; padding: 20px; line-height: 1.6;
+  }
+  .qr-box {
+    width: 100%; max-width: 260px; aspect-ratio: 1; margin: 0 auto;
+    background: #fff; border-radius: 16px; padding: 14px;
+    display: grid; place-items: center;
+  }
+  .qr-box svg { width: 100%; height: 100%; }
+  .link-btn {
+    display: block; width: 100%; margin-top: 16px; text-align: center;
+    font-size: 13px; color: var(--link); background: none; border: none; cursor: pointer;
+  }
+  .link-btn:hover { text-decoration: underline; }
+
+  .field-label { font-size: 13px; color: var(--text-2); margin-bottom: 8px; display: block; }
+  .field-label .req { color: #f87171; }
+  .input {
+    width: 100%; height: 46px; padding: 0 14px;
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px;
+    color: var(--text); font-size: 14px; outline: none;
+    transition: border-color .2s, box-shadow .2s;
+  }
+  .input:focus { border-color: var(--brand-1); box-shadow: 0 0 0 4px rgba(91,94,244,.18); }
+
+  .btn-main {
+    width: 100%; height: 46px; margin-top: 12px; border: none; border-radius: 10px;
+    background: #6b6fee; color: #fff; font-size: 14px; font-weight: 600; cursor: pointer;
+    box-shadow: 0 10px 22px -12px rgba(107,111,238,.7);
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    transition: filter .2s, transform .15s;
+  }
+  .btn-main:hover { filter: brightness(1.06); }
+  .btn-main:active { transform: scale(.99); }
+  .btn-main:disabled { opacity: .7; cursor: wait; }
+  .spin { width: 14px; height: 14px; border: 2px solid rgba(255,255,255,.35); border-top-color: #fff; border-radius: 50%; animation: spin .8s linear infinite; }
+
+  .pair-label { font-size: 13px; color: var(--text-2); margin-bottom: 12px; display: block; }
+  .code-row { display: flex; justify-content: center; align-items: center; gap: 6px; margin-bottom: 14px; flex-wrap: wrap; }
+  .code-box {
+    width: 36px; height: 44px; border-radius: 9px;
+    background: var(--surface-2); border: 1px solid var(--border);
+    display: grid; place-items: center;
+    font-family: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+    font-size: 18px; font-weight: 700;
+    animation: rise .35s ease both;
+  }
+  .code-sep { color: var(--muted); font-weight: 700; margin: 0 2px; }
+  .pair-help { font-size: 12.5px; color: var(--muted); text-align: center; line-height: 1.6; }
+
+  .controls {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+    margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--border);
+  }
+  .ctl {
+    height: 44px; border: none; border-radius: 10px; color: #fff;
+    font-size: 14px; font-weight: 600; cursor: pointer;
+    transition: transform .15s, opacity .2s, filter .2s;
+  }
+  .ctl:hover:not(:disabled) { filter: brightness(1.08); }
+  .ctl:active:not(:disabled) { transform: scale(.98); }
+  .ctl:disabled { opacity: .4; cursor: not-allowed; }
+  .ctl-start { background: var(--green); }
+  .ctl-stop  { background: var(--amber); }
+  .ctl-del   { background: var(--red); }
+
+  /* ---------- FAQ ---------- */
+  .faq-wrap { padding: 4px 20px 20px; }
+  .faq-q {
+    width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    padding: 16px 18px; margin-top: 12px; background: var(--surface-2); border: 1px solid var(--border);
+    border-radius: 12px; cursor: pointer;
+    color: var(--text); font-size: 14px; font-weight: 600; text-align: left; line-height: 1.4;
+    transition: border-color .2s;
+  }
+  .faq-q:hover { border-color: var(--brand-1); }
+  .chev { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2; flex-shrink: 0; transition: transform .25s; color: var(--muted); }
+  .faq-item.open .chev { transform: rotate(180deg); }
+  .faq-a { max-height: 0; overflow: hidden; transition: max-height .3s ease; padding: 0 18px; font-size: 13.5px; line-height: 1.7; color: var(--text-2); }
+  .faq-item.open .faq-a { max-height: 400px; padding: 12px 18px 14px; }
+  .faq-a ol { padding-left: 18px; }
+  .faq-a li { margin-bottom: 8px; }
+  .faq-a b { color: var(--text); font-weight: 600; }
+
+  /* ---------- Layar lebar ---------- */
+  @media (min-width: 760px) {
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .wrap { padding: 22px 28px 60px; }
+    .popover { width: 320px; }
+  }
+
+  /* ---------- Animasi ---------- */
+  @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  @keyframes pop { from { opacity: 0; transform: translateY(-6px) scale(.98); } to { opacity: 1; transform: none; } }
+  @keyframes pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(34,197,94,.45); } 70% { box-shadow: 0 0 0 7px rgba(34,197,94,0); } }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ---------- Halaman Pricing ---------- */
+  @property --prAng { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
+  @keyframes prSpin { to { --prAng: 360deg; } }
+  @keyframes prIn { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+  @keyframes prSwap { from { opacity: 0; transform: translateY(10px) scale(.985); } to { opacity: 1; transform: none; } }
+  @keyframes prFloat { 0%,100% { transform: translate(0,0); } 50% { transform: translate(18px,-14px); } }
+  @keyframes prPulse { 0% { box-shadow: 0 0 0 0 rgba(34,197,94,.5); } 70% { box-shadow: 0 0 0 12px rgba(34,197,94,0); } 100% { box-shadow: 0 0 0 0 rgba(34,197,94,0); } }
+  @keyframes prReelRTL { 0% { transform: translate3d(0%, 0, 0); } 100% { transform: translate3d(-50%, 0, 0); } }
+  .pr-promo-reel {
+    position: relative;
+    overflow: hidden;
+    border-radius: 16px;
+    padding: 11px 0;
+    background: linear-gradient(135deg, rgba(91,94,244,.18), rgba(139,92,246,.14));
+    border: 1px solid rgba(107,111,238,.38);
+    box-shadow: var(--su-raise-sm);
+    user-select: none;
+  }
+  .pr-promo-reel::before,
+  .pr-promo-reel::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 44px;
+    z-index: 2;
+    pointer-events: none;
+  }
+  .pr-promo-reel::before { left: 0; background: linear-gradient(90deg, var(--bg), transparent); }
+  .pr-promo-reel::after { right: 0; background: linear-gradient(270deg, var(--bg), transparent); }
+  .pr-reel-track {
+    display: flex;
+    width: max-content;
+    animation: prReelRTL 22s linear infinite;
+    will-change: transform;
+  }
+  .pr-promo-reel:hover .pr-reel-track { animation-play-state: paused; }
+  .pr-reel-group {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+  }
+  .pr-reel-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 22px;
+    white-space: nowrap;
+    font-size: 13.5px;
+  }
+  .pr-reel-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, var(--brand-1), var(--brand-2));
+    color: #fff;
+    font-size: 11.5px;
+    font-weight: 800;
+    letter-spacing: .03em;
+    box-shadow: 0 4px 12px -3px rgba(91,94,244,.65);
+  }
+  .pr-reel-label {
+    font-weight: 700;
+    color: var(--text);
+  }
+  .pr-reel-timer {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--field);
+    box-shadow: var(--su-inset);
+    color: #4ade80;
+    font-size: 12px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  body.light .pr-reel-timer { color: #15803d; }
+  .pr-reel-timer i {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+    animation: pulse 1.6s infinite;
+  }
+  .pr-reel-sep {
+    color: var(--brand-1);
+    opacity: .65;
+    font-size: 13px;
+    margin-left: 10px;
+  }
+  /* ---------- Halaman Pricing ---------- */
+  .pr-orb { display: none; }
+  .pr-wrap { max-width: 640px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; padding-top: 6px; }
+  .pr-wrap > * { position: relative; }
+  .pr-head { display: grid; gap: 8px; animation: prIn .5s ease both; }
+  .pr-eyebrow { justify-self: start; display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; letter-spacing: .01em; padding: 5px 12px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border); color: var(--text-2); }
+  .pr-eyebrow i { width: 6px; height: 6px; border-radius: 50%; background: var(--green); }
+  .pr-head h1 { font-size: clamp(22px, 5.8vw, 32px); line-height: 1.22; font-weight: 750; letter-spacing: -.02em; color: var(--text); }
+  .pr-head h1 em { font-style: normal; color: var(--link); }
+  .pr-head p { max-width: 560px; font-size: 13.5px; line-height: 1.55; color: var(--muted); }
+
+  .pr-controls { display: grid; gap: 10px; animation: prIn .5s .06s ease both; }
+  .pr-ctl-group { display: flex; flex-direction: column; gap: 6px; min-width: 0; width: 100%; }
+  .pr-ctl-label { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); padding-left: 4px; }
+  .pr-platforms { width: 100%; }
+  .pr-toggle { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; width: 100%; padding: 4px; border-radius: 14px; background: var(--surface); border: 1px solid var(--border); box-sizing: border-box; }
+  .pr-toggle.pr-platforms { width: 100%; }
+  .pr-thumb { position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 8px) / var(--n, 2)); border-radius: 10px; background: var(--brand-1); transition: transform .3s cubic-bezier(.3,.8,.3,1); transform: translateX(calc(var(--i, 0) * 100%)); }
+  .pr-tab { position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; padding: 8px 6px; border: 0; background: none; font: inherit; font-size: 13px; font-weight: 600; color: var(--muted); cursor: pointer; white-space: nowrap; }
+  .pr-tab.on { color: #fff; }
+  .pr-tab small { font-size: 9.5px; font-weight: 700; padding: 2px 6px; border-radius: 999px; background: rgba(34,197,94,.16); color: #4ade80; }
+  .pr-tab.on small { background: rgba(255,255,255,.22); color: #fff; }
+  .pr-tab:focus-visible, .pr-btn:focus-visible, .pr-q:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+
+  .pr-stage { display: grid; gap: 18px; animation: prIn .5s .12s ease both; }
+  .pr-ring { display: flex; padding: 1px; border-radius: 22px; background: var(--border); animation: prSwap .4s ease both; }
+  .pr-ring:not(.is-active) { display: none; }
+  .pr-ring.hot { background: linear-gradient(180deg, var(--brand-1), var(--border) 45%); }
+  .pr-card { position: relative; flex: 1; min-width: 0; display: flex; flex-direction: column; border-radius: 21px; padding: 20px 18px; background: var(--surface); }
+  .pr-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .pr-name { font-size: 17.5px; font-weight: 750; color: var(--text); letter-spacing: -.01em; }
+  .pr-pop { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: rgba(91,94,244,.14); border: 1px solid rgba(91,94,244,.3); color: #a5a8ff; white-space: nowrap; }
+  .pr-pop svg { width: 12px; height: 12px; fill: currentColor; stroke: none; }
+  body.light .pr-pop { color: #4338ca; background: rgba(91,94,244,.1); border-color: rgba(91,94,244,.25); }
+  .pr-desc { margin-top: 5px; font-size: 13px; line-height: 1.5; color: var(--muted); }
+  .pr-price-box { margin-top: 16px; padding: 14px 16px; border-radius: 16px; background: var(--field); box-shadow: var(--su-inset); display: flex; flex-direction: column; gap: 6px; }
+  .pr-price { margin-top: 0; display: flex; align-items: baseline; gap: 5px; flex-wrap: wrap; }
+  .pr-price small { font-size: 15px; font-weight: 700; color: var(--muted); }
+  .pr-price b { font-size: clamp(32px, 8.5vw, 42px); line-height: 1.05; font-weight: 800; letter-spacing: -.03em; font-variant-numeric: tabular-nums; color: var(--text); }
+  .pr-price span { font-size: 12.5px; font-weight: 500; color: var(--muted); }
+  .pr-save-slot { min-height: 0; }
+  .pr-save { display: inline-flex; align-items: center; margin-top: 4px; font-size: 11.5px; font-weight: 600; line-height: 1.35; padding: 5px 10px; border-radius: 8px; background: rgba(34,197,94,.12); color: #4ade80; }
+  body.light .pr-save { color: #15803d; }
+  .pr-feat { list-style: none; margin: 16px 0 18px; padding-top: 16px; border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; flex: 1; align-content: start; }
+  .pr-feat li { min-width: 0; display: flex; align-items: center; gap: 10px; padding: 10px 11px; border-radius: 13px; background: var(--field); box-shadow: var(--su-inset); font-size: 12px; line-height: 1.35; color: var(--text-2); animation: prIn .4s ease both; }
+  .pr-feat .ic { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; flex-shrink: 0; background: var(--surface-2); border: 1px solid var(--border); }
+  .pr-feat .ic svg { width: 15px; height: 15px; stroke: var(--link); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .pr-feat li > span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .pr-feat li b { display: block; font-size: 12.5px; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pr-actions { display: grid; gap: 10px; margin-top: auto; }
+  .pr-btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 46px; padding: 12px 16px; border-radius: 13px; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; border: 1px solid transparent; transition: background .2s, border-color .2s, transform .15s; }
+  .pr-btn:active { transform: scale(.985); }
+  .pr-btn svg { width: 17px; height: 17px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .pr-btn.auto { background: var(--brand-1); color: #fff; }
+  .pr-btn.auto:hover { filter: brightness(1.08); }
+  .pr-btn.wa { background: transparent; color: #4ade80; border-color: rgba(34,197,94,.45); }
+  .pr-btn.wa:hover { background: rgba(34,197,94,.08); }
+  body.light .pr-btn.wa { color: #15803d; }
+
+  .pr-side { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+  .pr-trust { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; animation: prIn .5s .2s ease both; }
+  .pr-trust span { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 12px 6px; border-radius: 14px; background: var(--surface); border: 1px solid var(--border); font-size: 11.5px; font-weight: 600; line-height: 1.25; text-align: center; color: var(--text-2); }
+  .pr-trust svg { width: 18px; height: 18px; stroke: var(--link); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .pr-note { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 12px; background: var(--surface); border: 1px solid var(--border); font-size: 12.5px; line-height: 1.6; color: var(--muted); text-align: left; animation: prIn .5s .25s ease both; }
+  .pr-note svg { width: 16px; height: 16px; margin-top: 2px; flex-shrink: 0; stroke: var(--muted); fill: none; stroke-width: 2; stroke-linecap: round; }
+
+  .pr-faq { display: grid; gap: 4px; animation: prIn .5s .3s ease both; }
+  .pr-faq h3 { font-size: 17px; font-weight: 700; color: var(--text); }
+  .pr-faq-sub { font-size: 12.5px; color: var(--muted); margin-bottom: 10px; }
+  .pr-faq-list { display: grid; gap: 8px; }
+  .pr-item { border-radius: 12px; background: var(--surface); border: 1px solid var(--border); overflow: hidden; transition: border-color .2s, background .2s; }
+  .pr-item:hover { border-color: rgba(91,94,244,.4); }
+  .pr-item.open { border-color: rgba(91,94,244,.55); }
+  .pr-q { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; background: none; border: 0; font: inherit; font-size: 13.5px; font-weight: 600; line-height: 1.4; text-align: left; color: var(--text); cursor: pointer; }
+  .pr-q svg { width: 24px; height: 24px; padding: 5px; border-radius: 50%; background: var(--surface-2); box-sizing: border-box; flex-shrink: 0; stroke: var(--muted); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform .25s, background .2s; }
+  .pr-item.open .pr-q svg { transform: rotate(180deg); background: var(--brand-1); stroke: #fff; }
+  .pr-a { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .3s ease; }
+  .pr-item.open .pr-a { grid-template-rows: 1fr; }
+  .pr-a > div { overflow: hidden; }
+  .pr-a p { padding: 0 16px 16px; font-size: 13px; line-height: 1.7; color: var(--muted); }
+
+  @media (min-width: 480px) {
+    .pr-trust span { font-size: 12.5px; padding: 12px 10px; }
+    .pr-card { padding: 26px; }
+  }
+  @media (min-width: 860px) {
+    .pr-wrap {
+      max-width: 960px;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+      padding: 40px 28px 80px;
+    }
+    .pr-head {
+      justify-items: center;
+      text-align: center;
+      gap: 12px;
+    }
+    .pr-eyebrow { justify-self: center; }
+    .pr-head h1 { font-size: clamp(30px, 3.2vw, 38px); }
+    .pr-head p { font-size: 15px; max-width: 560px; }
+    .pr-controls {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0;
+    }
+    .pr-ctl-label { display: none; }
+    .pr-ctl-duration { display: none; }
+    .pr-ctl-group { width: 100%; max-width: 420px; }
+    .pr-toggle.pr-platforms { max-width: 420px; margin: 0 auto; }
+    .pr-stage {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px;
+      align-items: stretch;
+    }
+    .pr-ring, .pr-ring:not(.is-active) { display: flex; }
+    .pr-card { padding: 30px; }
+    .pr-price-box { margin-top: 20px; padding: 16px 18px; }
+    .pr-price b { font-size: 44px; }
+    .pr-save-slot { min-height: 30px; display: flex; align-items: flex-end; }
+    .pr-feat { margin: 20px 0 22px; padding-top: 20px; gap: 12px; }
+    .pr-feat li { padding: 11px 13px; font-size: 13px; }
+    .pr-feat li b { font-size: 13px; }
+    .pr-side { gap: 22px; }
+    .pr-trust { gap: 16px; }
+    .pr-trust span {
+      flex-direction: row;
+      padding: 15px 18px;
+      gap: 10px;
+      font-size: 13.5px;
+    }
+    .pr-faq { padding: 24px 28px; }
+    .pr-note { padding: 15px 18px; font-size: 13px; }
+  }
+  @media (max-width: 340px) {
+    .pr-feat { grid-template-columns: 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) { .pr-wrap *, .pr-wrap *::before { animation: none !important; transition: none !important; } }
+</style>
+<script id="ayaNotifScript">
+(function () {
+  function box() {
+    var b = document.getElementById("ayaNotifs");
+    if (!b) { b = document.createElement("div"); b.id = "ayaNotifs"; b.setAttribute("aria-live", "polite"); b.style.cssText = "position:fixed;top:0;left:0;right:0;z-index:99999;display:flex;flex-direction:column;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top,0px) + 12px) 12px 0;pointer-events:none"; (document.body || document.documentElement).appendChild(b); }
+    return b;
+  }
+  window.ayaNotify = function (msg, kind) {
+    var err = kind === "err" || kind === "error";
+    var el = document.createElement("div");
+    el.className = "aya-notif " + (err ? "err" : "ok");
+    el.setAttribute("role", err ? "alert" : "status");
+    var ico = document.createElement("span"); ico.className = "ico"; ico.textContent = err ? "!" : "\u2713";
+    var tx = document.createElement("span"); tx.className = "msg"; tx.textContent = String(msg == null ? "" : msg);
+    var cl = document.createElement("button"); cl.className = "cls"; cl.type = "button"; cl.setAttribute("aria-label", "Tutup"); cl.textContent = "\u00d7";
+    el.appendChild(ico); el.appendChild(tx); el.appendChild(cl);
+    var b = box(); b.prepend(el);
+    while (b.children.length > 3) b.lastChild.remove();
+    requestAnimationFrame(function () { el.classList.add("show"); });
+    var done = false;
+    function close() { if (done) return; done = true; el.classList.remove("show"); setTimeout(function () { el.remove(); }, 260); }
+    cl.addEventListener("click", close);
+    setTimeout(close, err ? 4500 : 3200);
+  };
+})();
+</script>
+<style id="ayaNavStyle">
+  .nav-link.soon { opacity: .55; cursor: default; }
+  .nav-link.soon:hover { background: transparent; color: inherit; }
+  .nav-link.soon::after { content: "Segera"; margin-left: auto; font-size: 9.5px; font-weight: 600; letter-spacing: .02em; padding: 2px 7px; border-radius: 999px; background: var(--surface-2); color: var(--muted); }
+  .nav-link.soon .beta { margin-left: auto; }
+  .nav-link.soon .beta + * { display: none; }
+  .nav-link.soon:has(.beta)::after { margin-left: 8px; }
+  .drawer-logo { cursor: pointer; }
+  /* ===== Aksesibilitas, performa, dan polesan modern ===== */
+  html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+  body { -webkit-tap-highlight-color: transparent; text-rendering: optimizeLegibility; }
+  h1, h2, h3 { text-wrap: balance; }
+  :focus-visible { outline: 2px solid var(--link, #8b8dff); outline-offset: 2px; border-radius: 8px; }
+  button, .icon-btn, .avatar-btn { touch-action: manipulation; }
+  .icon-btn, .avatar-btn { min-width: 40px; min-height: 40px; }
+  .skip-link { position: absolute; left: 12px; top: -48px; z-index: 100; background: #5b5ef4; color: #fff; padding: 10px 14px; border-radius: 10px; text-decoration: none; transition: top .2s; }
+  .skip-link:focus { top: 12px; }
+  .faq-item { content-visibility: auto; contain-intrinsic-size: auto 72px; }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  }
+</style>
+<script id="ayaNavScript">
+/* Navigasi seragam: menu profil, tombol Keluar, logo, dan item menu yang belum tersedia */
+document.addEventListener("click", function (e) {
+  var soon = e.target.closest(".nav-link.soon");
+  if (soon) { e.preventDefault(); return; }
+  var logo = e.target.closest(".drawer-logo");
+  if (logo) { location.href = "dashboard"; return; }
+  var it = e.target.closest(".pm-item");
+  if (!it) return;
+  var map = { profile: "setting", pricing: "pricing", faq: "faq", keluar: "login" };
+  var key = it.textContent.trim().toLowerCase();
+  if (map[key]) location.href = map[key];
+});
+</script>
+<link rel="stylesheet" href="soft-ui.css" />
+<script src="theme-wipe.js" defer></script>
+<script src="soft-theme.js" defer></script>
+</head>
+<body>
+
+<!-- ===== Top bar ===== -->
+<a class="skip-link" href="#main">Lewati ke konten</a>
+<header class="topbar">
+  <button class="icon-btn plain" id="menuBtn" aria-label="Menu" aria-controls="drawer" aria-expanded="false">
+    <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+  </button>
+
+  <div class="top-right">
+    <button class="icon-btn" id="bellBtn" aria-label="Notifikasi" aria-haspopup="true" aria-expanded="false">
+      <svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+    </button>
+
+    <div class="popover" id="notifPop">
+      <div class="pop-head">
+        <strong>Notifikasi</strong>
+        <div class="head-actions">
+          <button class="mark-read" id="markRead">Tandai sudah dibaca</button>
+          <button class="close" id="closeNotif" aria-label="Tutup">×</button>
+        </div>
+      </div>
+      <div class="notif">
+        <h4>UI baru di dashboard</h4>
+        <p>Tampilan dashboard baru saja diperbarui. Lebih bersih, responsif, dan dark mode lengkap. Selamat menjelajah!</p>
+        <span class="time" id="notifTime">baru</span>
+      </div>
+    </div>
+
+    <button class="icon-btn" id="themeBtn" aria-label="Ganti tema">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+    </button>
+
+    <button class="avatar-btn" id="avatarBtn" aria-label="Profil" aria-haspopup="true" aria-expanded="false">
+      <img src="/assets/logo-ayasoft.png" alt="" style="width:100%;height:100%;object-fit:cover;display:block;background:#fff" />
+    </button>
+
+    <div class="popover profile-menu" id="profilePop">
+      <div class="who">
+        <b>Nara Store</b>
+        <span>email@kamu.com</span>
+      </div>
+      <button class="pm-item" onclick="location.href='setting'"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Profile</button>
+      <button class="pm-item"><svg viewBox="0 0 24 24"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>Pricing</button>
+      <button class="pm-item"><svg viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>FAQ</button>
+      <button class="pm-item danger"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>Keluar</button>
+    </div>
+  </div>
+</header>
+
+<!-- ===== Drawer sidebar ===== -->
+<div class="overlay" id="overlay"></div>
+<aside class="drawer" id="drawer">
+  <div class="drawer-logo"><img src="/assets/logo-ayasoft.png" alt="" width="52" height="52" /><span>Aya<em>soft.</em></span>
+  </div>
+  <nav class="nav" aria-label="Menu utama">
+    <div class="nav-section">Utama</div>
+    <a class="nav-link" href="dashboard"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Dashboard</a>
+    <a class="nav-link active" href="pricing"><svg viewBox="0 0 24 24"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>Pricing</a>
+    <a class="nav-link" href="faq"><svg viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>FAQ's</a>
+    <a class="nav-link" href="changelog"><svg viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>Changelog</a>
+
+    <div class="nav-section">Platform</div>
+    <a class="nav-link" href="telegram"><svg viewBox="0 0 24 24"><path d="m22 2-11 11M22 2l-7 20-4-9-9-4z"/></svg>Bot Telegram</a>
+    <a class="nav-link" href="discord"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="4"/><circle cx="9" cy="12" r="1.2"/><circle cx="15" cy="12" r="1.2"/></svg>Bot Discord</a>
+
+    <div class="nav-section">Bot WhatsApp</div>
+    <a class="nav-link" href="config"><svg viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></svg>Config</a>
+    <a class="nav-link" href="bot-tambahan"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>Bot tambahan</a>
+    <a class="nav-link" href="mess"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Mess</a>
+    <a class="nav-link" href="command"><svg viewBox="0 0 24 24"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></svg>Command</a>
+    <a class="nav-link" href="galeri"><svg viewBox="0 0 24 24"><path d="M22 3H2l8 9.46V19l4 2v-8.54z"/></svg>Filter Command</a>
+    <a class="nav-link" href="script"><svg viewBox="0 0 24 24"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></svg>Script</a>
+    <a class="nav-link" href="galeri"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg>Galeri Script</a>
+    <a class="nav-link" href="menu"><svg viewBox="0 0 24 24"><path d="M12 2 2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>Menu</a>
+    <a class="nav-link" href="statistik"><svg viewBox="0 0 24 24"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>Statistik</a>
+    <a class="nav-link soon" href="#" aria-disabled="true" tabindex="-1"><svg viewBox="0 0 24 24"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg>Catalog</a>
+
+    <div class="nav-section">Bot Telegram</div>
+    <a class="nav-link" href="config-telegram"><svg viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></svg>Config</a>
+    <a class="nav-link" href="menu-telegram"><svg viewBox="0 0 24 24"><path d="M12 2 2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>Menu Telegram</a>
+    <a class="nav-link soon" href="#" aria-disabled="true" tabindex="-1"><svg viewBox="0 0 24 24"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></svg>Command Telegram</a>
+    <a class="nav-link soon" href="#" aria-disabled="true" tabindex="-1"><svg viewBox="0 0 24 24"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></svg>Script Telegram</a>
+    <a class="nav-link" href="galeri"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg>Galeri Script</a>
+
+    <div class="nav-section">Bot Discord</div>
+    <a class="nav-link" href="config-discord"><svg viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></svg>Config</a>
+    <a class="nav-link" href="menu-discord"><svg viewBox="0 0 24 24"><path d="M12 2 2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>Menu Discord</a>
+    <a class="nav-link soon" href="#" aria-disabled="true" tabindex="-1"><svg viewBox="0 0 24 24"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></svg>Command Discord</a>
+    <a class="nav-link soon" href="#" aria-disabled="true" tabindex="-1"><svg viewBox="0 0 24 24"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></svg>Script Discord</a>
+    <a class="nav-link" href="galeri"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg>Galeri Script</a>
+
+    <div class="nav-section">Sites</div>
+    <a class="nav-link" href="sites"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></svg>Sites<span class="beta">BETA</span></a>
+
+    <div class="nav-section">Akun</div>
+    <a class="nav-link" href="setting"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Setting</a>
+    <a class="nav-link" href="ticket"><svg viewBox="0 0 24 24"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2z"/></svg>Ticket</a>
+    <a class="nav-link" href="invoices"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M16 13H8M16 17H8"/></svg>Invoice</a>
+    <a class="nav-link" href="affiliate"><svg viewBox="0 0 24 24"><circle cx="9" cy="7" r="4"/><path d="M17 11l2 2 4-4M3 21a6 6 0 0 1 12 0"/></svg>Affiliate</a>
+  </nav>
+</aside>
+
+<!-- ===== Main ===== -->
+<main class="wrap pr-wrap" id="main" tabindex="-1">
+  <div class="pr-orb o1"></div><div class="pr-orb o2"></div>
+
+  <header class="pr-head">
+    <span class="pr-eyebrow"><i></i>Paket Nitro</span>
+    <h1>Pilih paket yang <em>pas</em> untuk botmu</h1>
+    <p>Bot WhatsApp, Telegram, dan Discord dibeli terpisah. Pilih platform, lalu masa aktifnya.</p>
+  </header>
+
+  <div class="pr-controls">
+    <div class="pr-ctl-group">
+      <span class="pr-ctl-label">Platform</span>
+      <div class="pr-toggle pr-platforms" id="prPlatforms" role="tablist" aria-label="Pilih platform bot">
+        <span class="pr-thumb"></span>
+      </div>
+    </div>
+    <div class="pr-ctl-group pr-ctl-duration">
+      <span class="pr-ctl-label">Masa aktif</span>
+      <div class="pr-toggle" id="prToggle" role="tablist" aria-label="Pilih masa aktif">
+        <span class="pr-thumb" id="prThumb"></span>
+      </div>
+    </div>
+  </div>
+
+  <section class="pr-stage" id="prStage" aria-live="polite"></section>
+
+  <div class="pr-side">
+    <div class="pr-trust">
+      <span><svg viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></svg>Aktivasi cepat</span>
+      <span><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>Garansi server</span>
+      <span><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Support WhatsApp</span>
+    </div>
+
+    <section class="pr-faq">
+      <h3>Pertanyaan umum</h3>
+      <p class="pr-faq-sub">Seputar pembayaran dan aktivasi</p>
+      <div class="pr-faq-list" id="prFaq"></div>
+    </section>
+
+    <p class="pr-note"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>Saat ini pemesanan dilakukan melalui WhatsApp admin. Pemesanan otomatis akan tersedia pada pembaruan berikutnya.</p>
+  </div>
+</main>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+  const pad = (n) => String(n).padStart(2, "0");
+  const nowTs = () => { const d = new Date(); return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`; };
+
+  // ---------- Tema ----------
+  $("themeBtn").addEventListener("click", () => document.body.classList.toggle("light"));
+
+  // ---------- Drawer ----------
+  const drawer = $("drawer"), overlay = $("overlay");
+  function openDrawer(open) {
+    drawer.classList.toggle("open", open);
+    overlay.classList.toggle("open", open);
+  }
+  $("menuBtn").addEventListener("click", () => openDrawer(true));
+  overlay.addEventListener("click", () => openDrawer(false));
+
+  // ---------- Popover notifikasi & profil ----------
+  const notifPop = $("notifPop"), profilePop = $("profilePop");
+  $("bellBtn").addEventListener("click", (e) => {
+    e.stopPropagation();
+    profilePop.classList.remove("open");
+    notifPop.classList.toggle("open");
+  });
+  $("avatarBtn").addEventListener("click", (e) => {
+    e.stopPropagation();
+    notifPop.classList.remove("open");
+    profilePop.classList.toggle("open");
+  });
+  $("closeNotif").addEventListener("click", () => notifPop.classList.remove("open"));
+  $("markRead").addEventListener("click", () => { $("notifTime").textContent = "sudah dibaca"; });
+  document.addEventListener("click", (e) => {
+    if (!notifPop.contains(e.target)) notifPop.classList.remove("open");
+    if (!profilePop.contains(e.target)) profilePop.classList.remove("open");
+  });
+
+  // ---------- Pengaturan pemesanan ----------
+  // Pemesanan otomatis aktif: pesanan dibuat, user membayar via QRIS, dan paket aktif begitu
+  // pembayaran terdeteksi oleh webhook (/api/pay/webhook). Halaman ini memantau status pesanan.
+  const AUTO_ORDER = true;
+  let WA_NUMBER = "", PAY_INFO = "", QRIS_FALLBACK = "", IS_SANDBOX = false, DISCOUNT = null, promoTick = null;// Nomor WhatsApp admin, format internasional tanpa tanda +, contoh: 6281234567890
+
+  function activeDisc() {
+    if (!DISCOUNT || !DISCOUNT.enabled || !(Number(DISCOUNT.percent) > 0)) return null;
+    if (DISCOUNT.endsAt && Number(DISCOUNT.endsAt) <= Date.now()) return null;
+    return DISCOUNT;
+  }
+  function discountedPrice(price) {
+    const d = activeDisc();
+    return d ? Math.max(1000, Math.round(Number(price) * (100 - Number(d.percent)) / 100)) : Number(price);
+  }
+  function fmtCountdown(endsAt) {
+    if (!endsAt) return "";
+    const left = Math.floor((Number(endsAt) - Date.now()) / 1000);
+    if (left <= 0) return "Berakhir";
+    const d = Math.floor(left / 86400), h = Math.floor((left % 86400) / 3600), m = Math.floor((left % 3600) / 60), s = left % 60;
+    const p = (n) => String(n).padStart(2, "0");
+    return (d ? d + "h " : "") + p(h) + ":" + p(m) + ":" + p(s);
+  }
+
+  // ---------- Data paket ----------
+  // Tiap platform punya paket sendiri. PLANS_ALL berisi semua paket dari server; PLANS hanya paket platform yang sedang dipilih.
+  const PLATFORM_LABEL = { whatsapp: "WhatsApp", telegram: "Telegram", discord: "Discord" };
+  let platform = new URLSearchParams(location.search).get("platform");
+  if (!PLATFORM_LABEL[platform]) platform = "whatsapp";
+  // Cadangan bila server belum menjawab: paket bawaan untuk tiap platform (harga asli diambil dari /api/pay/plans).
+  const defPlans = (pf, pre) => [
+    { id: pre + "nitro-30", platform: pf, name: PLATFORM_LABEL[pf] + " Nitro 30 days", desc: "Bot " + PLATFORM_LABEL[pf] + " aktif 30 hari, lebih hemat!", price: 85000, unit: "30 hari", days: 30, popular: true, save: 15000 },
+    { id: pre + "nitro-15", platform: pf, name: PLATFORM_LABEL[pf] + " Nitro 15 days", desc: "Bot " + PLATFORM_LABEL[pf] + " aktif 15 hari", price: 50000, unit: "15 hari", days: 15, popular: false }
+  ];
+  let PLANS_ALL = [...defPlans("whatsapp", ""), ...defPlans("telegram", "tg-"), ...defPlans("discord", "dc-")];
+  const PLANS = [];
+  const syncPlans = () => PLANS.splice(0, PLANS.length, ...PLANS_ALL.filter((p) => (p.platform || "whatsapp") === platform));
+  const IC = {
+    clock: '<path d="M12 6v6l4 2"/><circle cx="12" cy="12" r="9"/>',
+    grid: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+    users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M17 4.5a3.5 3.5 0 0 1 0 7M21.5 20a6.5 6.5 0 0 0-3.5-5.8"/>',
+    msg: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+    cal: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+    brush: '<path d="M12 3a9 9 0 1 0 0 18c1.1 0 2-.9 2-2 0-.6-.2-1-.6-1.4-.4-.4-.6-.8-.6-1.4 0-1.1.9-2 2-2H17a4 4 0 0 0 4-4c0-4.4-4-7.2-9-7.2z"/><circle cx="7.5" cy="11" r="1"/><circle cx="12" cy="7.5" r="1"/><circle cx="16.5" cy="11" r="1"/>'
+  };
+  const FEATURES = (p) => [
+    ["clock", "Online", "24 jam"], ["grid", PLATFORM_LABEL[platform], "1 platform"], ["users", "5", "Owner Bot"],
+    ["msg", "100.000", "Received Limit"], ["cal", `${p.days} hari`, "Masa aktif"], ["brush", "Customize", "Bot"]
+  ];
+  const FAQ = [
+    ["Apakah AyaSoft memberikan garansi jika bot mati dalam beberapa hari?", "Ya. Kami memberikan garansi apabila bot Anda tidak berfungsi akibat gangguan dari sisi server kami. Silakan hubungi support melalui dashboard atau WhatsApp untuk mengajukan klaim garansi."],
+    ["Berapa lama proses aktivasi setelah pembayaran?", "Untuk pembayaran QRIS, aktivasi berlangsung otomatis dalam hitungan menit setelah pembayaran terkonfirmasi. Pembayaran melalui minimarket umumnya memerlukan 1–24 jam, tergantung sinkronisasi gateway."],
+    ["Apakah saya dapat meningkatkan paket dari Nitro 15 hari ke Nitro 30 hari?", "Bisa. Silakan beli paket baru, maka masa aktifnya akan diperpanjang dari tanggal kedaluwarsa yang berlaku saat ini. Tidak ada masa aktif yang terbuang."]
+  ];
+
+  // ---------- Render ----------
+  const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const rupiah = (n) => n.toLocaleString("id-ID");
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const WA_ICON = '<svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>';
+  let current = 0, rafId = 0;
+
+  function renderPlatforms() {
+    const t = $("prPlatforms"), keys = Object.keys(PLATFORM_LABEL);
+    t.style.setProperty("--n", keys.length);
+    t.querySelectorAll(".pr-tab").forEach((b) => b.remove());
+    keys.forEach((k, i) => {
+      const b = document.createElement("button");
+      b.className = "pr-tab" + (k === platform ? " on" : ""); b.type = "button"; b.dataset.p = k; b.setAttribute("role", "tab");
+      b.textContent = PLATFORM_LABEL[k];
+      t.appendChild(b);
+    });
+    t.style.setProperty("--i", keys.indexOf(platform));
+  }
+  function renderToggle() {
+    const t = $("prToggle");
+    t.style.setProperty("--n", PLANS.length);
+    t.querySelectorAll(".pr-tab").forEach((b) => b.remove());
+    PLANS.forEach((p, i) => {
+      const b = document.createElement("button");
+      b.className = "pr-tab" + (i === current ? " on" : ""); b.type = "button"; b.dataset.i = i; b.setAttribute("role", "tab");
+      b.innerHTML = `${p.days} hari${p.save ? "<small>Hemat</small>" : ""}`;
+      t.appendChild(b);
+    });
+    t.style.setProperty("--i", current);
+  }
+  function countUpAll(els) {
+    cancelAnimationFrame(rafId);
+    if (reduce) { els.forEach((el) => { el.textContent = rupiah(Number(el.dataset.price || 0)); }); return; }
+    const t0 = performance.now(), dur = 500;
+    const step = (now) => {
+      const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+      els.forEach((el) => { el.textContent = rupiah(Math.round(Number(el.dataset.price || 0) * e)); });
+      if (k < 1) rafId = requestAnimationFrame(step);
+    };
+    rafId = requestAnimationFrame(step);
+  }
+  function renderCard() {
+    if (!PLANS.length) { $("prStage").innerHTML = '<p style="text-align:center;color:var(--muted)">Belum ada paket untuk platform ini.</p>'; return; }
+    const d = activeDisc();
+    let banner = $("prPromoBanner");
+    if (d) {
+      if (!banner) {
+        banner = document.createElement("div");
+        banner.id = "prPromoBanner";
+        banner.className = "pr-promo-reel";
+        $("prStage").parentNode.insertBefore(banner, $("prStage"));
+      }
+      const unitHtml = `<div class="pr-reel-item">
+        <span class="pr-reel-badge">DISKON ${d.percent}%</span>
+        <span class="pr-reel-label">${esc(d.label || "Promo Spesial")}</span>
+        ${d.endsAt ? `<span class="pr-reel-timer"><i></i>Berakhir dalam <b class="pr-promo-timer">${fmtCountdown(d.endsAt)}</b></span>` : ""}
+        <span class="pr-reel-sep">✦</span>
+      </div>`;
+      const groupHtml = `<div class="pr-reel-group">${unitHtml.repeat(4)}</div>`;
+      banner.innerHTML = `<div class="pr-reel-track">${groupHtml}${groupHtml}</div>`;
+      if (promoTick) clearInterval(promoTick);
+      if (d.endsAt) {
+        promoTick = setInterval(() => {
+          if (!activeDisc()) { clearInterval(promoTick); promoTick = null; renderCard(); return; }
+          const txt = fmtCountdown(d.endsAt);
+          banner.querySelectorAll(".pr-promo-timer").forEach((el) => { el.textContent = txt; });
+        }, 1000);
+      }
+    } else if (banner) {
+      banner.remove();
+      if (promoTick) { clearInterval(promoTick); promoTick = null; }
+    }
+    $("prStage").innerHTML = PLANS.map((p, idx) => {
+      const finalP = discountedPrice(p.price);
+      const hasDisc = finalP < p.price;
+      return `
+      <div class="pr-ring${p.popular ? " hot" : ""}${idx === current ? " is-active" : ""}">
+        <article class="pr-card">
+          <div class="pr-top"><h2 class="pr-name">${esc(p.name)}</h2>${p.popular ? '<span class="pr-pop"><svg viewBox="0 0 24 24"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg>Paling populer</span>' : ""}</div>
+          <p class="pr-desc">${esc(p.desc)}</p>
+          <div class="pr-price-box">
+            ${hasDisc ? `<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span style="font-size:13px;color:var(--muted);text-decoration:line-through">Rp ${rupiah(p.price)}</span><span style="padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;background:rgba(34,197,94,.16);color:#22c55e">Hemat ${d.percent}%</span></div>` : ""}
+            <div class="pr-price"><small>Rp</small><b class="pr-amount" data-price="${finalP}">0</b><span>/ ${esc(p.unit)}</span></div>
+            <div class="pr-save-slot">${p.save ? `<span class="pr-save">Hemat Rp ${rupiah(p.save)} dibanding 2× paket 15 hari</span>` : ""}</div>
+          </div>
+          <ul class="pr-feat">${FEATURES(p).map(([ic, a, b], i) => `<li style="animation-delay:${0.04 * i + 0.08}s"><span class="ic"><svg viewBox="0 0 24 24">${IC[ic]}</svg></span><span><b>${esc(a)}</b>${esc(b)}</span></li>`).join("")}</ul>
+          <div class="pr-actions">
+            ${AUTO_ORDER ? `<button class="pr-btn auto" type="button" data-auto="${p.id}">Order Now</button>` : ""}
+            <button class="pr-btn wa" type="button" data-wa="${p.id}">${WA_ICON}Order via WhatsApp</button>
+          </div>
+        </article>
+      </div>`;
+    }).join("");
+    countUpAll(Array.from($("prStage").querySelectorAll(".pr-amount")));
+  }
+  function select(i) {
+    if (i === current && $("prStage").children.length) return;
+    current = i; renderToggle(); renderCard();
+  }
+  $("prPlatforms").addEventListener("click", (e) => {
+    const b = e.target.closest(".pr-tab"); if (!b || b.dataset.p === platform) return;
+    platform = b.dataset.p; syncPlans(); current = 0; renderPlatforms(); renderToggle(); renderCard();
+    history.replaceState(null, "", "?platform=" + platform);
+  });
+  $("prToggle").addEventListener("click", (e) => { const b = e.target.closest(".pr-tab"); if (b) select(Number(b.dataset.i)); });
+
+  $("prFaq").innerHTML = FAQ.map(([q, a]) => `
+    <div class="pr-item"><button class="pr-q" type="button" aria-expanded="false"><span>${esc(q)}</span><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button><div class="pr-a"><div><p>${esc(a)}</p></div></div></div>`).join("");
+  $("prFaq").addEventListener("click", (e) => {
+    const q = e.target.closest(".pr-q"); if (!q) return;
+    const item = q.parentElement, open = !item.classList.contains("open");
+    item.parentElement.querySelectorAll(".pr-item.open").forEach((i) => { i.classList.remove("open"); i.querySelector(".pr-q").setAttribute("aria-expanded", "false"); });
+    if (open) { item.classList.add("open"); q.setAttribute("aria-expanded", "true"); }
+  });
+
+  // ---------- Kunci scroll background saat modal terbuka ----------
+  function syncModalScrollLock() {
+    const hasModal = !!document.querySelector(".pay-overlay");
+    document.documentElement.classList.toggle("aya-modal-lock", hasModal);
+    document.body.classList.toggle("aya-modal-lock", hasModal);
+  }
+  function trapOverlayScroll(overlay, cardSelector) {
+    overlay.addEventListener("wheel", (e) => {
+      const card = e.target.closest(cardSelector);
+      if (!card) { e.preventDefault(); return; }
+      const atTop = card.scrollTop <= 0 && e.deltaY < 0;
+      const atBot = card.scrollTop + card.clientHeight >= card.scrollHeight - 1 && e.deltaY > 0;
+      if (atTop || atBot) e.preventDefault();
+    }, { passive: false });
+    let startY = 0;
+    overlay.addEventListener("touchstart", (e) => {
+      if (e.touches.length === 1) startY = e.touches[0].clientY;
+    }, { passive: true });
+    overlay.addEventListener("touchmove", (e) => {
+      const card = e.target.closest(cardSelector);
+      if (!card) { e.preventDefault(); return; }
+      if (card.scrollHeight <= card.clientHeight) { e.preventDefault(); return; }
+      const dy = startY - e.touches[0].clientY;
+      const atTop = card.scrollTop <= 0 && dy < 0;
+      const atBot = card.scrollTop + card.clientHeight >= card.scrollHeight - 1 && dy > 0;
+      if (atTop || atBot) e.preventDefault();
+    }, { passive: false });
+  }
+
+  // ---------- Pemesanan ----------
+  function showPay(d, plan) {
+    const o = d.order, esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    const until = new Date(o.expiresAt).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
+    const wa = d.wa ? `https://wa.me/${d.wa}?text=${encodeURIComponent(`Halo admin AyaSoft, saya sudah bayar ${plan.name}. Kode pesanan: ${o.id}. Nominal: Rp ${rupiah(o.amount)}. Email: ${o.email}`)}` : "";
+    const el = document.createElement("div");
+    el.className = "pay-overlay";
+    el.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:9999;padding:16px";
+    el.innerHTML = `<div class="pay-wa-card" style="background:#fff;color:#111;border-radius:16px;max-width:380px;width:100%;padding:20px;max-height:90vh;overflow:auto">
+      <h3 style="margin:0 0 4px">Selesaikan pembayaran</h3>
+      <p style="margin:0 0 12px;color:#555;font-size:14px">${esc(plan.name)} · ${esc(o.id)}</p>
+      <div style="background:#f3f4f6;border-radius:12px;padding:12px;text-align:center"><div style="font-size:13px;color:#555">Transfer tepat</div><div style="font-size:26px;font-weight:700">Rp ${rupiah(o.amount)}</div><div style="font-size:12px;color:#b45309">Termasuk kode unik ${o.uniqueCode}. Bayar sebelum ${until}</div></div>
+      ${d.qrisUrl ? `<img src="${esc(d.qrisUrl)}" alt="QRIS" style="width:100%;max-width:260px;display:block;margin:12px auto;border-radius:8px">` : ""}
+      ${d.payInfo ? `<pre style="white-space:pre-wrap;font:inherit;font-size:14px;margin:12px 0">${esc(d.payInfo)}</pre>` : ""}
+      <p style="font-size:12px;color:#555;margin:8px 0">Nominal harus persis sama agar paket aktif otomatis. Kalau belum aktif setelah beberapa menit, konfirmasi ke admin.</p>
+      <div style="display:flex;gap:8px">${wa ? `<a href="${wa}" target="_blank" rel="noopener" style="flex:1;text-align:center;background:#16a34a;color:#fff;padding:10px;border-radius:10px;text-decoration:none">Konfirmasi WhatsApp</a>` : ""}<button id="payClose" style="flex:1;padding:10px;border-radius:10px;border:1px solid #ccc;background:#fff">Tutup</button></div></div>`;
+    document.body.appendChild(el);
+    trapOverlayScroll(el, ".pay-wa-card");
+    syncModalScrollLock();
+    el.querySelector("#payClose").onclick = () => { el.remove(); syncModalScrollLock(); };
+  }
+  async function orderViaWhatsApp(plan) {
+    try {
+      const res = await fetch("/api/pay/orders", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ planId: plan.id }) });
+      if (res.status === 401) { location.href = "login"; return; }
+      const d = await res.json().catch(() => ({}));
+      if (!res.ok) { window.ayaNotify(d.error || "Gagal membuat pesanan.", "err"); return; }
+      showPay(d, plan);
+    } catch (e) { window.ayaNotify("Gagal terhubung ke server.", "err"); }
+  }
+  // ---------- Pemesanan otomatis: bayar -> paket langsung aktif ----------
+  let payPoll = null, payModal = null, payExpiredShown = false, payTick = null;
+  function stopPayPoll() { if (payPoll) { clearInterval(payPoll); payPoll = null; } }
+  function closePayModal() { stopPayPoll(); if (payTick) { clearInterval(payTick); payTick = null; } if (payModal) { payModal.remove(); payModal = null; } syncModalScrollLock(); }
+  function setPayState(kind, html) {
+    const box = payModal && payModal.querySelector("#payStatus");
+    if (!box) return;
+    box.className = "pay-state " + (kind === "ok" ? "ok" : kind === "err" ? "err" : "wait");
+    box.innerHTML = html;
+  }
+  function ensurePayStyle() {
+    if (document.getElementById("payStyle")) return;
+    const st = document.createElement("style");
+    st.id = "payStyle";
+    st.textContent = `
+      html.aya-modal-lock,body.aya-modal-lock{overflow:hidden !important;overscroll-behavior:none !important}
+      .pay-overlay{position:fixed;inset:0;background:rgba(5,7,15,.68);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;z-index:9999;padding:14px;overscroll-behavior:contain}
+      .pay-card{background:var(--surface);color:var(--text);border-radius:var(--su-r);box-shadow:var(--su-raise);width:100%;max-width:400px;max-height:90vh;overflow:auto;overscroll-behavior:contain;padding:22px;font-family:"Plus Jakarta Sans","Inter",system-ui,sans-serif}
+      .pay-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+      .pay-head h3{font-size:19px;font-weight:800;letter-spacing:-.01em;color:var(--text);margin:0}
+      .pay-head p{font-size:13px;color:var(--muted);margin:4px 0 0}
+      .pay-id{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;color:var(--text-2)}
+      .pay-x{width:36px;height:36px;border-radius:12px;border:0;background:var(--surface);color:var(--text-2);box-shadow:var(--su-raise-sm);font-size:20px;line-height:1;cursor:pointer;flex-shrink:0}
+      .pay-x:active{box-shadow:var(--su-inset)}
+      .pay-total{margin-top:18px;padding:18px;border-radius:18px;background:var(--field);box-shadow:var(--su-inset);text-align:center;display:grid;gap:4px}
+      .pay-total span{font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:700}
+      .pay-total strong{font-size:28px;font-weight:800;color:var(--text);letter-spacing:-.01em}
+      .pay-total em{font-style:normal;font-size:12.5px;color:var(--amber);font-weight:600}
+      .pay-qr{margin:18px auto 0;width:fit-content;padding:14px;border-radius:20px;background:#fff;box-shadow:var(--su-raise-sm)}
+      .pay-qr img{display:block;width:240px;max-width:100%;height:auto;border-radius:8px}
+      .pay-info{white-space:pre-wrap;font:inherit;font-size:13.5px;line-height:1.6;color:var(--text-2);margin:16px 0 0;padding:14px;border-radius:14px;background:var(--field);box-shadow:var(--su-inset)}
+      .pay-state{margin-top:16px;padding:12px 14px;border-radius:14px;font-size:14px;font-weight:700;text-align:center;background:var(--field);box-shadow:var(--su-inset)}
+      .pay-state.wait{color:var(--brand-1)}
+      .pay-state.ok{color:var(--green)}
+      .pay-state.err{color:var(--red)}
+      .pay-note{font-size:12.5px;color:var(--muted);margin:12px 0 0;text-align:center;line-height:1.5}
+      .pay-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+      .pay-btn{flex:1 1 120px;display:inline-flex;align-items:center;justify-content:center;padding:12px 14px;border-radius:14px;border:0;background:var(--surface);color:var(--text-2);font:inherit;font-size:14px;font-weight:700;text-align:center;text-decoration:none;cursor:pointer;box-shadow:var(--su-raise-sm)}
+      .pay-btn:active{box-shadow:var(--su-inset)}
+      .pay-btn.primary{background:linear-gradient(135deg,var(--brand-1),var(--brand-2));color:#fff;box-shadow:0 10px 22px -10px rgba(107,111,238,.9)}
+      .pay-btn.sim{background:linear-gradient(135deg,#16a34a,#22c55e);color:#fff;box-shadow:0 10px 22px -10px rgba(34,197,94,.75)}
+      .pay-btn.sim:disabled{opacity:.65;cursor:wait}
+      .pay-sb{display:inline-flex;align-items:center;gap:6px;margin-top:6px;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;background:rgba(245,158,11,.16);color:#f59e0b}
+      .pay-state a{display:inline-block;margin-top:10px;padding:10px 16px;border-radius:12px;color:#fff;text-decoration:none;font-weight:700;background:linear-gradient(135deg,var(--brand-1),var(--brand-2))}
+      .pay-state.wait{display:flex;align-items:center;justify-content:center;gap:10px}
+      .pay-spin{width:16px;height:16px;flex-shrink:0;border-radius:50%;border:2.5px solid rgba(107,111,238,.25);border-top-color:var(--brand-1);animation:payspin .9s linear infinite}
+      .pay-pulse{animation:paypulse 1.6s ease-in-out infinite}
+      .pay-state.ok{display:flex;flex-direction:column;align-items:center;gap:10px;padding:24px 18px;animation:payin .45s ease-out}
+      .pay-tick{width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,#16a34a,#22c55e);box-shadow:0 12px 26px -10px rgba(34,197,94,.75);display:grid;place-items:center;animation:paypop .5s cubic-bezier(.2,1.4,.4,1)}
+      .pay-tick svg{width:30px;height:30px;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;fill:none;stroke-dasharray:30;stroke-dashoffset:30;animation:paydraw .45s .2s ease-out forwards}
+      .pay-ok-title{font-size:20px;font-weight:800;color:var(--text);margin:4px 0 0;letter-spacing:-.01em}
+      .pay-ok-sub{font-size:13.5px;font-weight:500;color:var(--text-2);line-height:1.55;margin:0;max-width:300px}
+      .pay-ok-meta{width:100%;margin-top:6px;padding:10px 14px;border-radius:12px;background:var(--surface);box-shadow:var(--su-raise-sm);display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12.5px;font-weight:600;color:var(--text-2)}
+      .pay-ok-meta strong{color:var(--green)}
+      .pay-ok-btns{width:100%;display:flex;gap:10px;margin-top:10px}
+      .pay-ok-btns a{flex:1;margin:0;padding:12px 14px;border-radius:14px;text-align:center;text-decoration:none;font-size:13.5px;font-weight:700}
+      .pay-ok-btns a.sec{background:var(--surface);color:var(--text);box-shadow:var(--su-raise-sm)}
+      .pay-ok-btns a.pri{background:linear-gradient(135deg,var(--brand-1),var(--brand-2));color:#fff;box-shadow:0 10px 22px -10px rgba(107,111,238,.9)}
+      @keyframes payspin{to{transform:rotate(360deg)}}
+      @keyframes paypulse{0%,100%{opacity:1}50%{opacity:.55}}
+      @keyframes paypop{0%{transform:scale(.4);opacity:0}100%{transform:scale(1);opacity:1}}
+      @keyframes paydraw{to{stroke-dashoffset:0}}
+      @keyframes payin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+      @media (prefers-reduced-motion: reduce){.pay-spin,.pay-pulse,.pay-tick,.pay-tick svg,.pay-state{animation:none !important}.pay-tick svg{stroke-dashoffset:0}}
+    `;
+    document.head.appendChild(st);
+  }
+  function openAutoPay(d, plan) {
+    closePayModal();
+    payExpiredShown = false;
+    const o = d.order;
+    ensurePayStyle();
+    const el = document.createElement("div");
+    el.className = "pay-overlay";
+    const pageUrl = d.paymentUrl || o.paymentUrl || "";
+    const isSb = !!(d.sandbox || IS_SANDBOX);
+    // QR yang ditampilkan adalah QRIS dari pengaturan admin (bukan link Poketo), supaya bisa di-scan langsung di sini.
+    const qr = d.qrImage || d.qrisUrl || ""; // QR dinamis dari gateway kalau ada, kalau tidak pakai QRIS statis admin
+    el.innerHTML = `<div class="pay-card" role="dialog" aria-modal="true" aria-label="Selesaikan pembayaran">
+      <div class="pay-head">
+        <div><h3>Selesaikan pembayaran</h3><p>${esc(plan.name)} · <span class="pay-id">${esc(o.id)}</span></p>${isSb ? '<span class="pay-sb">Sandbox Mode</span>' : ""}</div>
+        <button class="pay-x" id="payX" aria-label="Tutup">&times;</button>
+      </div>
+      <div class="pay-total"><span>Total pembayaran</span><strong>Rp ${rupiah(o.totalPayment || o.amount)}</strong><em id="payCountdown">Sisa waktu --:--</em></div>
+      ${qr ? `<div class="pay-qr"><img src="${esc(qr)}" alt="QRIS"></div>` : ""}
+      ${d.payInfo ? `<pre class="pay-info">${esc(d.payInfo)}</pre>` : ""}
+      <div id="payStatus" class="pay-state wait"><span class="pay-spin"></span><span class="pay-pulse">Menunggu konfirmasi pembayaran (Pending)</span></div>
+      <p class="pay-note">${isSb ? "Mode sandbox aktif. Klik <b>Simulasi Bayar</b> untuk menandai lunas, atau tutup untuk membiarkan status tetap <b>Pending</b>." : "Pastikan nominal transfer sesuai hingga digit terakhir. Paket akan aktif otomatis setelah pembayaran terverifikasi."}</p>
+      <div class="pay-actions">
+        ${isSb ? `<button class="pay-btn sim" id="paySim" type="button">Simulasi Bayar</button>` : ""}
+        ${pageUrl ? `<a class="pay-btn primary" href="${esc(pageUrl)}" target="_blank" rel="noopener">Buka halaman bayar</a>` : ""}
+        <button class="pay-btn" id="payClose" type="button">${isSb ? "Tutup (Pending)" : "Tutup"}</button>
+      </div>
+    </div>`;
+    document.body.appendChild(el);
+    payModal = el;
+    trapOverlayScroll(el, ".pay-card");
+    syncModalScrollLock();
+    const markPaidSuccess = () => {
+      stopPayPoll();
+      if (payTick) { clearInterval(payTick); payTick = null; }
+      el.querySelectorAll(".pay-total, .pay-qr, .pay-info, .pay-note, .pay-actions").forEach((n) => n.remove());
+      const headTitle = el.querySelector(".pay-head h3");
+      if (headTitle) headTitle.textContent = "Transaksi selesai";
+      setPayState("ok", `
+        <div class="pay-tick"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+        <div class="pay-ok-title">Pembayaran Berhasil!</div>
+        <p class="pay-ok-sub">Terima kasih! Paket <b>${esc(plan.name)}</b> sudah aktif di akun kamu dan langsung siap digunakan.</p>
+        <div class="pay-ok-meta"><span>Total dibayar · Rp ${rupiah(o.totalPayment || o.amount)}</span><strong>Lunas</strong></div>
+        <div class="pay-ok-btns">
+          <a class="sec" href="invoice?id=${encodeURIComponent(o.id)}">Lihat Invoice</a>
+          <a class="pri" href="dashboard">Ke Dashboard</a>
+        </div>`);
+      window.ayaNotify("Pembayaran berhasil! Paket kamu sudah aktif.", "ok");
+    };
+    const simBtn = el.querySelector("#paySim");
+    if (simBtn) {
+      simBtn.onclick = async () => {
+        simBtn.disabled = true;
+        simBtn.textContent = "Memproses...";
+        try {
+          const r = await fetch(`/api/pay/orders/${encodeURIComponent(o.id)}/simulate-pay`, { method: "POST" });
+          const j = await r.json().catch(() => ({}));
+          if (!r.ok) { window.ayaNotify(j.error || "Simulasi gagal.", "err"); simBtn.disabled = false; simBtn.textContent = "Simulasi Bayar"; return; }
+          markPaidSuccess();
+        } catch (_) {
+          window.ayaNotify("Gagal terhubung ke server.", "err");
+          simBtn.disabled = false; simBtn.textContent = "Simulasi Bayar";
+        }
+      };
+    }
+    const cd = el.querySelector("#payCountdown");
+    const pad = (n) => String(n).padStart(2, "0");
+    const renderCountdown = () => {
+      const left = o.expiresAt - Date.now();
+      if (left <= 0) {
+        cd.textContent = "Waktu pembayaran habis";
+        if (payTick) { clearInterval(payTick); payTick = null; }
+        return;
+      }
+      const s = Math.floor(left / 1000), h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
+      cd.textContent = "Sisa waktu " + (h ? pad(h) + ":" : "") + pad(m) + ":" + pad(sec);
+    };
+    renderCountdown();
+    if (payTick) clearInterval(payTick);
+    payTick = setInterval(renderCountdown, 1000);
+    el.querySelector("#payClose").onclick = closePayModal;
+    el.querySelector("#payX").onclick = closePayModal;
+    el.addEventListener("click", (e) => { if (e.target === el) closePayModal(); });
+    payPoll = setInterval(async () => {
+      try {
+        const res = await fetch("/api/pay/orders", { cache: "no-store" });
+        if (res.status === 401) { location.href = "login"; return; }
+        const data = await res.json();
+        const cur = (data.orders || []).find((x) => x.id === o.id);
+        if (!cur) return;
+        if (cur.status === "approved") {
+          markPaidSuccess();
+        } else if (cur.status === "rejected") {
+          stopPayPoll();
+          setPayState("err", "Pesanan tidak dapat diproses. Silakan hubungi admin untuk informasi lebih lanjut.");
+        } else if (Date.now() > cur.expiresAt && !payExpiredShown) {
+          payExpiredShown = true;
+          setPayState("err", "Batas waktu pembayaran telah berakhir. Jika Anda sudah melakukan transfer, silakan hubungi admin.");
+        }
+      } catch (_) {}
+    }, 4000);
+  }
+  // Setelah keluar lalu masuk lagi, tampilkan kembali pembayaran yang masih menunggu (belum kedaluwarsa).
+  async function restorePendingOrder() {
+    try {
+      if (payModal) return;
+      const res = await fetch("/api/pay/orders", { cache: "no-store" });
+      if (!res.ok) return;
+      const data = await res.json();
+      const o = (data.orders || []).find((x) => x.status === "pending" && (x.paymentUrl || x.qrImage) && x.expiresAt > Date.now());
+      if (!o) return;
+      const plan = PLANS_ALL.find((p) => p.id === o.planId) || { id: o.planId, name: o.planName, days: o.days };
+      openAutoPay({ order: o, qrImage: o.qrImage || "", paymentUrl: o.paymentUrl, wa: WA_NUMBER, payInfo: PAY_INFO, qrisUrl: QRIS_FALLBACK, sandbox: !!(data.sandbox || IS_SANDBOX) }, plan);
+    } catch (_) {}
+  }
+  async function createOrderAndPay(plan, mode, voucherCode = "", qty = 1, adminFee = 0) {
+    try {
+      const res = await fetch("/api/pay/orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ planId: plan.id, voucherCode, qty, adminFee }),
+      });
+      if (res.status === 401) { location.href = "login"; return; }
+      const d = await res.json().catch(() => ({}));
+      if (!res.ok) { window.ayaNotify(d.error || "Gagal membuat pesanan.", "err"); return; }
+      if (mode === "wa") showPay(d, plan);
+      else openAutoPay(d, plan);
+    } catch (e) { window.ayaNotify("Gagal terhubung ke server.", "err"); }
+  }
+
+  // Popup Order Detail + input Kode Voucher (muncul saat klik Order Now / Order via WhatsApp)
+  function openCheckoutPrompt(plan, mode) {
+    if (!plan) return;
+    ensurePayStyle();
+    if (!document.getElementById("odModalStyle")) {
+      const st = document.createElement("style");
+      st.id = "odModalStyle";
+      st.textContent = `
+        .od-modal{background:#181a2a;color:#eef0ff;border:1px solid #282c47;border-radius:18px;width:100%;max-width:430px;max-height:calc(100dvh - 28px);overflow-y:auto;overscroll-behavior:contain;padding:18px 20px;box-shadow:0 24px 60px rgba(0,0,0,.65);font-family:"Plus Jakarta Sans","Inter",system-ui,sans-serif;animation:payin .22s ease-out;box-sizing:border-box}
+        .od-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+        .od-head h3{font-size:17.5px;font-weight:700;margin:0;color:#fff;letter-spacing:-.01em}
+        .od-close{background:none;border:0;color:#8e95b8;font-size:22px;line-height:1;cursor:pointer;padding:4px 6px;border-radius:8px;transition:color .15s,background .15s}
+        .od-close:hover{color:#fff;background:rgba(255,255,255,.06)}
+        .od-field{margin-bottom:11px}
+        .od-label{display:block;font-size:12.5px;font-weight:500;color:#c2c7e6;margin-bottom:5px}
+        .od-label .req{color:#ef4444;margin-left:2px}
+        .od-box{width:100%;min-height:42px;padding:0 13px;border-radius:11px;background:#20243a;border:1px solid #2e3352;color:#fff;font-size:13.5px;font-weight:500;display:flex;align-items:center;justify-content:space-between;gap:8px;box-sizing:border-box}
+        .od-qty-wrap{display:flex;align-items:center;height:44px;padding:4px;border-radius:11px;background:#20243a;border:1px solid #2e3352;box-sizing:border-box}
+        .od-qty-btn{width:42px;height:100%;border:0;background:transparent;color:#c2c7e6;font-size:18px;font-weight:500;cursor:pointer;border-radius:8px;display:grid;place-items:center;transition:background .15s,color .15s}
+        .od-qty-btn:hover:not(:disabled){color:#fff;background:rgba(255,255,255,.05)}
+        .od-qty-btn:disabled{opacity:.35;cursor:not-allowed}
+        .od-qty-val{flex:1;height:100%;border-radius:8px;background:#131626;color:#fff;font-size:14px;font-weight:700;display:grid;place-items:center;user-select:none}
+        .od-vrow{display:flex;gap:8px;align-items:center}
+        .od-vinp{flex:1;min-width:0;height:42px;padding:0 13px;border-radius:11px;background:#131626;border:1px solid #2e3352;color:#fff;font-size:13.5px;outline:none;transition:border-color .18s,box-shadow .18s;box-sizing:border-box}
+        .od-vinp::placeholder{color:#6f7699;text-transform:none}
+        .od-vinp:focus{border-color:#6366f1;box-shadow:0 0 0 3px rgba(99,102,241,.2)}
+        .od-vbtn{height:42px;padding:0 16px;border-radius:11px;background:#1c2038;border:1px solid #484c9a;color:#6366f1;font:inherit;font-size:13px;font-weight:600;cursor:pointer;transition:background .18s,color .18s,border-color .18s;white-space:nowrap}
+        .od-vbtn:hover:not(:disabled){background:#252a4a;color:#818cf8;border-color:#6366f1}
+        .od-vbtn:disabled{opacity:.6;cursor:wait}
+        .od-summary{margin-top:14px;padding:13px 15px;border-radius:13px;background:#1e2236;border:1px solid #2d3250;display:grid;gap:7px}
+        .od-srow{display:flex;align-items:center;justify-content:space-between;font-size:13px;color:#9ca3c9}
+        .od-srow b{font-weight:500;color:#cbd0ec}
+        .od-srow.disc{color:#4ade80}
+        .od-srow.disc b{color:#4ade80;font-weight:600}
+        .od-sdiv{height:1px;background:#2e3352;margin:2px 0}
+        .od-stotal{display:flex;align-items:center;justify-content:space-between;font-size:14px;font-weight:700;color:#fff}
+        .od-stotal strong{font-size:18px;font-weight:800;color:#6366f1;letter-spacing:-.01em}
+        .od-foot-note{margin:10px 0 14px;font-size:11.5px;line-height:1.5;color:#8e95b8}
+        .od-actions{display:grid;grid-template-columns:125px 1fr;gap:10px}
+        .od-btn-cancel{height:44px;border-radius:11px;background:#1e2236;border:1px solid #2e3352;color:#e2e5f8;font:inherit;font-size:13.5px;font-weight:700;cursor:pointer;transition:background .15s}
+        .od-btn-cancel:hover{background:#262b44}
+        .od-btn-submit{height:44px;border-radius:11px;border:0;background:linear-gradient(135deg,#6366f1,#7c5dfa);color:#fff;font:inherit;font-size:13.5px;font-weight:700;cursor:pointer;box-shadow:0 10px 24px -8px rgba(99,102,241,.75);transition:filter .15s,transform .12s}
+        .od-btn-submit:hover:not(:disabled){filter:brightness(1.07)}
+        .od-btn-submit:active:not(:disabled){transform:scale(.99)}
+        .od-btn-submit:disabled{opacity:.65;cursor:wait}
+        @media (max-width:480px){
+          .od-modal{padding:16px 15px;border-radius:16px}
+          .od-vrow{gap:8px}
+          .od-vbtn{padding:0 13px}
+          .od-actions{grid-template-columns:104px 1fr;gap:10px}
+        }
+      `;
+      document.head.appendChild(st);
+    }
+    const disc = activeDisc();
+    const unitAfterPromo = discountedPrice(plan.price);
+    const adminFee = 100 + Math.floor(Math.random() * 800);
+    let qty = 1, appliedVoucher = "", appliedVoucherObj = null, voucherCut = 0, voucherEndsAt = 0, vTick = null;
+    const discTitle = disc ? (String(disc.label || "Diskon").replace(/^promo\s+/i, "") || "Diskon") : "";
+
+    const el = document.createElement("div");
+    el.className = "pay-overlay";
+    el.innerHTML = `<div class="od-modal" role="dialog" aria-modal="true" aria-label="Order Detail">
+      <div class="od-head">
+        <h3>Order Detail</h3>
+        <button class="od-close" id="ckX" type="button" aria-label="Tutup">&times;</button>
+      </div>
+
+      <div class="od-field">
+        <label class="od-label">Paket <span class="req">*</span></label>
+        <div class="od-box">
+          <span>${esc(plan.name)} - Rp ${rupiah(unitAfterPromo)}</span>
+          ${disc ? `<span style="font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:rgba(34,197,94,.16);color:#4ade80;white-space:nowrap">Diskon ${disc.percent}%</span>` : ""}
+        </div>
+      </div>
+
+      <div class="od-field">
+        <label class="od-label">Jumlah <span class="req">*</span></label>
+        <div class="od-qty-wrap">
+          <button class="od-qty-btn" id="ckMinus" type="button" aria-label="Kurangi">&minus;</button>
+          <div class="od-qty-val" id="ckQtyVal">1</div>
+          <button class="od-qty-btn" id="ckPlus" type="button" aria-label="Tambah">+</button>
+        </div>
+      </div>
+
+      <div class="od-field">
+        <label class="od-label">Metode pembayaran <span class="req">*</span></label>
+        <div class="od-box"><span>${mode === "wa" ? "QRIS / Konfirmasi WhatsApp" : "QRIS"}</span></div>
+      </div>
+
+      <div class="od-field" style="margin-bottom:0">
+        <label class="od-label" for="ckVInp">Kode voucher</label>
+        <div class="od-vrow">
+          <input class="od-vinp" id="ckVInp" type="text" placeholder="Punya kode? masukkan di sini" autocomplete="off" />
+          <button class="od-vbtn" id="ckVBtn" type="button">Terapkan</button>
+        </div>
+        <div id="ckVMsg" style="margin-top:6px;font-size:12px;display:none"></div>
+      </div>
+
+      <div class="od-summary">
+        <div class="od-srow"><span>Subtotal</span><b id="ckSubtotal">Rp ${rupiah(plan.price)}</b></div>
+        ${disc ? `<div class="od-srow disc"><span>Diskon ${esc(discTitle)} (${disc.percent}%)</span><b id="ckPromoCut">-Rp ${rupiah(plan.price - unitAfterPromo)}</b></div>` : ""}
+        <div class="od-srow disc" id="ckVRow" style="display:none"><span id="ckVLabel">Voucher</span><b id="ckVCut">-Rp 0</b></div>
+        <div class="od-srow"><span>Biaya admin</span><b>Rp ${rupiah(adminFee)}</b></div>
+        <div class="od-sdiv"></div>
+        <div class="od-stotal"><span>Total</span><strong id="ckFinal">Rp ${rupiah(unitAfterPromo + adminFee)}</strong></div>
+      </div>
+
+      <p class="od-foot-note">Setelah pesanan dibuat, QRIS akan muncul. Kode unik 1-999 ditambahkan saat pembayaran agar pesanan bisa dicocokkan otomatis.</p>
+
+      <div class="od-actions">
+        <button class="od-btn-cancel" id="ckCancel" type="button">Batal</button>
+        <button class="od-btn-submit" id="ckGo" type="button">Buat pesanan</button>
+      </div>
+    </div>`;
+    document.body.appendChild(el);
+    trapOverlayScroll(el, ".od-modal");
+    syncModalScrollLock();
+
+    const closeCk = () => { if (vTick) clearInterval(vTick); el.remove(); syncModalScrollLock(); };
+    el.querySelector("#ckX").onclick = closeCk;
+    el.querySelector("#ckCancel").onclick = closeCk;
+    el.addEventListener("click", (e) => { if (e.target === el) closeCk(); });
+
+    const recalcTotals = () => {
+      const origSub = plan.price * qty;
+      const sub = unitAfterPromo * qty;
+      el.querySelector("#ckQtyVal").textContent = String(qty);
+      el.querySelector("#ckMinus").disabled = qty <= 1;
+      el.querySelector("#ckPlus").disabled = qty >= 12;
+      el.querySelector("#ckSubtotal").textContent = "Rp " + rupiah(origSub);
+      const promoEl = el.querySelector("#ckPromoCut");
+      if (promoEl) promoEl.textContent = "-Rp " + rupiah((plan.price - unitAfterPromo) * qty);
+      if (appliedVoucherObj) {
+        const rawCut = appliedVoucherObj.type === "fixed"
+          ? Number(appliedVoucherObj.value || 0)
+          : Math.round(sub * Number(appliedVoucherObj.value || 0) / 100);
+        voucherCut = Math.max(0, Math.min(sub - 1000, rawCut));
+        el.querySelector("#ckVRow").style.display = "flex";
+        el.querySelector("#ckVLabel").textContent = `Voucher (${appliedVoucher})`;
+        el.querySelector("#ckVCut").textContent = "-Rp " + rupiah(voucherCut);
+      } else {
+        voucherCut = 0;
+        el.querySelector("#ckVRow").style.display = "none";
+      }
+      const finalBase = Math.max(1000, sub - voucherCut);
+      el.querySelector("#ckFinal").textContent = "Rp " + rupiah(finalBase + adminFee);
+    };
+    recalcTotals();
+
+    el.querySelector("#ckMinus").onclick = () => { if (qty > 1) { qty--; recalcTotals(); } };
+    el.querySelector("#ckPlus").onclick = () => { if (qty < 12) { qty++; recalcTotals(); } };
+
+    const vInp = el.querySelector("#ckVInp"), vBtn = el.querySelector("#ckVBtn"), vMsg = el.querySelector("#ckVMsg");
+    vBtn.onclick = async () => {
+      const code = vInp.value.trim().toUpperCase();
+      if (!code) { window.ayaNotify("Masukkan kode voucher terlebih dahulu.", "err"); return; }
+      vBtn.disabled = true; vBtn.textContent = "Mengecek...";
+      try {
+        const r = await fetch("/api/pay/voucher/check", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ planId: plan.id, code, qty }),
+        });
+        if (r.status === 401) { location.href = "login"; return; }
+        const d = await r.json().catch(() => ({}));
+        if (!r.ok) {
+          appliedVoucher = ""; appliedVoucherObj = null;
+          recalcTotals();
+          vMsg.style.display = "block"; vMsg.style.color = "#f87171";
+          vMsg.textContent = d.error || "Kode voucher tidak valid.";
+          return;
+        }
+        appliedVoucher = d.code;
+        appliedVoucherObj = { type: d.type, value: d.value };
+        voucherEndsAt = d.endsAt || 0;
+        recalcTotals();
+        vMsg.style.display = "block"; vMsg.style.color = "#4ade80";
+        const renderVMsg = () => {
+          vMsg.innerHTML = `Voucher <b>${esc(d.code)}</b> diterapkan (-Rp ${rupiah(voucherCut)})${voucherEndsAt ? ` · Berakhir dalam <b>${fmtCountdown(voucherEndsAt)}</b>` : ""}`;
+        };
+        renderVMsg();
+        if (vTick) clearInterval(vTick);
+        if (voucherEndsAt) vTick = setInterval(renderVMsg, 1000);
+      } catch (_) {
+        window.ayaNotify("Gagal mengecek voucher.", "err");
+      } finally {
+        vBtn.disabled = false; vBtn.textContent = "Terapkan";
+      }
+    };
+
+    const goBtn = el.querySelector("#ckGo");
+    goBtn.onclick = async () => {
+      goBtn.disabled = true; goBtn.textContent = "Membuat pesanan...";
+      await createOrderAndPay(plan, mode, appliedVoucher, qty, adminFee);
+      closeCk();
+    };
+  }
+
+  $("prStage").addEventListener("click", (e) => {
+    const wa = e.target.closest("[data-wa]"), auto = e.target.closest("[data-auto]");
+    if (wa) openCheckoutPrompt(PLANS.find((p) => p.id === wa.dataset.wa), "wa");
+    if (auto) openCheckoutPrompt(PLANS.find((p) => p.id === auto.dataset.auto), "auto");
+  });
+  fetch("/api/pay/plans").then((r) => r.json()).then((d) => {
+    DISCOUNT = d.discount || null;
+    if (d.plans && d.plans.length) { PLANS_ALL = d.plans; syncPlans(); current = 0; renderPlatforms(); renderToggle(); }
+    renderCard();
+    WA_NUMBER = d.wa || ""; PAY_INFO = d.payInfo || ""; QRIS_FALLBACK = d.qrisUrl || ""; IS_SANDBOX = !!d.sandbox;
+    restorePendingOrder();
+  }).catch(() => {});
+  syncPlans(); renderPlatforms(); renderToggle(); renderCard();
+</script>
+<script src="profile.js"></script>
+<script src="notif.js" defer></script>
+<script>
+// Sinkronkan aria-expanded dengan kelas "open"; Escape menutup menu/popup.
+(function () {
+  [["menuBtn", "drawer"], ["bellBtn", "notifPop"], ["avatarBtn", "profilePop"]].forEach(function (p) {
+    var b = document.getElementById(p[0]), t = document.getElementById(p[1]);
+    if (!b || !t) return;
+    b.setAttribute("aria-expanded", "false");
+    new MutationObserver(function () { b.setAttribute("aria-expanded", t.classList.contains("open")); })
+      .observe(t, { attributes: true, attributeFilter: ["class"] });
+  });
+  document.querySelectorAll(".faq-item").forEach(function (it) {
+    var q = it.querySelector(".faq-q"); if (!q) return;
+    var sync = function () { q.setAttribute("aria-expanded", it.classList.contains("open")); };
+    sync(); new MutationObserver(sync).observe(it, { attributes: true, attributeFilter: ["class"] });
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Escape") return;
+    var ov = document.getElementById("overlay"); if (ov && ov.classList.contains("open")) ov.click();
+    document.querySelectorAll("#notifPop.open,#profilePop.open").forEach(function (el) { el.classList.remove("open"); });
+  });
+})();
+</script>
+<script>
+(() => {
+})();
+</script>
+</body>
+</html>

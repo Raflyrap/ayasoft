@@ -1,0 +1,1054 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="theme-color" content="#ffffff" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<link rel="apple-touch-icon" href="/assets/ayasoft-icon-192.png" />
+
+<title>Dashboard | AyaSoft</title>
+<meta name="description" content="Dashboard AyaSoft: kelola bot WhatsApp, status koneksi, dan log aktivitas." />
+<meta name="color-scheme" content="dark light" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --brand-1: #5b5ef4;
+    --brand-2: #8b5cf6;
+    --bg: #0a0b13;
+    --surface: #11131d;
+    --surface-2: #161927;
+    --border: #232839;
+    --text: #f3f4fa;
+    --text-2: #c3c7da;
+    --muted: #7d8299;
+    --link: #8b8dff;
+    --green: #22c55e;
+    --amber: #d99a10;
+    --red: #e5483b;
+    --mint: #bbf7d0;
+    --peach: #fdd7cc;
+    --gold: #fde68a;
+    font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  body.light {
+    --bg: #f5f6fb;
+    --surface: #ffffff;
+    --surface-2: #f3f4fa;
+    --border: #e1e4ef;
+    --text: #151729;
+    --text-2: #3d4259;
+    --muted: #7a7f96;
+    --link: #5b5ef4;
+  }
+
+  html, body { min-height: 100%; }
+  body { background: var(--bg); color: var(--text); transition: background .3s, color .3s; }
+  button { font-family: inherit; }
+
+  /* ================= TOP BAR ================= */
+  .topbar {
+    position: sticky; top: 0; z-index: 30;
+    height: 64px;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 18px;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+  }
+  .top-right { display: flex; align-items: center; gap: 10px; position: relative; }
+  .icon-btn {
+    width: 40px; height: 40px; border-radius: 12px;
+    border: 1px solid var(--border); background: var(--surface);
+    color: var(--text-2); cursor: pointer;
+    display: grid; place-items: center;
+    transition: color .2s, border-color .2s, transform .15s;
+  }
+  .icon-btn:hover { color: var(--text); border-color: var(--brand-1); }
+  .icon-btn:active { transform: scale(.96); }
+  .icon-btn svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .icon-btn.plain { border: none; background: transparent; }
+
+  .avatar-btn {
+    width: 40px; height: 40px; border-radius: 50%;
+    border: 2px solid var(--border); background: #fff;
+    cursor: pointer; padding: 0; overflow: hidden;
+    display: grid; place-items: center;
+    transition: border-color .2s;
+  }
+  .avatar-btn:hover { border-color: var(--brand-1); }
+  .avatar-btn svg { width: 40px; height: 40px; }
+
+  /* ================= POPOVER ================= */
+  .popover {
+    position: absolute; top: 52px; right: 0;
+    width: 300px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    box-shadow: 0 20px 40px -12px rgba(0,0,0,.55);
+    z-index: 50;
+    display: none;
+    overflow: hidden;
+    animation: pop .18s ease;
+  }
+  .popover.open { display: block; }
+  .pop-head {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 14px 16px; border-bottom: 1px solid var(--border);
+  }
+  .pop-head strong { font-size: 14px; }
+  .pop-head .head-actions { display: flex; align-items: center; gap: 10px; }
+  .mark-read { font-size: 12px; color: var(--link); background: none; border: none; cursor: pointer; font-weight: 500; }
+  .mark-read:hover { text-decoration: underline; }
+  .close { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 18px; line-height: 1; padding: 2px 4px; }
+  .notif { padding: 14px 16px; }
+  .notif h4 { font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+  .notif p { font-size: 12px; line-height: 1.6; color: var(--muted); margin-bottom: 8px; }
+  .notif .time { font-size: 11px; color: var(--muted); }
+
+  .profile-menu { width: 230px; padding: 6px 0; right: 0; }
+  .profile-menu .who { padding: 12px 16px 10px; border-bottom: 1px solid var(--border); margin-bottom: 6px; }
+  .profile-menu .who b { display: block; font-size: 13px; }
+  .profile-menu .who span { font-size: 11px; color: var(--muted); }
+  .pm-item {
+    width: 100%; display: flex; align-items: center; gap: 11px;
+    padding: 10px 16px; background: none; border: none; cursor: pointer;
+    font-size: 13px; color: var(--text-2); text-align: left;
+    transition: background .15s, color .15s;
+  }
+  .pm-item:hover { background: var(--surface-2); color: var(--text); }
+  .pm-item svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+  .pm-item.danger { color: var(--red); }
+
+  /* ================= DRAWER SIDEBAR ================= */
+  .overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,.5);
+    opacity: 0; pointer-events: none; transition: opacity .25s; z-index: 40;
+  }
+  .overlay.open { opacity: 1; pointer-events: auto; }
+  .drawer {
+    position: fixed; top: 0; left: 0; bottom: 0;
+    width: 260px; max-width: 82vw;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    transform: translateX(-100%);
+    transition: transform .28s ease;
+    z-index: 45;
+    display: flex; flex-direction: column;
+  }
+  .drawer.open { transform: translateX(0); }
+  .drawer-logo {
+    height: 64px; display: flex; align-items: center; gap: 10px;
+    padding: 0 20px; font-size: 18px; font-weight: 700; letter-spacing: -.01em;
+    border-bottom: 1px solid var(--border);
+  }
+  .drawer-logo svg { width: 26px; height: 26px; }
+  .drawer-logo img { width: 52px; height: 52px; object-fit: contain; flex-shrink: 0; }
+  .drawer-logo em { font-style: normal; color: var(--brand-1); }
+  .nav { flex: 1; overflow-y: auto; padding: 14px 12px 24px; }
+  .nav-section { font-size: 11px; font-weight: 600; letter-spacing: .06em; color: var(--muted); padding: 16px 12px 8px; text-transform: uppercase; }
+  .nav-link {
+    position: relative; display: flex; align-items: center; gap: 12px;
+    padding: 10px 12px; border-radius: 10px;
+    font-size: 14px; color: var(--text-2); text-decoration: none;
+    transition: background .15s, color .15s;
+  }
+  .nav-link:hover { background: var(--surface-2); color: var(--text); }
+  .nav-link svg { width: 17px; height: 17px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+  .nav-link.active { background: rgba(91,94,244,.16); color: #b3b5ff; font-weight: 500; }
+  .nav-link.active::after {
+    content: ""; position: absolute; right: -12px; top: 8px; bottom: 8px;
+    width: 3px; border-radius: 3px; background: var(--brand-1);
+  }
+  .beta {
+    margin-left: auto;
+    font-size: 9px; font-weight: 700; letter-spacing: .04em;
+    padding: 2px 6px; border-radius: 5px;
+    background: rgba(245,158,11,.18); color: #f59e0b;
+  }
+
+  /* ================= MAIN ================= */
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 16px 16px 60px; display: grid; gap: 14px; }
+  .stats { display: grid; grid-template-columns: 1fr; gap: 12px; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    animation: rise .45s ease both;
+  }
+  .stat { padding: 18px; display: flex; justify-content: space-between; align-items: center; }
+  .stat-label { font-size: 13px; color: var(--muted); margin-bottom: 8px; }
+  .stat-value { font-size: 22px; font-weight: 700; letter-spacing: -.01em; display: flex; align-items: center; gap: 9px; }
+  .stat-icon {
+    width: 48px; height: 48px; border-radius: 15px; flex-shrink: 0;
+    display: grid; place-items: center;
+    background: var(--field, var(--surface-2));
+    box-shadow: var(--su-inset, none);
+    border: 0;
+  }
+  .stat-icon svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  /* Satu warna aksen untuk keempat ikon agar tampilan konsisten dan profesional */
+  .ic-status, .ic-date, .ic-time, .ic-role { color: #8f93ff; }
+  body.light .ic-status, body.light .ic-date, body.light .ic-time, body.light .ic-role,
+  :root[data-theme="light"] .ic-status, :root[data-theme="light"] .ic-date,
+  :root[data-theme="light"] .ic-time, :root[data-theme="light"] .ic-role { color: #4f52e6; }
+
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--muted); flex-shrink: 0; }
+  .dot.online { background: var(--green); animation: pulse 1.8s infinite; }
+  .dot.connecting { background: #f0a500; animation: pulse 1s infinite; }
+
+  /* ---------- Terminal ---------- */
+  .terminal { overflow: hidden; }
+  .term-head {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 14px;
+    background: var(--surface-2);
+    border-bottom: 1px solid var(--border);
+    font-family: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+    font-size: 11.5px; color: var(--muted);
+  }
+  .traffic { display: flex; gap: 6px; }
+  .traffic span { width: 10px; height: 10px; border-radius: 50%; }
+  .traffic span:nth-child(1) { background: #ff5f57; }
+  .traffic span:nth-child(2) { background: #febc2e; }
+  .traffic span:nth-child(3) { background: #28c840; }
+  .term-title { flex: 1; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .live { display: inline-flex; align-items: center; gap: 6px; color: var(--green); }
+  .live::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--green); }
+  .clear-btn {
+    font: inherit; font-size: 11px; color: var(--muted);
+    background: transparent; border: 1px solid var(--border);
+    border-radius: 6px; padding: 3px 9px; cursor: pointer;
+  }
+  .clear-btn:hover { color: var(--text); }
+  .term-body {
+    max-height: 110px; overflow-y: auto; padding: 12px 14px;
+    background: #0d0f18;
+    font-family: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+    font-size: 12px; line-height: 1.7; color: #a7f3d0;
+  }
+  .term-body .line { white-space: pre-wrap; word-break: break-word; }
+  .term-body .ts { color: #6b7394; }
+  .term-body .prompt { color: #a7f3d0; }
+  .term-body .muted { color: #6b7394; }
+  .term-body .warn { color: #fcd34d; }
+  .term-body .err { color: #fca5a5; }
+
+  /* ---------- Kontrol Bot ---------- */
+  .section-head { padding: 18px 20px 16px; border-bottom: 1px solid var(--border); }
+  .section-head h3 { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
+  .section-head p { font-size: 13px; color: var(--muted); }
+  .section-body { padding: 20px; }
+  /* Kartu Kontrol Bot punya tinggi yang sama di tampilan QR, pairing, dan kode */
+  #qrView, #pairView, #codeView { min-height: 292px; box-sizing: border-box; }
+
+  .placeholder {
+    min-height: 110px; border: 1.5px dashed var(--border); border-radius: 14px;
+    display: grid; place-items: center; text-align: center;
+    color: var(--muted); font-size: 14px; padding: 20px;
+  }
+  .online-note {
+    min-height: 110px; border: 1.5px dashed var(--border); border-radius: 14px;
+    display: grid; place-items: center; text-align: center;
+    color: var(--muted); font-size: 14px; padding: 20px; line-height: 1.6;
+  }
+  /* Panel QR memakai gaya panel pairing (soft-ui #pairView); persegi putih QR tetap ada agar bisa di-scan */
+  #qrView {
+    padding: clamp(18px, 5.5vw, 24px) clamp(16px, 5vw, 22px); border-radius: 18px;
+    background: var(--field); box-shadow: var(--su-inset); margin: 0 clamp(4px, 1.5vw, 10px);
+  }
+  .qr-box {
+    width: 100%; max-width: 100%; margin: 0 auto; box-sizing: border-box;
+    background: transparent; border: 0; border-radius: 0; box-shadow: none; padding: 0;
+    display: flex; justify-content: center; align-items: center;
+  }
+  .qr-box > svg {
+    flex: 0 0 auto; width: 236px; max-width: 100%; aspect-ratio: 1; height: auto; display: block; margin: 0 auto;
+    background: #fff; border-radius: 0; padding: 10px; box-sizing: border-box;
+    box-shadow: none;
+  }
+  .link-btn {
+    display: block; width: 100%; margin-top: 16px; text-align: center;
+    font-size: 13px; color: var(--link); background: none; border: none; cursor: pointer;
+  }
+  .link-btn:hover { text-decoration: underline; }
+
+  .field-label { font-size: 13px; color: var(--text-2); margin-bottom: 8px; display: block; }
+  .field-label .req { color: #f87171; }
+  .input {
+    width: 100%; height: 46px; padding: 0 14px;
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px;
+    color: var(--text); font-size: 14px; outline: none;
+    transition: border-color .2s, box-shadow .2s;
+  }
+  .input:focus { border-color: var(--brand-1); box-shadow: 0 0 0 4px rgba(91,94,244,.18); }
+  .pf-wrap { position: relative; margin-bottom: 12px; }
+  .pf-row { display: flex; gap: 8px; }
+  .pf-row .input { flex: 1 1 auto; min-width: 0; }
+  .pf-btn { height: 46px; padding: 0 12px; flex-shrink: 0; background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; color: var(--text); font-size: 14px; cursor: pointer; white-space: nowrap; }
+  .pf-btn:hover { border-color: var(--brand-1); }
+  .pf-caret { color: var(--muted); font-size: 11px; }
+  .pf-menu { position: absolute; top: 52px; left: 0; width: min(300px, 100%); z-index: 30; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 8px; box-shadow: 0 16px 40px rgba(0,0,0,.45); }
+  .pf-search { width: 100%; height: 38px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); padding: 0 10px; font-size: 13px; outline: none; margin-bottom: 6px; }
+  .pf-list { max-height: 260px; overflow-y: auto; display: flex; flex-direction: column; gap: 2px; }
+  .pf-opt { display: flex; justify-content: space-between; gap: 10px; width: 100%; background: none; border: 0; border-radius: 8px; padding: 8px 10px; color: var(--text); font-size: 13px; cursor: pointer; text-align: left; }
+  .pf-opt:hover, .pf-opt.on { background: var(--surface-2); }
+  .pf-dial { color: var(--muted); font-variant-numeric: tabular-nums; }
+  .pf-empty { color: var(--muted); font-size: 13px; padding: 10px; }
+  .pf-hint { color: var(--muted); font-size: 12px; margin-top: 6px; }
+
+  .btn-main {
+    width: 100%; height: 46px; margin-top: 12px; border: none; border-radius: 10px;
+    background: #6b6fee; color: #fff; font-size: 14px; font-weight: 600; cursor: pointer;
+    box-shadow: 0 10px 22px -12px rgba(107,111,238,.7);
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    transition: filter .2s, transform .15s;
+  }
+  .btn-main:hover { filter: brightness(1.06); }
+  .btn-main:active { transform: scale(.99); }
+  .btn-main:disabled { opacity: .7; cursor: wait; }
+  .spin { width: 14px; height: 14px; border: 2px solid rgba(255,255,255,.35); border-top-color: #fff; border-radius: 50%; animation: spin .8s linear infinite; }
+
+  .pair-label { font-size: 13px; color: var(--text-2); margin-bottom: 12px; display: block; }
+  .code-row { display: flex; justify-content: center; align-items: center; gap: 6px; margin-bottom: 14px; flex-wrap: wrap; }
+  .code-box {
+    width: 36px; height: 44px; border-radius: 9px;
+    background: var(--surface-2); border: 1px solid var(--border);
+    display: grid; place-items: center;
+    font-family: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+    font-size: 18px; font-weight: 700;
+    animation: rise .35s ease both;
+  }
+  .code-sep { color: var(--muted); font-weight: 700; margin: 0 2px; }
+  .pair-help { font-size: 12.5px; color: var(--muted); text-align: center; line-height: 1.6; }
+
+  .controls {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+    margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--border);
+  }
+  .ctl {
+    height: 44px; border: none; border-radius: 10px; color: #fff;
+    font-size: 14px; font-weight: 600; cursor: pointer;
+    transition: transform .15s, opacity .2s, filter .2s;
+  }
+  .ctl:hover:not(:disabled) { filter: brightness(1.08); }
+  .ctl:active:not(:disabled) { transform: scale(.98); }
+  .ctl:disabled { opacity: .4; cursor: not-allowed; }
+  .ctl { min-width: 0; padding: 0 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  @media (max-width: 400px) { .ctl { font-size: 13px; padding: 0 6px; } .controls { gap: 8px; } }
+  .ctl-start { background: var(--green); }
+  .ctl-stop  { background: var(--amber); }
+  .ctl-del   { background: var(--red); }
+
+  /* ---------- FAQ ---------- */
+  .faq-wrap { padding: 4px 20px 20px; }
+  .faq-q {
+    width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    padding: 16px 18px; margin-top: 12px; background: var(--surface-2); border: 1px solid var(--border);
+    border-radius: 12px; cursor: pointer;
+    color: var(--text); font-size: 14px; font-weight: 600; text-align: left; line-height: 1.4;
+    transition: border-color .2s;
+  }
+  .faq-q:hover { border-color: var(--brand-1); }
+  .chev { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2; flex-shrink: 0; transition: transform .25s; color: var(--muted); }
+  .faq-item.open .chev { transform: rotate(180deg); }
+  .faq-a { max-height: 0; overflow: hidden; transition: max-height .3s ease; padding: 0 18px; font-size: 13.5px; line-height: 1.7; color: var(--text-2); }
+  .faq-item.open .faq-a { max-height: 400px; padding: 12px 18px 14px; }
+  .faq-a ol { padding-left: 18px; }
+  .faq-a li { margin-bottom: 8px; }
+  .faq-a b { color: var(--text); font-weight: 600; }
+
+  /* ---------- Layar lebar ---------- */
+  @media (min-width: 760px) {
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .wrap { padding: 22px 28px 60px; }
+    .popover { width: 320px; }
+  }
+
+  /* ---------- Desktop: sidebar + grid dua kolom ---------- */
+  @media (min-width: 1100px) {
+    .wrap { max-width: 1240px; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 18px; padding: 28px 28px 60px; }
+    .wrap > * { min-width: 0; }
+    .stats { grid-column: 1 / -1; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .wrap > .terminal { grid-column: 1 / -1; }
+  }
+
+  /* ---------- Animasi ---------- */
+  @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  @keyframes pop { from { opacity: 0; transform: translateY(-6px) scale(.98); } to { opacity: 1; transform: none; } }
+  @keyframes pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(34,197,94,.45); } 70% { box-shadow: 0 0 0 7px rgba(34,197,94,0); } }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ===== Aksesibilitas, performa, dan polesan modern ===== */
+  html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+  body { -webkit-tap-highlight-color: transparent; text-rendering: optimizeLegibility; }
+  h1, h2, h3 { text-wrap: balance; }
+  :focus-visible { outline: 2px solid var(--link); outline-offset: 2px; border-radius: 8px; }
+  button, .icon-btn, .avatar-btn { touch-action: manipulation; }
+  .icon-btn, .avatar-btn { min-width: 40px; min-height: 40px; }
+  .skip-link { position: absolute; left: 12px; top: -48px; z-index: 100; background: var(--brand-1); color: #fff; padding: 10px 14px; border-radius: 10px; text-decoration: none; transition: top .2s; }
+  .skip-link:focus { top: 12px; }
+  .card { box-shadow: 0 1px 2px rgba(0,0,0,.18), 0 8px 24px -12px rgba(0,0,0,.35); }
+  .card:hover { border-color: color-mix(in srgb, var(--brand-1) 45%, var(--border)); }
+  .faq-item, .stats + * { content-visibility: auto; contain-intrinsic-size: auto 72px; }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  }
+  /* Sembunyikan scrollbar. Halaman dan area yang bisa di-scroll tetap bisa digeser. */
+  html, body, * { scrollbar-width: none; -ms-overflow-style: none; }
+  *::-webkit-scrollbar { display: none; width: 0; height: 0; }
+</style>
+<script id="ayaNotifScript">
+(function () {
+  function box() {
+    var b = document.getElementById("ayaNotifs");
+    if (!b) { b = document.createElement("div"); b.id = "ayaNotifs"; b.setAttribute("aria-live", "polite"); b.style.cssText = "position:fixed;top:0;left:0;right:0;z-index:99999;display:flex;flex-direction:column;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top,0px) + 12px) 12px 0;pointer-events:none"; (document.body || document.documentElement).appendChild(b); }
+    return b;
+  }
+  window.ayaNotify = function (msg, kind) {
+    var err = kind === "err" || kind === "error";
+    var el = document.createElement("div");
+    el.className = "aya-notif " + (err ? "err" : "ok");
+    el.setAttribute("role", err ? "alert" : "status");
+    var ico = document.createElement("span"); ico.className = "ico"; ico.textContent = err ? "!" : "\u2713";
+    var tx = document.createElement("span"); tx.className = "msg"; tx.textContent = String(msg == null ? "" : msg);
+    var cl = document.createElement("button"); cl.className = "cls"; cl.type = "button"; cl.setAttribute("aria-label", "Tutup"); cl.textContent = "\u00d7";
+    el.appendChild(ico); el.appendChild(tx); el.appendChild(cl);
+    var b = box(); b.prepend(el);
+    while (b.children.length > 3) b.lastChild.remove();
+    requestAnimationFrame(function () { el.classList.add("show"); });
+    var done = false;
+    function close() { if (done) return; done = true; el.classList.remove("show"); setTimeout(function () { el.remove(); }, 260); }
+    cl.addEventListener("click", close);
+    setTimeout(close, err ? 4500 : 3200);
+  };
+})();
+</script>
+<style id="ayaNavStyle">
+  .nav-link.soon { opacity: .55; cursor: default; }
+  .nav-link.soon:hover { background: transparent; color: inherit; }
+  .nav-link.soon::after { content: "Segera"; margin-left: auto; font-size: 9.5px; font-weight: 600; letter-spacing: .02em; padding: 2px 7px; border-radius: 999px; background: var(--surface-2); color: var(--muted); }
+  .nav-link.soon .beta { margin-left: auto; }
+  .nav-link.soon .beta + * { display: none; }
+  .nav-link.soon:has(.beta)::after { margin-left: 8px; }
+  .drawer-logo { cursor: pointer; }
+</style>
+<script id="ayaNavScript">
+/* Navigasi seragam: menu profil, tombol Keluar, logo, dan item menu yang belum tersedia */
+document.addEventListener("click", function (e) {
+  var soon = e.target.closest(".nav-link.soon");
+  if (soon) { e.preventDefault(); return; }
+  var logo = e.target.closest(".drawer-logo");
+  if (logo) { location.href = "dashboard"; return; }
+  var it = e.target.closest(".pm-item");
+  if (!it) return;
+  var map = { profile: "setting", pricing: "pricing", faq: "faq" };
+  var key = it.textContent.trim().toLowerCase();
+  if (key === "keluar") {
+    // Hapus sesi di server dulu, baru pindah ke halaman login.
+    fetch("/api/auth/logout", { method: "POST", keepalive: true })
+      .finally(function () { location.href = "login"; });
+    return;
+  }
+  if (map[key]) location.href = map[key];
+});
+</script>
+<link rel="stylesheet" href="soft-ui.css" />
+<script src="theme-wipe.js" defer></script>
+<script src="soft-theme.js" defer></script>
+</head>
+<body>
+
+<!-- ===== Top bar ===== -->
+<a class="skip-link" href="#main">Lewati ke konten</a>
+<header class="topbar">
+  <button class="icon-btn plain" id="menuBtn" aria-label="Menu" aria-controls="drawer" aria-expanded="false">
+    <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+  </button>
+
+  <div class="top-right">
+    <button class="icon-btn" id="bellBtn" aria-label="Notifikasi" aria-haspopup="true" aria-expanded="false">
+      <svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+    </button>
+
+    <div class="popover" id="notifPop">
+      <div class="pop-head">
+        <strong>Notifikasi</strong>
+        <div class="head-actions">
+          <button class="mark-read" id="markRead">Tandai sudah dibaca</button>
+          <button class="close" id="closeNotif" aria-label="Tutup">×</button>
+        </div>
+      </div>
+      <div class="notif">
+        <h4>UI baru di dashboard</h4>
+        <p>Tampilan dashboard baru saja diperbarui. Lebih bersih, responsif, dan dark mode lengkap. Selamat menjelajah!</p>
+        <span class="time" id="notifTime">baru</span>
+      </div>
+    </div>
+
+    <button class="icon-btn" id="themeBtn" aria-label="Ganti tema">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+    </button>
+
+    <button class="avatar-btn" id="avatarBtn" aria-label="Profil" aria-haspopup="true" aria-expanded="false">
+      <img src="/assets/logo-ayasoft.png" alt="" style="width:100%;height:100%;object-fit:cover;display:block;background:#fff" />
+    </button>
+
+    <div class="popover profile-menu" id="profilePop">
+      <div class="who">
+        <b>Nara Store</b>
+        <span>email@kamu.com</span>
+      </div>
+      <button class="pm-item" onclick="location.href='setting'"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Profile</button>
+      <button class="pm-item"><svg viewBox="0 0 24 24"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>Pricing</button>
+      <button class="pm-item"><svg viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>FAQ</button>
+      <button class="pm-item danger"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>Keluar</button>
+    </div>
+  </div>
+</header>
+
+<!-- ===== Drawer sidebar ===== -->
+<div class="overlay" id="overlay"></div>
+<aside class="drawer" id="drawer">
+  <div class="drawer-logo"><img src="/assets/logo-ayasoft.png" alt="" width="52" height="52" /><span>Aya<em>soft.</em></span>
+  </div>
+  <nav class="nav" aria-label="Menu utama">
+    <div class="nav-section">Utama</div>
+    <a class="nav-link active" href="dashboard"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Dashboard</a>
+    <a class="nav-link" href="pricing"><svg viewBox="0 0 24 24"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>Pricing</a>
+    <a class="nav-link" href="faq"><svg viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>FAQ's</a>
+    <a class="nav-link" href="changelog"><svg viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>Changelog</a>
+
+    <div class="nav-section">Platform</div>
+    <a class="nav-link" href="telegram"><svg viewBox="0 0 24 24"><path d="m22 2-11 11M22 2l-7 20-4-9-9-4z"/></svg>Bot Telegram</a>
+    <a class="nav-link" href="discord"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="4"/><circle cx="9" cy="12" r="1.2"/><circle cx="15" cy="12" r="1.2"/></svg>Bot Discord</a>
+    <div class="nav-section">Bot WhatsApp</div>
+    <a class="nav-link" href="config"><svg viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></svg>Config</a>
+    <a class="nav-link" href="bot-tambahan"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>Bot tambahan</a>
+    <a class="nav-link" href="mess"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Mess</a>
+    <a class="nav-link" href="command"><svg viewBox="0 0 24 24"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></svg>Command</a>
+    <a class="nav-link" href="galeri"><svg viewBox="0 0 24 24"><path d="M22 3H2l8 9.46V19l4 2v-8.54z"/></svg>Filter Command</a>
+    <a class="nav-link" href="script"><svg viewBox="0 0 24 24"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></svg>Script</a>
+    <a class="nav-link" href="galeri"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg>Galeri Script</a>
+    <a class="nav-link" href="menu"><svg viewBox="0 0 24 24"><path d="M12 2 2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>Menu</a>
+    <a class="nav-link" href="statistik"><svg viewBox="0 0 24 24"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>Statistik</a>
+    <a class="nav-link soon" href="#" aria-disabled="true" tabindex="-1"><svg viewBox="0 0 24 24"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg>Catalog</a>
+
+    <div class="nav-section">Bot Telegram</div>
+    <a class="nav-link" href="config-telegram"><svg viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></svg>Config</a>
+    <a class="nav-link" href="menu-telegram"><svg viewBox="0 0 24 24"><path d="M12 2 2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>Menu Telegram</a>
+    <a class="nav-link soon" href="#" aria-disabled="true" tabindex="-1"><svg viewBox="0 0 24 24"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></svg>Command Telegram</a>
+    <a class="nav-link soon" href="#" aria-disabled="true" tabindex="-1"><svg viewBox="0 0 24 24"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></svg>Script Telegram</a>
+    <a class="nav-link" href="galeri"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg>Galeri Script</a>
+
+    <div class="nav-section">Bot Discord</div>
+    <a class="nav-link" href="config-discord"><svg viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></svg>Config</a>
+    <a class="nav-link" href="menu-discord"><svg viewBox="0 0 24 24"><path d="M12 2 2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>Menu Discord</a>
+    <a class="nav-link soon" href="#" aria-disabled="true" tabindex="-1"><svg viewBox="0 0 24 24"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></svg>Command Discord</a>
+    <a class="nav-link soon" href="#" aria-disabled="true" tabindex="-1"><svg viewBox="0 0 24 24"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></svg>Script Discord</a>
+    <a class="nav-link" href="galeri"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg>Galeri Script</a>
+
+    <div class="nav-section">Sites</div>
+    <a class="nav-link" href="sites"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></svg>Sites<span class="beta">BETA</span></a>
+<div class="nav-section">Akun</div>
+    <a class="nav-link" href="setting"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Setting</a>
+    <a class="nav-link" href="ticket"><svg viewBox="0 0 24 24"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2z"/></svg>Ticket</a>
+    <a class="nav-link" href="invoices"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M16 13H8M16 17H8"/></svg>Invoice</a>
+    <a class="nav-link" href="affiliate"><svg viewBox="0 0 24 24"><circle cx="9" cy="7" r="4"/><path d="M17 11l2 2 4-4M3 21a6 6 0 0 1 12 0"/></svg>Affiliate</a>
+  </nav>
+</aside>
+
+<!-- ===== Main ===== -->
+<main class="wrap" id="main" tabindex="-1">
+
+  <div class="stats">
+    <div class="card stat" style="animation-delay:.02s">
+      <div>
+        <div class="stat-label">Status</div>
+        <div class="stat-value"><span class="dot" id="statusDot"></span><span id="statusText">Offline</span></div>
+      </div>
+      <div class="stat-icon ic-status"><svg viewBox="0 0 24 24"><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"/><path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"/><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"/><path d="M19.1 4.9C23 8.8 23 15.1 19.1 19"/></svg></div>
+    </div>
+
+    <div class="card stat" style="animation-delay:.06s">
+      <div>
+        <div class="stat-label">Kedaluwarsa</div>
+        <div class="stat-value" id="expiryValue">-</div>
+      </div>
+      <div class="stat-icon ic-date"><svg viewBox="0 0 24 24"><path d="M8 2v4"/><path d="M16 2v4"/><path d="M21 7.5V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3.5"/><path d="M3 10h5"/><circle cx="16" cy="16" r="6"/><path d="M16 14v2.2l1.6 1"/></svg></div>
+    </div>
+
+    <div class="card stat" style="animation-delay:.10s">
+      <div>
+        <div class="stat-label">Runtime</div>
+        <div class="stat-value" id="runtime">-</div>
+      </div>
+      <div class="stat-icon ic-time"><svg viewBox="0 0 24 24"><path d="M10 2h4"/><path d="M12 14l3-3"/><circle cx="12" cy="14" r="8"/></svg></div>
+    </div>
+
+    <div class="card stat" style="animation-delay:.14s">
+      <div>
+        <div class="stat-label">Role</div>
+        <div class="stat-value" id="roleValue">Free</div>
+      </div>
+      <div class="stat-icon ic-role"><svg viewBox="0 0 24 24"><path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z"/><path d="m9 12 2 2 4-4"/></svg></div>
+    </div>
+  </div>
+
+  <!-- Log terminal -->
+  <div class="card terminal" style="animation-delay:.18s">
+    <div class="term-head">
+      <div class="traffic"><span></span><span></span><span></span></div>
+      <div class="term-title">ayasoft@bot — logs</div>
+      <span class="live">connected</span>
+      <button class="clear-btn" id="clearLogs">clear</button>
+    </div>
+    <div class="term-body" id="logBody">
+      <div class="line"><span class="prompt">$</span> <span class="muted">menunggu log dari bot…</span></div>
+    </div>
+  </div>
+
+  <!-- Kontrol bot -->
+  <div class="card" style="animation-delay:.22s">
+    <div class="section-head">
+      <h3>Kontrol Bot</h3>
+      <p>Sambungkan WhatsApp kamu</p>
+    </div>
+
+    <!-- Tampilan QR / status -->
+    <div class="section-body" id="qrView">
+      <div class="placeholder" id="qrPlaceholder">Menunggu QR atau status dari bot…</div>
+      <div class="online-note" id="onlineNote" style="display:none">Bot kamu sudah online. Gunakan tombol di bawah untuk kontrol.</div>
+      <div id="qrWrap" style="display:none">
+        <div class="qr-box"><svg viewBox="0 0 25 25" shape-rendering="crispEdges" id="qrSvg"></svg></div>
+        <button class="link-btn" id="toPairing">atau login pakai nomor HP</button>
+      </div>
+    </div>
+
+    <!-- Tampilan input nomor HP -->
+    <div class="section-body" id="pairView" style="display:none">
+      <label class="field-label" for="phone">Nomor HP <span class="req">*</span></label>
+      <div class="pf-wrap" id="pfWrap">
+        <div class="pf-row">
+          <button type="button" class="pf-btn" id="pfBtn" aria-haspopup="listbox">…</button>
+          <input class="input" id="phone" type="tel" inputmode="numeric" placeholder="Nomor tanpa kode negara" autocomplete="tel-national" />
+        </div>
+        <div class="pf-menu" id="pfMenu" hidden>
+          <input class="pf-search" id="pfSearch" type="search" placeholder="Cari negara atau kode…" autocomplete="off" />
+          <div class="pf-list" id="pfList"></div>
+        </div>
+        <div class="pf-hint" id="pfHint"></div>
+      </div>
+      <button class="btn-main" id="sendPair">Kirim kode pairing</button>
+      <button class="link-btn" id="toQr">← kembali ke QR</button>
+    </div>
+
+    <!-- Tampilan kode pairing -->
+    <div class="section-body" id="codeView" style="display:none">
+      <span class="pair-label">Kode pairing</span>
+      <div class="code-row" id="codeRow"></div>
+      <p class="pair-help">Buka WhatsApp di HP kamu → Perangkat Tertaut → Tautkan dengan nomor telepon, lalu masukkan kode di atas.</p>
+      <button class="link-btn" id="toQr2">← kembali ke QR</button>
+    </div>
+
+    <div class="section-body" style="padding-top:0">
+      <div class="controls">
+        <button class="ctl ctl-start" id="startBtn">Start</button>
+        <button class="ctl ctl-stop" id="stopBtn" disabled>Stop</button>
+        <button class="ctl ctl-del" id="delBtn">Hapus Sesi</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FAQ -->
+  <div class="card" style="animation-delay:.26s">
+    <div class="section-head">
+      <h3>FAQ</h3>
+      <p>Pertanyaan yang sering ditanyakan</p>
+    </div>
+    <div class="faq-wrap">
+
+      <div class="faq-item open">
+        <button class="faq-q">Bagaimana cara mengaktifkan bot WhatsApp?
+          <svg class="chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div class="faq-a">
+          <ol>
+            <li>Siapkan 2 HP (boleh pinjam, hanya untuk scan QR).</li>
+            <li>Pada HP 1, buka WhatsApp yang akan dijadikan bot. Tap menu titik tiga → <b>Perangkat Tertaut</b> → <b>Tautkan Perangkat</b>.</li>
+            <li>Pada HP 2, login ke website ini, lalu tekan tombol <b>Start</b> dan scan QR yang muncul.</li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-q">Bagaimana kalau bot tiba-tiba offline?
+          <svg class="chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div class="faq-a">Tekan tombol <b>Start</b> lagi untuk menyambungkan ulang. Jika QR sudah tidak berlaku, scan ulang QR yang baru.</div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-q">Apakah saya bisa pakai nomor WhatsApp utama untuk bot?
+          <svg class="chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div class="faq-a">Bisa, tetapi disarankan memakai nomor khusus bot agar chat pribadi kamu tidak tercampur dengan aktivitas bot.</div>
+      </div>
+
+    </div>
+  </div>
+
+</main>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+  const pad = (n) => String(n).padStart(2, "0");
+  const nowTs = () => { const d = new Date(); return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`; };
+
+  // ---------- Tema ----------
+  $("themeBtn").addEventListener("click", () => document.body.classList.toggle("light"));
+
+  // ---------- Drawer ----------
+  const drawer = $("drawer"), overlay = $("overlay");
+  function openDrawer(open) {
+    drawer.classList.toggle("open", open);
+    overlay.classList.toggle("open", open);
+  }
+  $("menuBtn").addEventListener("click", () => openDrawer(true));
+  overlay.addEventListener("click", () => openDrawer(false));
+
+  // ---------- Popover notifikasi & profil ----------
+  const notifPop = $("notifPop"), profilePop = $("profilePop");
+  $("bellBtn").addEventListener("click", (e) => {
+    e.stopPropagation();
+    profilePop.classList.remove("open");
+    notifPop.classList.toggle("open");
+  });
+  $("avatarBtn").addEventListener("click", (e) => {
+    e.stopPropagation();
+    notifPop.classList.remove("open");
+    profilePop.classList.toggle("open");
+  });
+  $("closeNotif").addEventListener("click", () => notifPop.classList.remove("open"));
+  $("markRead").addEventListener("click", () => { $("notifTime").textContent = "sudah dibaca"; });
+  document.addEventListener("click", (e) => {
+    if (!notifPop.contains(e.target)) notifPop.classList.remove("open");
+    if (!profilePop.contains(e.target)) profilePop.classList.remove("open");
+  });
+
+  // ---------- Log terminal ----------
+  const logBody = $("logBody");
+  function addLog(msg, cls = "") {
+    const line = document.createElement("div");
+    line.className = "line";
+    line.innerHTML = `<span class="ts">[${nowTs()}]</span> <span class="prompt">$</span> `;
+    const span = document.createElement("span");
+    span.className = cls;
+    span.textContent = msg;
+    line.appendChild(span);
+    logBody.appendChild(line);
+    logBody.scrollTop = logBody.scrollHeight;
+  }
+  $("clearLogs").addEventListener("click", () => {
+    logBody.innerHTML = '<div class="line"><span class="prompt">$</span> <span class="muted">menunggu log dari bot…</span></div>';
+  });
+
+  // ---------- Status & runtime ----------
+  const dot = $("statusDot"), statusText = $("statusText"), runtimeEl = $("runtime");
+  const startBtn = $("startBtn"), stopBtn = $("stopBtn");
+  let state = "offline", startedAt = null, timer = null;
+
+  function updateRuntime() {
+    if (!startedAt) return;
+    const sec = Math.floor((Date.now() - startedAt) / 1000);
+    runtimeEl.textContent = `${pad(Math.floor(sec / 3600))}:${pad(Math.floor((sec % 3600) / 60))}:${pad(sec % 60)}`;
+  }
+
+  // serverStartedAt: waktu bot mulai online dari server, supaya runtime tidak reset saat halaman di-refresh.
+  function setState(s, serverStartedAt) {
+    state = s;
+    dot.className = "dot";
+    if (s === "online") {
+      dot.classList.add("online");
+      statusText.textContent = "Online";
+      if (serverStartedAt) startedAt = serverStartedAt;
+      else if (!startedAt) startedAt = Date.now();
+      if (!timer) timer = setInterval(updateRuntime, 1000);
+      updateRuntime();
+    } else {
+      if (s === "connecting") { dot.classList.add("connecting"); statusText.textContent = "Connecting"; }
+      else statusText.textContent = "Offline";
+      startedAt = null;
+      clearInterval(timer); timer = null;
+      runtimeEl.textContent = "-";
+    }
+    startBtn.disabled = s !== "offline";
+    stopBtn.disabled = s === "offline";
+    renderQrArea();
+  }
+
+  // ---------- Area QR / status ----------
+  const qrPlaceholder = $("qrPlaceholder"), onlineNote = $("onlineNote"), qrWrap = $("qrWrap");
+  const qrView = $("qrView"), pairView = $("pairView"), codeView = $("codeView");
+
+  // Render QR asli dari backend: { size, data[] } (1 = modul gelap).
+  let hasQr = false;
+  function renderQr(qr) {
+    const svg = $("qrSvg");
+    if (!qr) { hasQr = false; svg.innerHTML = ""; return; }
+    const N = qr.size;
+    let s = "";
+    for (let y = 0; y < N; y++) {
+      for (let x = 0; x < N; x++) {
+        if (qr.data[y * N + x]) s += `<rect x="${x}" y="${y}" width="1" height="1" fill="#000"/>`;
+      }
+    }
+    svg.setAttribute("viewBox", `0 0 ${N} ${N}`);
+    svg.innerHTML = s;
+    hasQr = true;
+  }
+
+  function showOnly(view) {
+    qrView.style.display = view === "qr" ? "block" : "none";
+    pairView.style.display = view === "pair" ? "block" : "none";
+    codeView.style.display = view === "code" ? "block" : "none";
+  }
+
+  function renderQrArea() {
+    if (state === "online") {
+      qrPlaceholder.style.display = "none";
+      qrWrap.style.display = "none";
+      onlineNote.style.display = "grid";
+    } else if (state === "connecting") {
+      onlineNote.style.display = "none";
+      qrPlaceholder.style.display = hasQr ? "none" : "grid";
+      qrWrap.style.display = hasQr ? "block" : "none";
+    } else {
+      qrPlaceholder.style.display = "grid";
+      qrWrap.style.display = "none";
+      onlineNote.style.display = "none";
+    }
+  }
+
+  $("toPairing").addEventListener("click", () => showOnly("pair"));
+  $("toQr").addEventListener("click", () => showOnly("qr"));
+  $("toQr2").addEventListener("click", () => showOnly("qr"));
+
+  // ----- Input nomor HP dengan kode negara (pairing) -----
+  const PF = { list: [], iso: "ID", el: null, bound: false };
+  const pfFlag = (iso) => String.fromCodePoint(...[...iso].map((ch) => 0x1f1e6 + ch.charCodeAt(0) - 65));
+  const pfCur = () => PF.list.find((c) => c.iso === PF.iso) || PF.list[0];
+  const pfRange = (c) => (c.min === c.max ? `${c.min}` : `${c.min}-${c.max}`);
+
+  function pfRender() {
+    const c = pfCur();
+    if (!c || !PF.el) return;
+    PF.el.btn.innerHTML = `${pfFlag(c.iso)} +${c.dial} <span class="pf-caret">▾</span>`;
+    PF.el.hint.textContent = `${c.name}: ${pfRange(c)} digit setelah kode negara, tanpa 0 di depan.`;
+  }
+  function pfFilter(q) {
+    if (!PF.el) return;
+    const s = q.trim().toLowerCase().replace(/^\+/, "");
+    const rows = PF.list.filter((c) => !s || c.name.toLowerCase().includes(s) || c.dial.startsWith(s) || c.iso.toLowerCase() === s);
+    PF.el.list.innerHTML = rows.map((c) =>
+      `<button type="button" class="pf-opt${c.iso === PF.iso ? " on" : ""}" data-iso="${c.iso}"><span>${pfFlag(c.iso)} ${c.name}</span><span class="pf-dial">+${c.dial}</span></button>`
+    ).join("") || `<div class="pf-empty">Negara tidak ditemukan.</div>`;
+  }
+  async function pfMount(ids) {
+    PF.el = { wrap: $(ids.wrap), btn: $(ids.btn), menu: $(ids.menu), search: $(ids.search), list: $(ids.list), input: $(ids.input), hint: $(ids.hint) };
+    if (!PF.list.length) {
+      try { PF.list = (await (await fetch("/api/countries")).json()).countries || []; } catch (_) {}
+    }
+    pfRender();
+    pfFilter("");
+    PF.el.btn.addEventListener("click", () => {
+      const open = PF.el.menu.hidden;
+      PF.el.menu.hidden = !open;
+      if (open) { PF.el.search.value = ""; pfFilter(""); PF.el.search.focus(); }
+    });
+    PF.el.search.addEventListener("input", (e) => pfFilter(e.target.value));
+    PF.el.list.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-iso]");
+      if (!b) return;
+      PF.iso = b.dataset.iso;
+      PF.el.menu.hidden = true;
+      pfRender();
+      PF.el.input.focus();
+    });
+    if (!PF.bound) {
+      PF.bound = true;
+      document.addEventListener("click", (e) => { if (PF.el && !PF.el.menu.hidden && !e.target.closest(".pf-wrap")) PF.el.menu.hidden = true; });
+      document.addEventListener("keydown", (e) => { if (e.key === "Escape" && PF.el) PF.el.menu.hidden = true; });
+    }
+  }
+  // Nomor lengkap (kode negara + digit nasional) atau pesan error.
+  function pfValue() {
+    const c = pfCur();
+    if (!c) return { ok: false, error: "Daftar negara belum dimuat. Muat ulang halaman." };
+    let local = PF.el.input.value.replace(/\D/g, "").replace(/^0+/, "");
+    // Bila pengguna menempel nomor yang sudah berisi kode negara (mis. +62 812...), kode itu dibuang.
+    if (local.startsWith(c.dial) && local.length - c.dial.length >= c.min && local.length - c.dial.length <= c.max) local = local.slice(c.dial.length);
+    if (!local) return { ok: false, error: "Isi nomor HP dulu." };
+    if (local.length < c.min || local.length > c.max) return { ok: false, error: `Nomor ${c.name} harus ${pfRange(c)} digit setelah kode +${c.dial}.` };
+    return { ok: true, phone: c.dial + local };
+  }
+
+  pfMount({ wrap: "pfWrap", btn: "pfBtn", menu: "pfMenu", search: "pfSearch", list: "pfList", input: "phone", hint: "pfHint" });
+  $("sendPair").addEventListener("click", () => {
+    const chk = pfValue();
+    if (!chk.ok) { addLog(chk.error, "err"); return; }
+    const phone = chk.phone;
+    const btn = $("sendPair");
+    btn.disabled = true;
+    btn.innerHTML = `<span class="spin"></span> Memproses...`;
+    addLog(`Meminta kode pairing untuk ${phone}…`);
+    api("/api/bot/pair", { phone }).then((data) => {
+      const row = $("codeRow");
+      row.innerHTML = "";
+      showCode(data.code);
+      showOnly("code");
+    }).catch((err) => {
+      addLog(err.message, "err");
+    }).finally(() => {
+      btn.disabled = false;
+      btn.textContent = "Kirim kode pairing";
+    });
+  });
+
+  // Tampilkan kode pairing per karakter (format XXXX-XXXX).
+  function showCode(code) {
+    const row = $("codeRow");
+    row.innerHTML = "";
+    String(code).split("").forEach((c, i) => {
+      if (i === 4) {
+        const sep = document.createElement("span");
+        sep.className = "code-sep";
+        sep.textContent = "-";
+        row.appendChild(sep);
+      }
+      const b = document.createElement("div");
+      b.className = "code-box";
+      b.style.animationDelay = `${i * 0.04}s`;
+      b.textContent = c;
+      row.appendChild(b);
+    });
+  }
+
+  // ---------- Panggilan ke backend ----------
+  async function api(url, body) {
+    const res = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body || {}),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (res.status === 401) { location.href = "login"; throw new Error("Silakan login terlebih dahulu."); }
+    if (!res.ok) throw new Error(data.error || `Gagal (${res.status})`);
+    return data;
+  }
+
+  // ---------- Tombol kontrol ----------
+  startBtn.addEventListener("click", () => {
+    api("/api/bot/start").catch((err) => {
+      addLog(err.message, "err");
+      if (window.ayaNotify) window.ayaNotify(err.message, "err");
+    });
+  });
+
+  stopBtn.addEventListener("click", () => {
+    api("/api/bot/stop").catch((err) => addLog(err.message, "err"));
+  });
+
+  $("delBtn").addEventListener("click", () => {
+    api("/api/bot/logout")
+      .then(() => showOnly("qr"))
+      .catch((err) => addLog(err.message, "err"));
+  });
+
+  // ---------- FAQ accordion ----------
+  document.querySelectorAll(".faq-item").forEach((item) => {
+    item.querySelector(".faq-q").addEventListener("click", () => item.classList.toggle("open"));
+  });
+
+  // ---------- Init & sinkronisasi realtime dengan backend ----------
+  function applySnapshot(s) {
+    renderQr(s.qr);
+    if (s.pairingCode && state !== "online") showCode(s.pairingCode);
+    setState(s.state, s.startedAt);
+  }
+
+  function connectEvents() {
+    const es = new EventSource("/api/bot/events");
+    es.addEventListener("state", (e) => applySnapshot(JSON.parse(e.data)));
+    es.addEventListener("log", (e) => {
+      const d = JSON.parse(e.data);
+      addLog(d.msg, d.cls);
+    });
+    es.onerror = () => addLog("Koneksi ke backend terputus, mencoba lagi…", "warn");
+  }
+
+  showOnly("qr");
+  setState("offline");
+  fetch("/api/bot/state").then((r) => {
+    if (r.status === 401) { location.href = "login"; return null; }
+    return r.json();
+  }).then((s) => { if (s) applySnapshot(s); }).catch(() => {});
+  connectEvents();
+
+  // Info trial / paket: tampilkan sisa masa aktif saat halaman dibuka.
+  fetch("/api/auth/me").then((r) => (r.ok ? r.json() : null)).then((d) => {
+    if (!d || !d.user || !d.user.access) return;
+    const a = d.user.access;
+    const rv = document.getElementById("roleValue");
+    if (rv) rv.textContent = a.status === "paid" ? "Nitro" : "Free";
+    const ev = document.getElementById("expiryValue");
+    if (ev) {
+      ev.textContent = a.expiresAt
+        ? new Date(a.expiresAt).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Jakarta" })
+        : "-";
+    }
+    if (a.status === "trial") {
+      addLog(`Masa trial gratis tersisa ${a.daysLeft} hari.`, "warn");
+    } else if (a.status === "paid") {
+      addLog(`Paket aktif, sisa ${a.daysLeft} hari.`, "ok");
+    } else {
+      addLog("Masa trial sudah habis. Perpanjang paket untuk menjalankan bot.", "err");
+    }
+  }).catch(() => {});
+</script>
+<script src="profile.js"></script>
+<script src="notif.js" defer></script>
+<script>
+// Sinkronkan aria-expanded dengan kelas "open" (tanpa mengubah logika yang ada).
+(function () {
+  var pairs = [["menuBtn", "drawer"], ["bellBtn", "notifPop"], ["avatarBtn", "profilePop"]];
+  pairs.forEach(function (p) {
+    var b = document.getElementById(p[0]), t = document.getElementById(p[1]);
+    if (!b || !t) return;
+    new MutationObserver(function () { b.setAttribute("aria-expanded", t.classList.contains("open")); })
+      .observe(t, { attributes: true, attributeFilter: ["class"] });
+  });
+  document.querySelectorAll(".faq-item").forEach(function (it) {
+    var q = it.querySelector(".faq-q"); if (!q) return;
+    var sync = function () { q.setAttribute("aria-expanded", it.classList.contains("open")); };
+    sync(); new MutationObserver(sync).observe(it, { attributes: true, attributeFilter: ["class"] });
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Escape") return;
+    var ov = document.getElementById("overlay"); if (ov && ov.classList.contains("open")) ov.click();
+    document.querySelectorAll("#notifPop.open,#profilePop.open").forEach(function (el) { el.classList.remove("open"); });
+  });
+})();
+</script>
+<script>
+(() => {
+})();
+</script>
+</body>
+</html>

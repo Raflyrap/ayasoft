@@ -1,0 +1,1044 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="theme-color" content="#ffffff" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<link rel="apple-touch-icon" href="/assets/ayasoft-icon-192.png" />
+
+<title>Pesan Bot | AyaSoft</title>
+<meta name="description" content="Pesan Bot - AyaSoft, panel manajemen bot WhatsApp." />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --brand-1: #5b5ef4;
+    --brand-2: #8b5cf6;
+    --bg: #0a0b13;
+    --surface: #11131d;
+    --surface-2: #161927;
+    --border: #232839;
+    --text: #f3f4fa;
+    --text-2: #c3c7da;
+    --muted: #7d8299;
+    --link: #8b8dff;
+    --green: #22c55e;
+    --amber: #d99a10;
+    --red: #e5483b;
+    --mint: #bbf7d0;
+    --peach: #fdd7cc;
+    --gold: #fde68a;
+    font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  body.light {
+    --bg: #f5f6fb;
+    --surface: #ffffff;
+    --surface-2: #f3f4fa;
+    --border: #e1e4ef;
+    --text: #151729;
+    --text-2: #3d4259;
+    --muted: #7a7f96;
+    --link: #5b5ef4;
+  }
+
+  html, body { min-height: 100%; }
+  body { background: var(--bg); color: var(--text); transition: background .3s, color .3s; }
+  button { font-family: inherit; }
+
+  /* ================= TOP BAR ================= */
+  .topbar {
+    position: sticky; top: 0; z-index: 30;
+    height: 64px;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 18px;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+  }
+  .top-right { display: flex; align-items: center; gap: 10px; position: relative; }
+  .icon-btn {
+    width: 40px; height: 40px; border-radius: 12px;
+    border: 1px solid var(--border); background: var(--surface);
+    color: var(--text-2); cursor: pointer;
+    display: grid; place-items: center;
+    transition: color .2s, border-color .2s, transform .15s;
+  }
+  .icon-btn:hover { color: var(--text); border-color: var(--brand-1); }
+  .icon-btn:active { transform: scale(.96); }
+  .icon-btn svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .icon-btn.plain { border: none; background: transparent; }
+
+  .avatar-btn {
+    width: 40px; height: 40px; border-radius: 50%;
+    border: 2px solid var(--border); background: #fff;
+    cursor: pointer; padding: 0; overflow: hidden;
+    display: grid; place-items: center;
+    transition: border-color .2s;
+  }
+  .avatar-btn:hover { border-color: var(--brand-1); }
+  .avatar-btn svg { width: 40px; height: 40px; }
+
+  /* ================= POPOVER ================= */
+  .popover {
+    position: absolute; top: 52px; right: 0;
+    width: 300px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    box-shadow: 0 20px 40px -12px rgba(0,0,0,.55);
+    z-index: 50;
+    display: none;
+    overflow: hidden;
+    animation: pop .18s ease;
+  }
+  .popover.open { display: block; }
+  .pop-head {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 14px 16px; border-bottom: 1px solid var(--border);
+  }
+  .pop-head strong { font-size: 14px; }
+  .pop-head .head-actions { display: flex; align-items: center; gap: 10px; }
+  .mark-read { font-size: 12px; color: var(--link); background: none; border: none; cursor: pointer; font-weight: 500; }
+  .mark-read:hover { text-decoration: underline; }
+  .close { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 18px; line-height: 1; padding: 2px 4px; }
+  .notif { padding: 14px 16px; }
+  .notif h4 { font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+  .notif p { font-size: 12px; line-height: 1.6; color: var(--muted); margin-bottom: 8px; }
+  .notif .time { font-size: 11px; color: var(--muted); }
+
+  .profile-menu { width: 230px; padding: 6px 0; right: 0; }
+  .profile-menu .who { padding: 12px 16px 10px; border-bottom: 1px solid var(--border); margin-bottom: 6px; }
+  .profile-menu .who b { display: block; font-size: 13px; }
+  .profile-menu .who span { font-size: 11px; color: var(--muted); }
+  .pm-item {
+    width: 100%; display: flex; align-items: center; gap: 11px;
+    padding: 10px 16px; background: none; border: none; cursor: pointer;
+    font-size: 13px; color: var(--text-2); text-align: left;
+    transition: background .15s, color .15s;
+  }
+  .pm-item:hover { background: var(--surface-2); color: var(--text); }
+  .pm-item svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+  .pm-item.danger { color: var(--red); }
+
+  /* ================= DRAWER SIDEBAR ================= */
+  .overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,.5);
+    opacity: 0; pointer-events: none; transition: opacity .25s; z-index: 40;
+  }
+  .overlay.open { opacity: 1; pointer-events: auto; }
+  .drawer {
+    position: fixed; top: 0; left: 0; bottom: 0;
+    width: 260px; max-width: 82vw;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    transform: translateX(-100%);
+    transition: transform .28s ease;
+    z-index: 45;
+    display: flex; flex-direction: column;
+  }
+  .drawer.open { transform: translateX(0); }
+  .drawer-logo {
+    height: 64px; display: flex; align-items: center; gap: 10px;
+    padding: 0 20px; font-size: 18px; font-weight: 700; letter-spacing: -.01em;
+    border-bottom: 1px solid var(--border);
+  }
+  .drawer-logo svg { width: 26px; height: 26px; }
+  .drawer-logo img { width: 52px; height: 52px; object-fit: contain; flex-shrink: 0; }
+  .drawer-logo em { font-style: normal; color: var(--brand-1); }
+  .nav { flex: 1; overflow-y: auto; padding: 14px 12px 24px; }
+  .nav-section { font-size: 11px; font-weight: 600; letter-spacing: .06em; color: var(--muted); padding: 16px 12px 8px; text-transform: uppercase; }
+  .nav-link {
+    position: relative; display: flex; align-items: center; gap: 12px;
+    padding: 10px 12px; border-radius: 10px;
+    font-size: 14px; color: var(--text-2); text-decoration: none;
+    transition: background .15s, color .15s;
+  }
+  .nav-link:hover { background: var(--surface-2); color: var(--text); }
+  .nav-link svg { width: 17px; height: 17px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+  .nav-link.active { background: rgba(91,94,244,.16); color: #b3b5ff; font-weight: 500; }
+  .nav-link.active::after {
+    content: ""; position: absolute; right: -12px; top: 8px; bottom: 8px;
+    width: 3px; border-radius: 3px; background: var(--brand-1);
+  }
+  .beta {
+    margin-left: auto;
+    font-size: 9px; font-weight: 700; letter-spacing: .04em;
+    padding: 2px 6px; border-radius: 5px;
+    background: rgba(245,158,11,.18); color: #f59e0b;
+  }
+
+  /* ================= MAIN ================= */
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 16px 16px 60px; display: grid; gap: 14px; }
+  .stats { display: grid; grid-template-columns: 1fr; gap: 12px; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    animation: rise .45s ease both;
+  }
+  .stat { padding: 18px; display: flex; justify-content: space-between; align-items: center; }
+  .stat-label { font-size: 13px; color: var(--muted); margin-bottom: 8px; }
+  .stat-value { font-size: 22px; font-weight: 700; letter-spacing: -.01em; display: flex; align-items: center; gap: 9px; }
+  .stat-icon {
+    width: 46px; height: 46px; border-radius: 12px; flex-shrink: 0;
+    display: grid; place-items: center;
+  }
+  .stat-icon svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .ic-status { background: rgba(91,94,244,.18); color: #8f93ff; }
+  .ic-date   { background: var(--peach); color: #e0654a; }
+  .ic-time   { background: var(--mint); color: #16a34a; }
+  .ic-role   { background: var(--gold); color: #d69e2e; }
+
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--muted); flex-shrink: 0; }
+  .dot.online { background: var(--green); animation: pulse 1.8s infinite; }
+  .dot.connecting { background: #f0a500; animation: pulse 1s infinite; }
+
+  /* ---------- Terminal ---------- */
+  .terminal { overflow: hidden; }
+  .term-head {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 14px;
+    background: var(--surface-2);
+    border-bottom: 1px solid var(--border);
+    font-family: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+    font-size: 11.5px; color: var(--muted);
+  }
+  .traffic { display: flex; gap: 6px; }
+  .traffic span { width: 10px; height: 10px; border-radius: 50%; }
+  .traffic span:nth-child(1) { background: #ff5f57; }
+  .traffic span:nth-child(2) { background: #febc2e; }
+  .traffic span:nth-child(3) { background: #28c840; }
+  .term-title { flex: 1; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .live { display: inline-flex; align-items: center; gap: 6px; color: var(--green); }
+  .live::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--green); }
+  .clear-btn {
+    font: inherit; font-size: 11px; color: var(--muted);
+    background: transparent; border: 1px solid var(--border);
+    border-radius: 6px; padding: 3px 9px; cursor: pointer;
+  }
+  .clear-btn:hover { color: var(--text); }
+  .term-body {
+    max-height: 110px; overflow-y: auto; padding: 12px 14px;
+    background: #0d0f18;
+    font-family: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+    font-size: 12px; line-height: 1.7; color: #a7f3d0;
+  }
+  .term-body .line { white-space: pre-wrap; word-break: break-word; }
+  .term-body .ts { color: #6b7394; }
+  .term-body .prompt { color: #a7f3d0; }
+  .term-body .muted { color: #6b7394; }
+  .term-body .warn { color: #fcd34d; }
+  .term-body .err { color: #fca5a5; }
+
+  /* ---------- Kontrol Bot ---------- */
+  .section-head { padding: 18px 20px 16px; border-bottom: 1px solid var(--border); }
+  .section-head h3 { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
+  .section-head p { font-size: 13px; color: var(--muted); }
+  .section-body { padding: 20px; }
+
+  .placeholder {
+    min-height: 110px; border: 1.5px dashed var(--border); border-radius: 14px;
+    display: grid; place-items: center; text-align: center;
+    color: var(--muted); font-size: 14px; padding: 20px;
+  }
+  .online-note {
+    min-height: 110px; border: 1.5px dashed var(--border); border-radius: 14px;
+    display: grid; place-items: center; text-align: center;
+    color: var(--muted); font-size: 14px; padding: 20px; line-height: 1.6;
+  }
+  .qr-box {
+    width: 100%; max-width: 260px; aspect-ratio: 1; margin: 0 auto;
+    background: #fff; border-radius: 16px; padding: 14px;
+    display: grid; place-items: center;
+  }
+  .qr-box svg { width: 100%; height: 100%; }
+  .link-btn {
+    display: block; width: 100%; margin-top: 16px; text-align: center;
+    font-size: 13px; color: var(--link); background: none; border: none; cursor: pointer;
+  }
+  .link-btn:hover { text-decoration: underline; }
+
+  .field-label { font-size: 13px; color: var(--text-2); margin-bottom: 8px; display: block; }
+  .field-label .req { color: #f87171; }
+  .input {
+    width: 100%; height: 46px; padding: 0 14px;
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px;
+    color: var(--text); font-size: 14px; outline: none;
+    transition: border-color .2s, box-shadow .2s;
+  }
+  .input:focus { border-color: var(--brand-1); box-shadow: 0 0 0 4px rgba(91,94,244,.18); }
+
+  .btn-main {
+    width: 100%; height: 46px; margin-top: 12px; border: none; border-radius: 10px;
+    background: #6b6fee; color: #fff; font-size: 14px; font-weight: 600; cursor: pointer;
+    box-shadow: 0 10px 22px -12px rgba(107,111,238,.7);
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    transition: filter .2s, transform .15s;
+  }
+  .btn-main:hover { filter: brightness(1.06); }
+  .btn-main:active { transform: scale(.99); }
+  .btn-main:disabled { opacity: .7; cursor: wait; }
+  .spin { width: 14px; height: 14px; border: 2px solid rgba(255,255,255,.35); border-top-color: #fff; border-radius: 50%; animation: spin .8s linear infinite; }
+
+  .pair-label { font-size: 13px; color: var(--text-2); margin-bottom: 12px; display: block; }
+  .code-row { display: flex; justify-content: center; align-items: center; gap: 6px; margin-bottom: 14px; flex-wrap: wrap; }
+  .code-box {
+    width: 36px; height: 44px; border-radius: 9px;
+    background: var(--surface-2); border: 1px solid var(--border);
+    display: grid; place-items: center;
+    font-family: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+    font-size: 18px; font-weight: 700;
+    animation: rise .35s ease both;
+  }
+  .code-sep { color: var(--muted); font-weight: 700; margin: 0 2px; }
+  .pair-help { font-size: 12.5px; color: var(--muted); text-align: center; line-height: 1.6; }
+
+  .controls {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+    margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--border);
+  }
+  .ctl {
+    height: 44px; border: none; border-radius: 10px; color: #fff;
+    font-size: 14px; font-weight: 600; cursor: pointer;
+    transition: transform .15s, opacity .2s, filter .2s;
+  }
+  .ctl:hover:not(:disabled) { filter: brightness(1.08); }
+  .ctl:active:not(:disabled) { transform: scale(.98); }
+  .ctl:disabled { opacity: .4; cursor: not-allowed; }
+  .ctl-start { background: var(--green); }
+  .ctl-stop  { background: var(--amber); }
+  .ctl-del   { background: var(--red); }
+
+  /* ---------- FAQ ---------- */
+  .faq-wrap { padding: 4px 20px 20px; }
+  .faq-q {
+    width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    padding: 16px 18px; margin-top: 12px; background: var(--surface-2); border: 1px solid var(--border);
+    border-radius: 12px; cursor: pointer;
+    color: var(--text); font-size: 14px; font-weight: 600; text-align: left; line-height: 1.4;
+    transition: border-color .2s;
+  }
+  .faq-q:hover { border-color: var(--brand-1); }
+  .chev { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2; flex-shrink: 0; transition: transform .25s; color: var(--muted); }
+  .faq-item.open .chev { transform: rotate(180deg); }
+  .faq-a { max-height: 0; overflow: hidden; transition: max-height .3s ease; padding: 0 18px; font-size: 13.5px; line-height: 1.7; color: var(--text-2); }
+  .faq-item.open .faq-a { max-height: 400px; padding: 12px 18px 14px; }
+  .faq-a ol { padding-left: 18px; }
+  .faq-a li { margin-bottom: 8px; }
+  .faq-a b { color: var(--text); font-weight: 600; }
+
+  /* ---------- Layar lebar ---------- */
+  @media (min-width: 760px) {
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .wrap { padding: 22px 28px 60px; }
+    .popover { width: 320px; }
+  }
+
+  /* ---------- Animasi ---------- */
+  @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  @keyframes pop { from { opacity: 0; transform: translateY(-6px) scale(.98); } to { opacity: 1; transform: none; } }
+  @keyframes pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(34,197,94,.45); } 70% { box-shadow: 0 0 0 7px rgba(34,197,94,0); } }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ================= HALAMAN PESAN ================= */
+  .page-head h1 { font-size: 26px; font-weight: 700; letter-spacing: -.02em; margin-bottom: 6px; }
+  .page-head p { font-size: 13.5px; color: var(--muted); line-height: 1.6; }
+  .field-count { display: inline-block; margin-top: 10px; font-size: 12px; color: var(--muted); font-family: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace; }
+
+  .msg-card { padding: 0; }
+  .msg-card .section-head h3 { font-size: 16px; }
+  .msg-card .section-head p { line-height: 1.5; }
+  .msg-card .section-body { padding: 0 20px 6px; }
+
+  .msg-item { padding: 18px 0; border-bottom: 1px solid var(--border); }
+  .msg-item:last-child { border-bottom: none; }
+  .msg-label { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+  .msg-key {
+    font-family: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+    font-size: 11px; font-weight: 500; color: var(--muted);
+    background: var(--surface-2); border: 1px solid var(--border);
+    padding: 2px 7px; border-radius: 6px;
+  }
+  .msg-desc { font-size: 12.5px; color: var(--muted); line-height: 1.6; margin-bottom: 10px; }
+
+  .msg-ta {
+    width: 100%; min-height: 110px; resize: vertical;
+    padding: 12px 14px; border-radius: 12px;
+    background: var(--surface-2); border: 1px solid var(--border);
+    color: var(--text);
+    font-family: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+    font-size: 12.5px; line-height: 1.6; outline: none;
+    transition: border-color .2s, box-shadow .2s;
+  }
+  .msg-ta:focus { border-color: var(--brand-1); box-shadow: 0 0 0 4px rgba(91,94,244,.18); }
+
+  .vars { margin-top: 10px; border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; background: var(--surface-2); }
+  .vars-title { font-size: 10.5px; font-weight: 700; letter-spacing: .08em; color: var(--muted); text-transform: uppercase; margin-bottom: 8px; }
+  .var-row { display: flex; gap: 10px; font-size: 12.5px; line-height: 1.55; color: var(--text-2); padding: 3px 0; }
+  .var-row code {
+    flex-shrink: 0; font-family: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+    font-size: 11.5px; color: #a3a6ff; background: rgba(91,94,244,.16);
+    padding: 1px 7px; border-radius: 6px; height: fit-content; white-space: nowrap;
+  }
+
+  .savebar small { font-size: 12px; color: var(--muted); }
+  .btn-save { min-width: 130px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+  .btn-save:disabled { opacity: .75; cursor: wait; }
+  .btn-save .spin { width: 14px; height: 14px; border: 2px solid rgba(255,255,255,.35); border-top-color: #fff; border-radius: 50%; animation: spin .8s linear infinite; }
+
+  .toast.ok { display: flex; align-items: center; gap: 10px; }
+  .toast .tick { width: 18px; height: 18px; border-radius: 50%; background: rgba(34,197,94,.18); display: grid; place-items: center; flex-shrink: 0; }
+  .toast .tick svg { width: 11px; height: 11px; stroke: #22c55e; fill: none; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+  .toast .x { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 16px; margin-left: 6px; }
+
+  .wrap { padding-bottom: 110px; }
+  /* Sembunyikan scrollbar. Halaman dan area yang bisa di-scroll tetap bisa digeser. */
+  html, body, * { scrollbar-width: none; -ms-overflow-style: none; }
+  *::-webkit-scrollbar { display: none; width: 0; height: 0; }
+</style>
+<script id="ayaNotifScript">
+(function () {
+  function box() {
+    var b = document.getElementById("ayaNotifs");
+    if (!b) { b = document.createElement("div"); b.id = "ayaNotifs"; b.setAttribute("aria-live", "polite"); b.style.cssText = "position:fixed;top:0;left:0;right:0;z-index:99999;display:flex;flex-direction:column;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top,0px) + 12px) 12px 0;pointer-events:none"; (document.body || document.documentElement).appendChild(b); }
+    return b;
+  }
+  window.ayaNotify = function (msg, kind) {
+    var err = kind === "err" || kind === "error";
+    var el = document.createElement("div");
+    el.className = "aya-notif " + (err ? "err" : "ok");
+    el.setAttribute("role", err ? "alert" : "status");
+    var ico = document.createElement("span"); ico.className = "ico"; ico.textContent = err ? "!" : "\u2713";
+    var tx = document.createElement("span"); tx.className = "msg"; tx.textContent = String(msg == null ? "" : msg);
+    var cl = document.createElement("button"); cl.className = "cls"; cl.type = "button"; cl.setAttribute("aria-label", "Tutup"); cl.textContent = "\u00d7";
+    el.appendChild(ico); el.appendChild(tx); el.appendChild(cl);
+    var b = box(); b.prepend(el);
+    while (b.children.length > 3) b.lastChild.remove();
+    requestAnimationFrame(function () { el.classList.add("show"); });
+    var done = false;
+    function close() { if (done) return; done = true; el.classList.remove("show"); setTimeout(function () { el.remove(); }, 260); }
+    cl.addEventListener("click", close);
+    setTimeout(close, err ? 4500 : 3200);
+  };
+})();
+</script>
+<style id="ayaNavStyle">
+  .nav-link.soon { opacity: .55; cursor: default; }
+  .nav-link.soon:hover { background: transparent; color: inherit; }
+  .nav-link.soon::after { content: "Segera"; margin-left: auto; font-size: 9.5px; font-weight: 600; letter-spacing: .02em; padding: 2px 7px; border-radius: 999px; background: var(--surface-2); color: var(--muted); }
+  .nav-link.soon .beta { margin-left: auto; }
+  .nav-link.soon .beta + * { display: none; }
+  .nav-link.soon:has(.beta)::after { margin-left: 8px; }
+  .drawer-logo { cursor: pointer; }
+  /* ===== Aksesibilitas, performa, dan polesan modern ===== */
+  html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+  body { -webkit-tap-highlight-color: transparent; text-rendering: optimizeLegibility; }
+  h1, h2, h3 { text-wrap: balance; }
+  :focus-visible { outline: 2px solid var(--link, #8b8dff); outline-offset: 2px; border-radius: 8px; }
+  button, .icon-btn, .avatar-btn { touch-action: manipulation; }
+  .icon-btn, .avatar-btn { min-width: 40px; min-height: 40px; }
+  .skip-link { position: absolute; left: 12px; top: -48px; z-index: 100; background: #5b5ef4; color: #fff; padding: 10px 14px; border-radius: 10px; text-decoration: none; transition: top .2s; }
+  .skip-link:focus { top: 12px; }
+  .faq-item { content-visibility: auto; contain-intrinsic-size: auto 72px; }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  }
+</style>
+<script id="ayaNavScript">
+/* Navigasi seragam: menu profil, tombol Keluar, logo, dan item menu yang belum tersedia */
+document.addEventListener("click", function (e) {
+  var soon = e.target.closest(".nav-link.soon");
+  if (soon) { e.preventDefault(); return; }
+  var logo = e.target.closest(".drawer-logo");
+  if (logo) { location.href = "dashboard"; return; }
+  var it = e.target.closest(".pm-item");
+  if (!it) return;
+  var map = { profile: "setting", pricing: "pricing", faq: "faq", keluar: "login" };
+  var key = it.textContent.trim().toLowerCase();
+  if (map[key]) location.href = map[key];
+});
+</script>
+<link rel="stylesheet" href="soft-ui.css" />
+<script src="theme-wipe.js" defer></script>
+<script src="soft-theme.js" defer></script>
+</head>
+<body>
+
+<!-- ===== Top bar ===== -->
+<a class="skip-link" href="#main">Lewati ke konten</a>
+<header class="topbar">
+  <button class="icon-btn plain" id="menuBtn" aria-label="Menu" aria-controls="drawer" aria-expanded="false">
+    <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+  </button>
+
+  <div class="top-right">
+    <button class="icon-btn" id="bellBtn" aria-label="Notifikasi" aria-haspopup="true" aria-expanded="false">
+      <svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+    </button>
+
+    <div class="popover" id="notifPop">
+      <div class="pop-head">
+        <strong>Notifikasi</strong>
+        <div class="head-actions">
+          <button class="mark-read" id="markRead">Tandai sudah dibaca</button>
+          <button class="close" id="closeNotif" aria-label="Tutup">×</button>
+        </div>
+      </div>
+      <div class="notif">
+        <h4>UI baru di dashboard</h4>
+        <p>Tampilan dashboard baru saja diperbarui. Lebih bersih, responsif, dan dark mode lengkap. Selamat menjelajah!</p>
+        <span class="time" id="notifTime">baru</span>
+      </div>
+    </div>
+
+    <button class="icon-btn" id="themeBtn" aria-label="Ganti tema">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+    </button>
+
+    <button class="avatar-btn" id="avatarBtn" aria-label="Profil" aria-haspopup="true" aria-expanded="false">
+      <img src="/assets/logo-ayasoft.png" alt="" style="width:100%;height:100%;object-fit:cover;display:block;background:#fff" />
+    </button>
+
+    <div class="popover profile-menu" id="profilePop">
+      <div class="who">
+        <b>Nara Store</b>
+        <span>email@kamu.com</span>
+      </div>
+      <button class="pm-item" onclick="location.href='setting'"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Profile</button>
+      <button class="pm-item"><svg viewBox="0 0 24 24"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>Pricing</button>
+      <button class="pm-item"><svg viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>FAQ</button>
+      <button class="pm-item danger"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>Keluar</button>
+    </div>
+  </div>
+</header>
+
+<!-- ===== Drawer sidebar ===== -->
+<div class="overlay" id="overlay"></div>
+<aside class="drawer" id="drawer">
+  <div class="drawer-logo"><img src="/assets/logo-ayasoft.png" alt="" width="52" height="52" /><span>Aya<em>soft.</em></span>
+  </div>
+  <nav class="nav" aria-label="Menu utama">
+    <div class="nav-section">Utama</div>
+    <a class="nav-link" href="dashboard"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Dashboard</a>
+    <a class="nav-link" href="pricing"><svg viewBox="0 0 24 24"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>Pricing</a>
+    <a class="nav-link" href="faq"><svg viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>FAQ's</a>
+    <a class="nav-link" href="changelog"><svg viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>Changelog</a>
+
+    <div class="nav-section">Platform</div>
+    <a class="nav-link" href="telegram"><svg viewBox="0 0 24 24"><path d="m22 2-11 11M22 2l-7 20-4-9-9-4z"/></svg>Bot Telegram</a>
+    <a class="nav-link" href="discord"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="4"/><circle cx="9" cy="12" r="1.2"/><circle cx="15" cy="12" r="1.2"/></svg>Bot Discord</a>
+    <div class="nav-section">Bot WhatsApp</div>
+    <a class="nav-link" href="config"><svg viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></svg>Config</a>
+    <a class="nav-link" href="bot-tambahan"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>Bot tambahan</a>
+    <a class="nav-link active" href="mess"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Mess</a>
+    <a class="nav-link" href="command"><svg viewBox="0 0 24 24"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></svg>Command</a>
+    <a class="nav-link" href="galeri"><svg viewBox="0 0 24 24"><path d="M22 3H2l8 9.46V19l4 2v-8.54z"/></svg>Filter Command</a>
+    <a class="nav-link" href="script"><svg viewBox="0 0 24 24"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></svg>Script</a>
+    <a class="nav-link" href="galeri"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg>Galeri Script</a>
+    <a class="nav-link" href="menu"><svg viewBox="0 0 24 24"><path d="M12 2 2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>Menu</a>
+    <a class="nav-link" href="statistik"><svg viewBox="0 0 24 24"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>Statistik</a>
+    <a class="nav-link soon" href="#" aria-disabled="true" tabindex="-1"><svg viewBox="0 0 24 24"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg>Catalog</a>
+
+    <div class="nav-section">Bot Telegram</div>
+    <a class="nav-link" href="config-telegram"><svg viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></svg>Config</a>
+    <a class="nav-link" href="menu-telegram"><svg viewBox="0 0 24 24"><path d="M12 2 2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>Menu Telegram</a>
+    <a class="nav-link soon" href="#" aria-disabled="true" tabindex="-1"><svg viewBox="0 0 24 24"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></svg>Command Telegram</a>
+    <a class="nav-link soon" href="#" aria-disabled="true" tabindex="-1"><svg viewBox="0 0 24 24"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></svg>Script Telegram</a>
+    <a class="nav-link" href="galeri"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg>Galeri Script</a>
+
+    <div class="nav-section">Bot Discord</div>
+    <a class="nav-link" href="config-discord"><svg viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></svg>Config</a>
+    <a class="nav-link" href="menu-discord"><svg viewBox="0 0 24 24"><path d="M12 2 2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>Menu Discord</a>
+    <a class="nav-link soon" href="#" aria-disabled="true" tabindex="-1"><svg viewBox="0 0 24 24"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></svg>Command Discord</a>
+    <a class="nav-link soon" href="#" aria-disabled="true" tabindex="-1"><svg viewBox="0 0 24 24"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></svg>Script Discord</a>
+    <a class="nav-link" href="galeri"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg>Galeri Script</a>
+
+    <div class="nav-section">Sites</div>
+    <a class="nav-link" href="sites"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></svg>Sites<span class="beta">BETA</span></a>
+<div class="nav-section">Akun</div>
+    <a class="nav-link" href="setting"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Setting</a>
+    <a class="nav-link" href="ticket"><svg viewBox="0 0 24 24"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2z"/></svg>Ticket</a>
+    <a class="nav-link" href="invoices"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M16 13H8M16 17H8"/></svg>Invoice</a>
+    <a class="nav-link" href="affiliate"><svg viewBox="0 0 24 24"><circle cx="9" cy="7" r="4"/><path d="M17 11l2 2 4-4M3 21a6 6 0 0 1 12 0"/></svg>Affiliate</a>
+  </nav>
+</aside>
+
+
+<main class="wrap" id="main" tabindex="-1">
+
+  <div class="page-head">
+    <h1>Pesan Bot</h1>
+    <p>Atur kalimat-kalimat yang bot kirim otomatis: feedback umum, event grup, output downloader, dan template lainnya. Token <code>{contoh}</code> akan diganti bot dengan data sungguhan saat runtime.</p>
+    <span class="field-count">43 field</span>
+  </div>
+
+  <div class="card msg-card" style="animation-delay:0.02s">
+    <div class="section-head">
+      <h3>Feedback Umum</h3>
+      <p>Pesan pendek yang muncul saat command gagal atau ditolak. Semuanya tanpa variable.</p>
+    </div>
+    <div class="section-body"><div class="msg-item">
+  <div class="msg-label">Loading <span class="msg-key">wait</span></div>
+  <div class="msg-desc">Ditampilkan saat bot sedang memproses request yang butuh waktu.</div>
+  <textarea class="msg-ta" data-key="wait">TUNGGU SEBENTAR IA.. AKU PROSES DULU BUAT KAMU, BISA KAN NUNGGU SEBENTAR KAYA KAMU NUNGGU IN DIA...</textarea>
+  
+</div><div class="msg-item">
+  <div class="msg-label">Error umum <span class="msg-key">error</span></div>
+  <div class="msg-desc">Fallback saat ada exception tak terduga di handler command.</div>
+  <textarea class="msg-ta" data-key="error">MAAF TERJADI KESALAHAN ERROR</textarea>
+  
+</div><div class="msg-item">
+  <div class="msg-label">Link tidak valid <span class="msg-key">invLink</span></div>
+  <div class="msg-desc">User memberi URL yang tidak bisa di-parse atau bukan domain yang didukung.</div>
+  <textarea class="msg-ta" data-key="invLink">LINK YANG KAMU BERIKAN TIDAK VALID</textarea>
+  
+</div><div class="msg-item">
+  <div class="msg-label">Hanya di grup <span class="msg-key">OnlyGrup</span></div>
+  <div class="msg-desc">Command tidak bisa dipakai di chat pribadi.</div>
+  <textarea class="msg-ta" data-key="OnlyGrup">FITUR INI KHUSUS DIGUNAKAN DIDALAM GRUP</textarea>
+  
+</div><div class="msg-item">
+  <div class="msg-label">Hanya di private <span class="msg-key">OnlyPM</span></div>
+  <div class="msg-desc">Command tidak bisa dipakai di grup.</div>
+  <textarea class="msg-ta" data-key="OnlyPM">FITUR INI KHUSUS PRIBADI CHAT</textarea>
+  
+</div><div class="msg-item">
+  <div class="msg-label">Hanya admin grup <span class="msg-key">GroupAdmin</span></div>
+  <div class="msg-desc">User yang manggil command bukan admin grup.</div>
+  <textarea class="msg-ta" data-key="GroupAdmin">FITUR INI KHUSUS ADMIN GROUP, BUTUH BANTUAN SAMA ADMIN GROUP MENDING TAG ADMIN YANG ONLINE AJA</textarea>
+  
+</div><div class="msg-item">
+  <div class="msg-label">Bot harus admin <span class="msg-key">BotAdmin</span></div>
+  <div class="msg-desc">Command butuh akses admin (kick, promote, dll.) tapi bot belum diangkat jadi admin.</div>
+  <textarea class="msg-ta" data-key="BotAdmin">BOT HARUS ADMIN DULU KAK!!!</textarea>
+  
+</div><div class="msg-item">
+  <div class="msg-label">Hanya owner bot <span class="msg-key">OnlyOwner</span></div>
+  <div class="msg-desc">Command terbatas untuk owner bot.</div>
+  <textarea class="msg-ta" data-key="OnlyOwner">FITUR INI KHUSUS OWNER BOT!!!!</textarea>
+  
+</div><div class="msg-item">
+  <div class="msg-label">Hanya premium <span class="msg-key">OnlyPrem</span></div>
+  <div class="msg-desc">Command khusus user premium.</div>
+  <textarea class="msg-ta" data-key="OnlyPrem">FITUR INI KHUSUS USER PREMIUM, SILAHKAN HUBUNGI OWNER JIKA INGIN MENJADI USER PREMIUM</textarea>
+  
+</div><div class="msg-item">
+  <div class="msg-label">Hanya grup sewa <span class="msg-key">OnlySewa</span></div>
+  <div class="msg-desc">Grup ini hanya yang menyewa bot.</div>
+  <textarea class="msg-ta" data-key="OnlySewa">FITUR HANYA BISA DIGUNAKAN GRUP SEWA</textarea>
+  
+</div><div class="msg-item">
+  <div class="msg-label">Tolak panggilan <span class="msg-key">call</span></div>
+  <div class="msg-desc">Auto-reply saat ada call masuk ke nomor bot.</div>
+  <textarea class="msg-ta" data-key="call">TOLONG JANGAN LAMBAT, CALL / PM BOT JIKA 2X MASIH SPAM MAKA AKAN DENDA 45K</textarea>
+  
+</div><div class="msg-item">
+  <div class="msg-label">Timeout <span class="msg-key">timeout</span></div>
+  <div class="msg-desc">Operasi yang berjalan terlalu lama dibatalkan.</div>
+  <textarea class="msg-ta" data-key="timeout">PROSES DIBATALKAN</textarea>
+  
+</div></div>
+  </div>
+  <div class="card msg-card" style="animation-delay:0.06s">
+    <div class="section-head">
+      <h3>Limit, Cooldown &amp; Level</h3>
+      <p>Pesan untuk sistem kuota harian, cooldown command, dan level user.</p>
+    </div>
+    <div class="section-body"><div class="msg-item">
+  <div class="msg-label">Limit harian habis <span class="msg-key">limit</span></div>
+  <div class="msg-desc">Reset otomatis 05.05 WIB setiap hari.</div>
+  <textarea class="msg-ta" data-key="limit">Maaf limit harian kamu sudah habis, beli premium untuk mendapatkan limit Unlimited, atau kamu dapat menunggu reset limit pada pukul 05.05 setiap harinya</textarea>
+  
+</div><div class="msg-item">
+  <div class="msg-label">Info limit &amp; balance <span class="msg-key">cmdLimit</span></div>
+  <div class="msg-desc">Ringkasan limit user, biasanya dipakai di command &quot;limit&quot; atau &quot;balance&quot;.</div>
+  <textarea class="msg-ta" data-key="cmdLimit">Limit kamu adalah *{limit}* dan balance kamu adalah *{balance}*
+
+Kamu dapat membeli premium user untuk mendapatkan limit unlimited, ketik {prefix}owner
+
+Limit akan diriset pukul 05.05 setiap harinya</textarea>
+  <div class="vars"><div class="vars-title">Variabel yang tersedia</div><div class="var-row"><code>{limit}</code><span>Sisa limit user</span></div><div class="var-row"><code>{balance}</code><span>Saldo balance user</span></div><div class="var-row"><code>{prefix}</code><span>Prefix bot saat ini (untuk arahan command lain)</span></div></div>
+</div><div class="msg-item">
+  <div class="msg-label">Limit tidak cukup untuk fitur <span class="msg-key">requiredLimit</span></div>
+  <div class="msg-desc">Saat user pakai fitur yang butuh lebih banyak limit dari yang dia punya.</div>
+  <textarea class="msg-ta" data-key="requiredLimit">Limit yang kamu miliki tidak cukup untuk menggunakan fitur ini
+
+Limit kamu: {limit}
+Limit dibutuhkan: {requiredLimit}</textarea>
+  <div class="vars"><div class="vars-title">Variabel yang tersedia</div><div class="var-row"><code>{limit}</code><span>Limit yang user punya saat ini</span></div><div class="var-row"><code>{requiredLimit}</code><span>Limit yang dibutuhkan fitur tersebut</span></div></div>
+</div><div class="msg-item">
+  <div class="msg-label">Command cooldown <span class="msg-key">cooldown</span></div>
+  <div class="msg-desc">Command masih dalam masa cooldown sejak terakhir dipakai.</div>
+  <textarea class="msg-ta" data-key="cooldown">JANGAN DISPAM MULU YA, AKU CAPE DISURUH MULU KASIH JEDA {detik} DETIK YAA...</textarea>
+  <div class="vars"><div class="vars-title">Variabel yang tersedia</div><div class="var-row"><code>{detik}</code><span>Sisa detik sebelum command bisa dipakai lagi</span></div></div>
+</div><div class="msg-item">
+  <div class="msg-label">Level user kurang <span class="msg-key">level</span></div>
+  <div class="msg-desc">Level user belum cukup untuk pakai command tertentu.</div>
+  <textarea class="msg-ta" data-key="level">Maaf level anda {userLevel}, untuk menggunakan command ini minimal harus level {requiredLevel}</textarea>
+  <div class="vars"><div class="vars-title">Variabel yang tersedia</div><div class="var-row"><code>{userLevel}</code><span>Level user saat ini</span></div><div class="var-row"><code>{requiredLevel}</code><span>Level minimum yang dibutuhkan command</span></div></div>
+</div><div class="msg-item">
+  <div class="msg-label">Notif naik level <span class="msg-key">levelup</span></div>
+  <div class="msg-desc">Dikirim otomatis saat user naik level.</div>
+  <textarea class="msg-ta" data-key="levelup">Selamat kamu naik level
+
+Level : {before} -&gt; {level}
+Tier : {tier}
+XP : {xp}/{maxXp}</textarea>
+  <div class="vars"><div class="vars-title">Variabel yang tersedia</div><div class="var-row"><code>{before}</code><span>Level sebelumnya</span></div><div class="var-row"><code>{level}</code><span>Level baru</span></div><div class="var-row"><code>{tier}</code><span>Tier baru</span></div><div class="var-row"><code>{xp}</code><span>XP user saat ini</span></div><div class="var-row"><code>{maxXp}</code><span>XP maksimal di level baru</span></div></div>
+</div></div>
+  </div>
+  <div class="card msg-card" style="animation-delay:0.10s">
+    <div class="section-head">
+      <h3>Event Grup</h3>
+      <p>Auto-broadcast oleh bot saat ada event di grup: join, leave, promote, anti-spam, ulang tahun.</p>
+    </div>
+    <div class="section-body"><div class="msg-item">
+  <div class="msg-label">Sambutan member baru <span class="msg-key">welcomeText</span></div>
+  <div class="msg-desc">Dikirim saat ada user join grup.</div>
+  <textarea class="msg-ta" data-key="welcomeText">HAI... @{user}, SELAMAT DATANG DI {group}</textarea>
+  <div class="vars"><div class="vars-title">Variabel yang tersedia</div><div class="var-row"><code>{user}</code><span>Tag member baru, bisa LID atau nomor telepon. Kalau mau pasti nomor telepon, pakai {user_pn}</span></div><div class="var-row"><code>{user_pn}</code><span>Nomor telepon member baru (selalu phone number, bukan LID)</span></div><div class="var-row"><code>{author}</code><span>Yang menambahkan member (admin), bisa LID atau nomor telepon. Kalau user join sendiri lewat link, biasanya sama dengan {user}</span></div><div class="var-row"><code>{author_pn}</code><span>Nomor telepon author (selalu phone number)</span></div><div class="var-row"><code>{group}</code><span>Nama grup</span></div><div class="var-row"><code>{desc}</code><span>Deskripsi / topic grup</span></div><div class="var-row"><code>{tanggal}</code><span>Tanggal saat event terjadi</span></div><div class="var-row"><code>{hari}</code><span>Hari (Senin / Selasa / ...)</span></div><div class="var-row"><code>{time}</code><span>Jam saat ini (alias dari {wib})</span></div><div class="var-row"><code>{wib}</code><span>Jam WIB</span></div><div class="var-row"><code>{wita}</code><span>Jam WITA</span></div><div class="var-row"><code>{wit}</code><span>Jam WIT</span></div></div>
+</div><div class="msg-item">
+  <div class="msg-label">Pesan member keluar <span class="msg-key">leftText</span></div>
+  <div class="msg-desc">Dikirim saat ada user leave atau di-kick dari grup.</div>
+  <textarea class="msg-ta" data-key="leftText">BYE... @{user} MAMPIR LAGI IA KE {group}</textarea>
+  <div class="vars"><div class="vars-title">Variabel yang tersedia</div><div class="var-row"><code>{user}</code><span>Tag member baru, bisa LID atau nomor telepon. Kalau mau pasti nomor telepon, pakai {user_pn}</span></div><div class="var-row"><code>{user_pn}</code><span>Nomor telepon member baru (selalu phone number, bukan LID)</span></div><div class="var-row"><code>{author}</code><span>Yang menambahkan member (admin), bisa LID atau nomor telepon. Kalau user join sendiri lewat link, biasanya sama dengan {user}</span></div><div class="var-row"><code>{author_pn}</code><span>Nomor telepon author (selalu phone number)</span></div><div class="var-row"><code>{group}</code><span>Nama grup</span></div><div class="var-row"><code>{desc}</code><span>Deskripsi / topic grup</span></div><div class="var-row"><code>{tanggal}</code><span>Tanggal saat event terjadi</span></div><div class="var-row"><code>{hari}</code><span>Hari (Senin / Selasa / ...)</span></div><div class="var-row"><code>{time}</code><span>Jam saat ini (alias dari {wib})</span></div><div class="var-row"><code>{wib}</code><span>Jam WIB</span></div><div class="var-row"><code>{wita}</code><span>Jam WITA</span></div><div class="var-row"><code>{wit}</code><span>Jam WIT</span></div></div>
+</div><div class="msg-item">
+  <div class="msg-label">Notif promote admin <span class="msg-key">promoteText</span></div>
+  <div class="msg-desc">Dikirim saat status admin user dinaikkan.</div>
+  <textarea class="msg-ta" data-key="promoteText">`PROMOTE DETECTED!` TERDETEKSI @{user} TELAH DI JADIKAN ADMIN OLEH @{author}</textarea>
+  <div class="vars"><div class="vars-title">Variabel yang tersedia</div><div class="var-row"><code>{sender}</code><span>User yang dipromote, bisa LID atau nomor telepon. Alias dari {user} (nilainya sama persis). Pakai {sender_pn} kalau mau pasti nomor telepon</span></div><div class="var-row"><code>{sender_pn}</code><span>Nomor telepon user yang dipromote (alias dari {user_pn})</span></div><div class="var-row"><code>{user}</code><span>User yang dipromote, bisa LID atau nomor telepon. Sama dengan {sender}</span></div><div class="var-row"><code>{user_pn}</code><span>Nomor telepon user yang dipromote (selalu phone number)</span></div><div class="var-row"><code>{author}</code><span>Admin yang melakukan promote, bisa LID atau nomor telepon</span></div><div class="var-row"><code>{author_pn}</code><span>Nomor telepon admin yang melakukan promote (selalu phone number)</span></div><div class="var-row"><code>{tanggal}</code><span>Tanggal saat event terjadi</span></div><div class="var-row"><code>{hari}</code><span>Hari (Senin / Selasa / ...)</span></div><div class="var-row"><code>{time}</code><span>Jam saat ini (alias dari {wib})</span></div><div class="var-row"><code>{wib}</code><span>Jam WIB</span></div><div class="var-row"><code>{wita}</code><span>Jam WITA</span></div><div class="var-row"><code>{wit}</code><span>Jam WIT</span></div></div>
+</div><div class="msg-item">
+  <div class="msg-label">Notif demote admin <span class="msg-key">demoteText</span></div>
+  <div class="msg-desc">Dikirim saat status admin user dicabut.</div>
+  <textarea class="msg-ta" data-key="demoteText">`DEMOTE DETECTED!` TERDETEKSI @{user} TELAH DI UNADMIN OLEH @{author}</textarea>
+  <div class="vars"><div class="vars-title">Variabel yang tersedia</div><div class="var-row"><code>{sender}</code><span>User yang dipromote, bisa LID atau nomor telepon. Alias dari {user} (nilainya sama persis). Pakai {sender_pn} kalau mau pasti nomor telepon</span></div><div class="var-row"><code>{sender_pn}</code><span>Nomor telepon user yang dipromote (alias dari {user_pn})</span></div><div class="var-row"><code>{user}</code><span>User yang dipromote, bisa LID atau nomor telepon. Sama dengan {sender}</span></div><div class="var-row"><code>{user_pn}</code><span>Nomor telepon user yang dipromote (selalu phone number)</span></div><div class="var-row"><code>{author}</code><span>Admin yang melakukan promote, bisa LID atau nomor telepon</span></div><div class="var-row"><code>{author_pn}</code><span>Nomor telepon admin yang melakukan promote (selalu phone number)</span></div><div class="var-row"><code>{tanggal}</code><span>Tanggal saat event terjadi</span></div><div class="var-row"><code>{hari}</code><span>Hari (Senin / Selasa / ...)</span></div><div class="var-row"><code>{time}</code><span>Jam saat ini (alias dari {wib})</span></div><div class="var-row"><code>{wib}</code><span>Jam WIB</span></div><div class="var-row"><code>{wita}</code><span>Jam WITA</span></div><div class="var-row"><code>{wit}</code><span>Jam WIT</span></div></div>
+</div><div class="msg-item">
+  <div class="msg-label">Anti-kudeta <span class="msg-key">antikudeta</span></div>
+  <div class="msg-desc">Notif fitur anti-kudeta aktif, ada yang mencoba menurunkan struktur admin grup secara paksa dan dikeluarkan dari grup.</div>
+  <textarea class="msg-ta" data-key="antikudeta">*Terdeteksi percobaan kudeta!*
+
+@{author} mencoba mengubah struktur admin grup secara paksa dan telah dikeluarkan dari grup.</textarea>
+  <div class="vars"><div class="vars-title">Variabel yang tersedia</div><div class="var-row"><code>{author}</code><span>User yang mencoba kudeta dan dikeluarkan, bisa LID atau nomor telepon. Pakai {author_pn} kalau mau pasti nomor telepon</span></div><div class="var-row"><code>{author_pn}</code><span>Nomor telepon user yang mencoba kudeta</span></div><div class="var-row"><code>{user}</code><span>Admin yang dikembalikan statusnya, bisa LID atau nomor telepon. Pakai {user_pn} kalau mau pasti</span></div><div class="var-row"><code>{user_pn}</code><span>Nomor telepon admin yang dikembalikan (selalu phone number)</span></div></div>
+</div><div class="msg-item">
+  <div class="msg-label">Anti-delete trigger <span class="msg-key">antidelete</span></div>
+  <div class="msg-desc">Dikirim ulang saat ada pesan yang dihapus oleh pengirimnya.</div>
+  <textarea class="msg-ta" data-key="antidelete">*[ Anti delete ]*
+
+• Sender : {sender}
+• Type : {type}
+• Time : {time}</textarea>
+  <div class="vars"><div class="vars-title">Variabel yang tersedia</div><div class="var-row"><code>{sender}</code><span>User yang mencoba menghapus pesan, bisa LID atau nomor telepon. Pakai {sender_pn} kalau mau pasti</span></div><div class="var-row"><code>{sender_pn}</code><span>Nomor telepon pengirim pesan yang dihapus (selalu phone number)</span></div><div class="var-row"><code>{type}</code><span>Tipe pesan yang dihapus. Saat ini selalu kosong di backend, placeholder untuk versi mendatang</span></div><div class="var-row"><code>{time}</code><span>Waktu event antidelete dipicu, format DD/MM/YYYY HH:MM:SS. Beda dari {time} di event lain yang alias {wib}</span></div></div>
+</div><div class="msg-item">
+  <div class="msg-label">Anti foreign number <span class="msg-key">antiluar</span></div>
+  <div class="msg-desc">Notif fitur anti-luar aktif dan ada nomor non-Indonesia masuk grup.</div>
+  <textarea class="msg-ta" data-key="antiluar">Hello @{sender}, this group is only for Indonesian people and you will be removed automatically</textarea>
+  <div class="vars"><div class="vars-title">Variabel yang tersedia</div><div class="var-row"><code>{sender}</code><span>User yang akan di-kick, bisa LID atau nomor telepon. Pakai {sender_pn} kalau mau pasti</span></div><div class="var-row"><code>{sender_pn}</code><span>Nomor telepon user yang akan di-kick (selalu phone number)</span></div></div>
+</div><div class="msg-item">
+  <div class="msg-label">Selamat ulang tahun <span class="msg-key">ultah</span></div>
+  <div class="msg-desc">Auto-broadcast saat ulang tahun member terdeteksi.</div>
+  <textarea class="msg-ta" data-key="ultah">SELAMAT ULANG TAHUN KEPADA @{user} 🎉🎉!!!
+
+SELALU PANJANG UMUR DAN SEHAT SELALU IA.. 🎂</textarea>
+  <div class="vars"><div class="vars-title">Variabel yang tersedia</div><div class="var-row"><code>{user}</code><span>Tag member yang ulang tahun</span></div></div>
+</div></div>
+  </div>
+  <div class="card msg-card" style="animation-delay:0.14s">
+    <div class="section-head">
+      <h3>Premium &amp; Sewa</h3>
+      <p>Pesan terkait status premium user dan masa sewa grup.</p>
+    </div>
+    <div class="section-body"><div class="msg-item">
+  <div class="msg-label">Konfirmasi premium aktif <span class="msg-key">upgradepremium</span></div>
+  <div class="msg-desc">Dikirim ke user setelah pembayaran premium terverifikasi.</div>
+  <textarea class="msg-ta" data-key="upgradepremium">SELAMAT NOMOR ANDA SUDAH DI UPGRADE KE PREMIUM!!!</textarea>
+  
+</div><div class="msg-item">
+  <div class="msg-label">Premium habis <span class="msg-key">expiredpremium</span></div>
+  <div class="msg-desc">Notif masa premium user expired.</div>
+  <textarea class="msg-ta" data-key="expiredpremium">STATUS PREMIUM ANDA TELAH HABIS, SILAHKAN HUBUNGI OWNER UNTUK MEMPERPANJANG PREMIUM.</textarea>
+  
+</div><div class="msg-item">
+  <div class="msg-label">Pengingat sewa &lt;24 jam <span class="msg-key">sewaReminder</span></div>
+  <div class="msg-desc">Dikirim ke grup saat masa sewa tinggal &lt;24 jam.</div>
+  <textarea class="msg-ta" data-key="sewaReminder">WAKTU SEWA DI GRUP INI KURANG DARI 24 JAM, SILAHKAN HUBUNGI OWNER UNTUK MEMPERPANJANG SEWA GRUP.</textarea>
+  
+</div><div class="msg-item">
+  <div class="msg-label">Sewa habis (di grup) <span class="msg-key">sewaEnd</span></div>
+  <div class="msg-desc">Dikirim ke grup saat masa sewa benar-benar berakhir.</div>
+  <textarea class="msg-ta" data-key="sewaEnd">WAKTU SEWA DI GRUP INI TELAH HABIS, SILAHKAN HUBUNGI OWNER KAMI UNTUK KEMBALI MEMPERPANJANG SEWA:
+{ownerList}
++6281937782707 wa admin
+&gt; pesan otomatis</textarea>
+  
+</div><div class="msg-item">
+  <div class="msg-label">Notif sewa habis (ke owner) <span class="msg-key">sewaNotif</span></div>
+  <div class="msg-desc">Notifikasi untuk owner bot saat ada grup yang sewa-nya habis.</div>
+  <textarea class="msg-ta" data-key="sewaNotif">*Sewa Notification*
+
+Id: ${groupId}
+Name: ${subject}
+
+Masa sewa group tersebut sudah habis</textarea>
+  <div class="vars"><div class="vars-title">Variabel yang tersedia</div><div class="var-row"><code>${groupId}</code><span>ID grup WhatsApp (xxxxx@g.us)</span></div><div class="var-row"><code>${subject}</code><span>Nama grup</span></div></div>
+</div><div class="msg-item">
+  <div class="msg-label">Wajib gabung group/channel <span class="msg-key">joinToUse</span></div>
+  <div class="msg-desc">Dikirim saat fitur joinToUse aktif dan user belum gabung grup/channel yang ditentukan.</div>
+  <textarea class="msg-ta" data-key="joinToUse">UPSSS...
+KAMU BELUM MASUK GROUP, SILAHKAN MASUK GROUP UNTUK MENGGUNAKAN BOT
+https://chat.whatsapp.com</textarea>
+  <div class="vars"><div class="vars-title">Variabel yang tersedia</div><div class="var-row"><code>${groupId}</code><span>ID grup WhatsApp (xxxxx@g.us)</span></div><div class="var-row"><code>${subject}</code><span>Nama grup</span></div></div>
+</div></div>
+  </div>
+  <div class="card msg-card" style="animation-delay:0.18s">
+    <div class="section-head">
+      <h3>Downloader</h3>
+      <p>Caption yang menyertai output download dari YouTube, TikTok, dan Twitter.</p>
+    </div>
+    <div class="section-body"><div class="msg-item">
+  <div class="msg-label">YouTube audio (ytmp3) <span class="msg-key">ytmp3</span></div>
+  <div class="msg-desc">Caption sebelum file audio dikirim ke user.</div>
+  <textarea class="msg-ta" data-key="ytmp3">*[ YOUTUBE AUDIO ]*
+
+• Title : {title}
+• Size : {size}
+• Quality : {bitrate}kbps
+
+_Harap tunggu sebentar, audio anda akan segera dikirim_</textarea>
+  <div class="vars"><div class="vars-title">Variabel yang tersedia</div><div class="var-row"><code>{title}</code><span>Judul video YouTube</span></div><div class="var-row"><code>{size}</code><span>Ukuran file audio</span></div><div class="var-row"><code>{bitrate}</code><span>Bitrate audio (kbps)</span></div></div>
+</div><div class="msg-item">
+  <div class="msg-label">YouTube video (ytmp4) <span class="msg-key">ytmp4</span></div>
+  <div class="msg-desc">Caption sebelum file video dikirim ke user.</div>
+  <textarea class="msg-ta" data-key="ytmp4">*[ YOUTUBE VIDEO ]*
+
+• Title : {title}
+• Size : {size}
+• Quality : {quality}
+
+_Harap tunggu sebentar, video anda akan segera dikirim_</textarea>
+  <div class="vars"><div class="vars-title">Variabel yang tersedia</div><div class="var-row"><code>{title}</code><span>Judul video YouTube</span></div><div class="var-row"><code>{size}</code><span>Ukuran file video</span></div><div class="var-row"><code>{quality}</code><span>Resolusi video (mis. 720p)</span></div></div>
+</div><div class="msg-item">
+  <div class="msg-label">Play YouTube (detail) <span class="msg-key">play</span></div>
+  <div class="msg-desc">Detail lengkap saat user pakai command play. Field panjang, disesuaikan kebutuhan info.</div>
+  <textarea class="msg-ta" data-key="play">*[ PLAY YOUTUBE ]*
+
+• Id : {videoId}
+• Title : {title}
+• Url : {url}
+• Size : {filesize}• Resolusi/Bitrate : {reso}
+• Timestamp : {timestamp}
+• Upload : {ago}
+• Views : {views}
+• Author Name : {authorName}
+• Author Channel : {authorUrl}
+• Description : {description}
+
+_Harap tunggu sebentar, permintaan anda akan segera dikirim_</textarea>
+  <div class="vars"><div class="vars-title">Variabel yang tersedia</div><div class="var-row"><code>{videoId}</code><span>ID video YouTube</span></div><div class="var-row"><code>{title}</code><span>Judul video</span></div><div class="var-row"><code>{url}</code><span>URL video</span></div><div class="var-row"><code>{filesize}</code><span>Ukuran file</span></div><div class="var-row"><code>{reso}</code><span>Resolusi atau bitrate</span></div><div class="var-row"><code>{timestamp}</code><span>Durasi video (mm:ss)</span></div><div class="var-row"><code>{ago}</code><span>Berapa lama sejak di-upload</span></div><div class="var-row"><code>{views}</code><span>Jumlah views</span></div><div class="var-row"><code>{authorName}</code><span>Nama channel</span></div><div class="var-row"><code>{authorUrl}</code><span>URL channel</span></div><div class="var-row"><code>{description}</code><span>Deskripsi video</span></div></div>
+</div><div class="msg-item">
+  <div class="msg-label">TikTok info <span class="msg-key">tiktok</span></div>
+  <div class="msg-desc">Caption saat download TikTok.</div>
+  <textarea class="msg-ta" data-key="tiktok">*[ Tiktok Downloader ]*
+
+- Id : {id}
+- Username : {username}
+- Nickname : {nickname}
+- Type : {type}
+- CreateAt : {createAt}
+- Play : {playCount}
+- Download : {downloadCount}
+- Share : {shareCount}
+- Comment : {commentCount}
+- Like : {likeCount}
+- Favourite : {favouriteCount}
+- Description : {description}</textarea>
+  <div class="vars"><div class="vars-title">Variabel yang tersedia</div><div class="var-row"><code>{id}</code><span>ID video TikTok</span></div><div class="var-row"><code>{username}</code><span>Username uploader</span></div><div class="var-row"><code>{nickname}</code><span>Nickname uploader</span></div><div class="var-row"><code>{type}</code><span>Tipe konten (video / image)</span></div><div class="var-row"><code>{createAt}</code><span>Waktu upload</span></div><div class="var-row"><code>{playCount}</code><span>Jumlah play</span></div><div class="var-row"><code>{downloadCount}</code><span>Jumlah download</span></div><div class="var-row"><code>{shareCount}</code><span>Jumlah share</span></div><div class="var-row"><code>{commentCount}</code><span>Jumlah komentar</span></div><div class="var-row"><code>{likeCount}</code><span>Jumlah like</span></div><div class="var-row"><code>{favouriteCount}</code><span>Jumlah favorit</span></div><div class="var-row"><code>{description}</code><span>Caption video</span></div></div>
+</div><div class="msg-item">
+  <div class="msg-label">Twitter info <span class="msg-key">twitter</span></div>
+  <div class="msg-desc">Caption saat download Twitter / X.</div>
+  <textarea class="msg-ta" data-key="twitter">*[Twitter Downloader]*
+
+Username : {username}
+Like : {likes}
+Reply : {replies}
+Retweet : {retweets}
+Caption : {caption}</textarea>
+  <div class="vars"><div class="vars-title">Variabel yang tersedia</div><div class="var-row"><code>{username}</code><span>Username uploader</span></div><div class="var-row"><code>{likes}</code><span>Jumlah likes</span></div><div class="var-row"><code>{replies}</code><span>Jumlah replies</span></div><div class="var-row"><code>{retweets}</code><span>Jumlah retweets</span></div><div class="var-row"><code>{caption}</code><span>Caption / isi tweet</span></div></div>
+</div></div>
+  </div>
+  <div class="card msg-card" style="animation-delay:0.22s">
+    <div class="section-head">
+      <h3>Profil User</h3>
+      <p>Tampilan info user di command profile / me.</p>
+    </div>
+    <div class="section-body"><div class="msg-item">
+  <div class="msg-label">Layout profil <span class="msg-key">profile</span></div>
+  <div class="msg-desc">Layout lengkap info user, termasuk stat mini-game.</div>
+  <textarea class="msg-ta" data-key="profile">╭────〔 *User Info* 〕
+│ • Name: {pushname}
+│ • Tag: @{number}
+│ • Api: wa.me/{number}
+│ • Status: {status}
+│ • Limit: {limit}
+│ • Balance: {balance}
+│ • Level: {level}
+│ • Tier: {tier}
+│ • XP: {xp}/{maxXp}
+│ • Member since: {day}/{month}/{year}
+╰──────────────</textarea>
+  <div class="vars"><div class="vars-title">Variabel yang tersedia</div><div class="var-row"><code>{pushname}</code><span>Nama display WhatsApp user</span></div><div class="var-row"><code>{number}</code><span>Nomor user (tanpa @s.whatsapp.net)</span></div><div class="var-row"><code>{status}</code><span>Status user (Owner / Premium / Free)</span></div><div class="var-row"><code>{limit}</code><span>Sisa limit harian</span></div><div class="var-row"><code>{balance}</code><span>Saldo balance</span></div><div class="var-row"><code>{level}</code><span>Level</span></div><div class="var-row"><code>{tier}</code><span>Tier</span></div><div class="var-row"><code>{xp}</code><span>XP user saat ini</span></div><div class="var-row"><code>{maxXp}</code><span>XP maksimal di level ini</span></div><div class="var-row"><code>{day}</code><span>Tanggal user terdaftar</span></div><div class="var-row"><code>{month}</code><span>Bulan user terdaftar</span></div><div class="var-row"><code>{year}</code><span>Tahun user terdaftar</span></div><div class="var-row"><code>{tttWin}</code><span>Jumlah kemenangan Tic Tac Toe</span></div><div class="var-row"><code>{tttLose}</code><span>Jumlah kekalahan Tic Tac Toe</span></div><div class="var-row"><code>{tttDraw}</code><span>Jumlah seri Tic Tac Toe</span></div><div class="var-row"><code>{winRateTTT}</code><span>Win rate Tic Tac Toe (persen)</span></div><div class="var-row"><code>{suitWin}</code><span>Jumlah kemenangan Suit (gunting/batu/kertas)</span></div><div class="var-row"><code>{suitLose}</code><span>Jumlah kekalahan Suit</span></div><div class="var-row"><code>{suitDraw}</code><span>Jumlah seri Suit</span></div><div class="var-row"><code>{winRateSuit}</code><span>Win rate Suit (persen)</span></div></div>
+</div></div>
+  </div>
+  <div class="card msg-card" style="animation-delay:0.26s">
+    <div class="section-head">
+      <h3>Countdown</h3>
+      <p>Format yang dipakai saat hitung mundur.</p>
+    </div>
+    <div class="section-body"><div class="msg-item">
+  <div class="msg-label">Format countdown <span class="msg-key">countdown</span></div>
+  <div class="msg-desc">Dipakai saat countdown masih berjalan.</div>
+  <textarea class="msg-ta" data-key="countdown">{days} days, {hours} hours, {minutes} minutes, {seconds} seconds</textarea>
+  <div class="vars"><div class="vars-title">Variabel yang tersedia</div><div class="var-row"><code>{days}</code><span>Sisa hari</span></div><div class="var-row"><code>{hours}</code><span>Sisa jam</span></div><div class="var-row"><code>{minutes}</code><span>Sisa menit</span></div><div class="var-row"><code>{seconds}</code><span>Sisa detik</span></div></div>
+</div><div class="msg-item">
+  <div class="msg-label">Label saat countdown selesai <span class="msg-key">countdownEnd</span></div>
+  <div class="msg-desc">Ditampilkan ketika hitung mundur sudah habis (mis. &quot;berakhir&quot;).</div>
+  <textarea class="msg-ta" data-key="countdownEnd">BERAKHIR</textarea>
+  
+</div></div>
+  </div>
+  <div class="card msg-card" style="animation-delay:0.30s">
+    <div class="section-head">
+      <h3>Alarm, Reminder &amp; Confess</h3>
+      <p>Template untuk pesan alarm, reminder, dan form confess.</p>
+    </div>
+    <div class="section-body"><div class="msg-item">
+  <div class="msg-label">Alarm <span class="msg-key">alarm</span></div>
+  <div class="msg-desc">Pesan yang dikirim saat alarm berbunyi.</div>
+  <textarea class="msg-ta" data-key="alarm">{text}</textarea>
+  <div class="vars"><div class="vars-title">Variabel yang tersedia</div><div class="var-row"><code>{text}</code><span>Teks alarm yang user set saat membuat alarm</span></div></div>
+</div><div class="msg-item">
+  <div class="msg-label">Reminder <span class="msg-key">reminder</span></div>
+  <div class="msg-desc">Pesan yang dikirim saat reminder jatuh tempo.</div>
+  <textarea class="msg-ta" data-key="reminder">{text}</textarea>
+  <div class="vars"><div class="vars-title">Variabel yang tersedia</div><div class="var-row"><code>{text}</code><span>Teks reminder dari user</span></div></div>
+</div><div class="msg-item">
+  <div class="msg-label">Template confess <span class="msg-key">confess</span></div>
+  <div class="msg-desc">Contoh form yang dikirim balik ke user saat dia pakai command confess tanpa argumen.</div>
+  <textarea class="msg-ta" data-key="confess">*Contoh pengisian form*:
+
+Nama Pengirim: anonymous
+Nomor Penerima: 62895xxxxxx
+Pesan: Hai aku suka kamu,&lt;3
+
+*Note:*
+Nomor penerima harus berformat internasional, *62* bukan *08*
+Kirim form dengan foto untuk mengirimkan menfess dengan foto</textarea>
+  
+</div></div>
+  </div>
+
+</main>
+
+<div class="savebar">
+  <small>Perubahan baru tersimpan setelah klik <b>Simpan</b>.</small>
+  <button class="btn-save" id="saveBtn">Simpan Pesan</button>
+</div>
+
+
+<script>
+  const $ = (id) => document.getElementById(id);
+
+  // ---------- Tema ----------
+  $("themeBtn").addEventListener("click", () => document.body.classList.toggle("light"));
+
+  // ---------- Drawer ----------
+  const drawer = $("drawer"), overlay = $("overlay");
+  function openDrawer(open) { drawer.classList.toggle("open", open); overlay.classList.toggle("open", open); }
+  $("menuBtn").addEventListener("click", () => openDrawer(true));
+  overlay.addEventListener("click", () => openDrawer(false));
+
+  // ---------- Popover ----------
+  const notifPop = $("notifPop"), profilePop = $("profilePop");
+  $("bellBtn").addEventListener("click", (e) => { e.stopPropagation(); profilePop.classList.remove("open"); notifPop.classList.toggle("open"); });
+  $("avatarBtn").addEventListener("click", (e) => { e.stopPropagation(); notifPop.classList.remove("open"); profilePop.classList.toggle("open"); });
+  $("closeNotif").addEventListener("click", () => notifPop.classList.remove("open"));
+  $("markRead").addEventListener("click", () => { $("notifTime").textContent = "sudah dibaca"; });
+  document.addEventListener("click", (e) => {
+    if (!notifPop.contains(e.target)) notifPop.classList.remove("open");
+    if (!profilePop.contains(e.target)) profilePop.classList.remove("open");
+  });
+
+  // ---------- Toast ----------
+  function toast(msg, kind) { window.ayaNotify(msg, kind); }
+
+  // ---------- Muat & simpan ke backend ----------
+  async function loadMess() {
+    const r = await fetch("/api/bot/mess", { credentials: "same-origin" });
+    if (r.status === 401) { location.href = "login"; return; }
+    const data = await r.json();
+    document.querySelectorAll(".msg-ta").forEach((ta) => {
+      if (typeof data[ta.dataset.key] === "string") ta.value = data[ta.dataset.key];
+    });
+  }
+  $("saveBtn").addEventListener("click", async () => {
+    const btn = $("saveBtn");
+    if (btn.disabled) return;
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spin"></span> Menyimpan...';
+    const payload = {};
+    document.querySelectorAll(".msg-ta").forEach((ta) => { payload[ta.dataset.key] = ta.value; });
+    try {
+      const r = await fetch("/api/bot/mess", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      if (r.status === 401) { location.href = "login"; return; }
+      if (!r.ok) throw new Error("Gagal menyimpan pesan.");
+      toast("Success update mess", "ok");
+    } catch (err) {
+      toast(err.message, "err");
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Simpan Pesan";
+    }
+  });
+  loadMess();
+
+  // ---------- FAQ/accordion tidak dipakai di halaman ini ----------
+</script>
+
+<script src="profile.js"></script>
+<script src="notif.js" defer></script>
+<script>
+// Sinkronkan aria-expanded dengan kelas "open"; Escape menutup menu/popup.
+(function () {
+  [["menuBtn", "drawer"], ["bellBtn", "notifPop"], ["avatarBtn", "profilePop"]].forEach(function (p) {
+    var b = document.getElementById(p[0]), t = document.getElementById(p[1]);
+    if (!b || !t) return;
+    b.setAttribute("aria-expanded", "false");
+    new MutationObserver(function () { b.setAttribute("aria-expanded", t.classList.contains("open")); })
+      .observe(t, { attributes: true, attributeFilter: ["class"] });
+  });
+  document.querySelectorAll(".faq-item").forEach(function (it) {
+    var q = it.querySelector(".faq-q"); if (!q) return;
+    var sync = function () { q.setAttribute("aria-expanded", it.classList.contains("open")); };
+    sync(); new MutationObserver(sync).observe(it, { attributes: true, attributeFilter: ["class"] });
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Escape") return;
+    var ov = document.getElementById("overlay"); if (ov && ov.classList.contains("open")) ov.click();
+    document.querySelectorAll("#notifPop.open,#profilePop.open").forEach(function (el) { el.classList.remove("open"); });
+  });
+})();
+</script>
+<script>
+(() => {
+})();
+</script>
+</body>
+</html>

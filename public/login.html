@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="theme-color" content="#ffffff" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<link rel="apple-touch-icon" href="/assets/ayasoft-icon-192.png" />
+
+<title>Masuk | AyaSoft</title>
+<meta name="description" content="Masuk ke AyaSoft untuk mengelola bot WhatsApp, Telegram, dan Discord kamu: fitur, perintah, pesan otomatis, dan statistik." />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="AyaSoft" />
+<meta property="og:title" content="AyaSoft, Panel Bot Multi-Platform Tanpa Coding" />
+<meta property="og:description" content="AyaSoft, panel manajemen bot WhatsApp, Telegram, dan Discord. Atur fitur, perintah, dan pesan bot kamu dari satu tempat, online 24 jam." />
+<meta property="og:url" content="__SITE_ORIGIN__/login" />
+<meta property="og:image" content="__SITE_ORIGIN__/og-image.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="AyaSoft, Panel Bot Multi-Platform Tanpa Coding" />
+<meta name="twitter:description" content="AyaSoft, panel manajemen bot WhatsApp, Telegram, dan Discord. Atur fitur, perintah, dan pesan bot kamu dari satu tempat, online 24 jam." />
+<meta name="twitter:image" content="__SITE_ORIGIN__/og-image.png" />
+<link rel="stylesheet" href="soft-ui.css" />
+<script src="soft-theme.js" defer></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --brand-1: #5b5ef4;
+    --brand-2: #8b5cf6;
+    --brand-glow: rgba(107, 100, 246, .45);
+    --danger-bg: rgba(239, 68, 68, .1);
+    --danger-border: rgba(239, 68, 68, .35);
+    --danger-text: #fca5a5;
+    font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  body.light { --danger-text: #b91c1c; }
+
+  html, body { min-height: 100%; }
+  body {
+    padding-left: 0 !important;
+    background: var(--bg);
+    color: var(--text);
+    transition: background .3s ease, color .3s ease;
+  }
+
+  /* ===== Full-screen edge-to-edge 2-column split ===== */
+  .page {
+    display: grid;
+    grid-template-columns: 1.06fr 1fr;
+    min-height: 100vh;
+    min-height: 100dvh;
+    width: 100%;
+  }
+
+  /* ===== Panel Kiri: Aurora Glass Brand Panel ===== */
+  .brand-panel {
+    position: relative;
+    overflow: hidden;
+    padding: 44px clamp(36px, 4.5vw, 64px);
+    display: flex;
+    flex-direction: column;
+    color: #fff;
+    background:
+      radial-gradient(760px 460px at 8% 4%, rgba(255,255,255,.22), transparent 56%),
+      radial-gradient(620px 520px at 96% 94%, rgba(217, 119, 255, .36), transparent 60%),
+      linear-gradient(145deg, #4346e5 0%, #5b5ef4 44%, #7c3aed 100%);
+  }
+  /* Aurora orbs lembut */
+  .brand-orb {
+    position: absolute; border-radius: 50%; pointer-events: none;
+    filter: blur(60px); opacity: .5; will-change: transform;
+  }
+  .orb-1 {
+    width: 380px; height: 380px; top: -110px; right: -90px;
+    background: rgba(167, 139, 250, .65);
+    animation: orbA 14s ease-in-out infinite;
+  }
+  .orb-2 {
+    width: 320px; height: 320px; bottom: -100px; left: -80px;
+    background: rgba(56, 189, 248, .42);
+    animation: orbB 18s ease-in-out infinite;
+  }
+  .brand-grid {
+    position: absolute; inset: 0; pointer-events: none; opacity: .2;
+    background-image: radial-gradient(rgba(255,255,255,.7) 1px, transparent 1px);
+    background-size: 26px 26px;
+    mask-image: radial-gradient(ellipse at 32% 46%, #000 30%, transparent 82%);
+    -webkit-mask-image: radial-gradient(ellipse at 32% 46%, #000 30%, transparent 82%);
+  }
+
+  .logo {
+    position: relative; z-index: 2;
+    display: inline-flex; align-items: center; gap: 11px;
+    width: fit-content; text-decoration: none; color: #fff;
+    font-weight: 800; font-size: 20px; letter-spacing: -.02em;
+  }
+  .logo-mark {
+    width: 40px; height: 40px; border-radius: 12px; padding: 5px;
+    background: rgba(255,255,255,.18);
+    border: 1px solid rgba(255,255,255,.32);
+    backdrop-filter: blur(10px);
+    box-shadow: 0 10px 24px -10px rgba(0,0,0,.3);
+    display: grid; place-items: center;
+  }
+  .logo-mark img { width: 100%; height: 100%; object-fit: contain; display: block; }
+
+  .brand-content {
+    position: relative; z-index: 2;
+    margin: auto 0; max-width: 490px;
+    animation: rise .65s cubic-bezier(.22, 1, .36, 1) both;
+  }
+  .live-pill {
+    display: inline-flex; align-items: center; gap: 9px;
+    padding: 6px 14px; margin-bottom: 22px; border-radius: 999px;
+    background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.24);
+    backdrop-filter: blur(10px);
+    font-size: 12px; font-weight: 600; color: rgba(255,255,255,.96);
+  }
+  .live-pill i {
+    width: 7px; height: 7px; border-radius: 50%; background: #4ade80;
+    box-shadow: 0 0 0 4px rgba(74, 222, 128, .28);
+  }
+
+  .brand-copy { display: none; }
+  .page[data-mode="login"] .brand-copy[data-copy="login"],
+  .page[data-mode="register"] .brand-copy[data-copy="register"] {
+    display: block;
+    animation: copyIn .32s cubic-bezier(.22, 1, .36, 1) both;
+  }
+  .brand-content h1 {
+    font-size: clamp(34px, 3.2vw, 44px);
+    line-height: 1.12; font-weight: 800; letter-spacing: -.028em;
+    margin-bottom: 14px;
+  }
+  .brand-content .lead {
+    font-size: 15px; line-height: 1.65;
+    color: rgba(255,255,255,.86); margin-bottom: 28px;
+  }
+
+  .features { display: grid; gap: 11px; margin-bottom: 26px; }
+  .feature {
+    display: flex; align-items: center; gap: 14px;
+    padding: 14px 16px; border-radius: 16px;
+    background: rgba(255,255,255,.11);
+    border: 1px solid rgba(255,255,255,.17);
+    backdrop-filter: blur(12px);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.16);
+    font-size: 14px; font-weight: 500; color: rgba(255,255,255,.96);
+    transition: transform .22s cubic-bezier(.22, 1, .36, 1), background .2s ease, border-color .2s ease;
+  }
+  .feature:hover { transform: translateX(6px); background: rgba(255,255,255,.18); border-color: rgba(255,255,255,.3); }
+  .feature-icon {
+    width: 36px; height: 36px; border-radius: 11px; flex-shrink: 0;
+    background: rgba(255,255,255,.18);
+    border: 1px solid rgba(255,255,255,.22);
+    display: grid; place-items: center;
+  }
+  .feature-icon svg { width: 17px; height: 17px; stroke: #fff; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+  .brand-stats {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+  }
+  .bstat {
+    padding: 12px 14px; border-radius: 14px;
+    background: rgba(15, 18, 42, .22);
+    border: 1px solid rgba(255,255,255,.14);
+    backdrop-filter: blur(8px);
+  }
+  .bstat strong { display: block; font-size: 18px; font-weight: 800; letter-spacing: -.01em; }
+  .bstat span { font-size: 11.5px; color: rgba(255,255,255,.76); }
+
+  .brand-footer { position: relative; z-index: 2; font-size: 12px; color: rgba(255,255,255,.68); }
+
+  /* ===== Panel Kanan: Clean Next-Level Form Panel ===== */
+  .form-panel {
+    position: relative;
+    display: flex; align-items: center; justify-content: center;
+    padding: 56px clamp(24px, 4vw, 48px);
+    background:
+      radial-gradient(560px 400px at 50% 25%, rgba(91, 94, 244, .09), transparent 70%),
+      var(--bg);
+  }
+  .theme-btn {
+    position: absolute; top: 24px; right: 24px; z-index: 5;
+    width: 40px; height: 40px; border-radius: 12px;
+    border: 0; background: var(--surface); box-shadow: var(--su-raise-sm);
+    color: var(--muted); cursor: pointer;
+    display: grid; place-items: center;
+    transition: color .2s, transform .22s ease, box-shadow .2s;
+  }
+  .theme-btn:hover { color: var(--text); transform: rotate(15deg); }
+  .theme-btn:active { box-shadow: var(--su-inset); transform: none; }
+  .theme-btn svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; }
+
+  .auth-card {
+    width: 100%; max-width: 416px;
+    padding: 36px 34px 32px;
+    border-radius: 26px;
+    background: var(--surface);
+    box-shadow: var(--su-raise);
+    transition: opacity .28s ease, transform .28s ease;
+    animation: rise .55s cubic-bezier(.22, 1, .36, 1) .06s both;
+  }
+  body.leaving .auth-card { opacity: 0; transform: translateY(-8px) scale(.985); }
+
+  .m-logo {
+    display: none; align-items: center; gap: 10px;
+    margin-bottom: 22px; font-weight: 800; font-size: 20px; letter-spacing: -.02em;
+    color: var(--text); text-decoration: none;
+  }
+  .m-logo-mark {
+    width: 38px; height: 38px; border-radius: 12px; padding: 5px;
+    background: var(--surface); box-shadow: var(--su-raise-sm);
+    display: grid; place-items: center;
+  }
+  .m-logo-mark img { width: 100%; height: 100%; object-fit: contain; display: block; }
+  .m-logo em { font-style: normal; color: var(--brand-1); }
+
+  /* Switcher Masuk | Daftar mulus tanpa reload */
+  .mode-switch {
+    position: relative;
+    display: grid; grid-template-columns: 1fr 1fr;
+    padding: 4px; margin-bottom: 24px;
+    border-radius: 14px;
+    background: var(--field); box-shadow: var(--su-inset);
+  }
+  .mode-thumb {
+    position: absolute; top: 4px; bottom: 4px; left: 4px;
+    width: calc(50% - 4px); border-radius: 11px;
+    background: linear-gradient(135deg, var(--brand-1), var(--brand-2));
+    box-shadow: 0 6px 16px -6px var(--brand-glow);
+    transition: transform .28s cubic-bezier(.4, 0, .2, 1);
+  }
+  .page[data-mode="register"] .mode-thumb { transform: translateX(100%); }
+  .mode-btn {
+    position: relative; z-index: 1;
+    height: 38px; border: 0; background: transparent;
+    font: inherit; font-size: 13.5px; font-weight: 700;
+    color: var(--muted); cursor: pointer;
+    transition: color .22s ease;
+  }
+  .page[data-mode="login"] .mode-btn[data-go="login"],
+  .page[data-mode="register"] .mode-btn[data-go="register"] { color: #fff; }
+
+  .pane { display: none; }
+  .page[data-mode="login"] .pane[data-pane="login"],
+  .page[data-mode="register"] .pane[data-pane="register"] {
+    display: block;
+    animation: copyIn .28s cubic-bezier(.22, 1, .36, 1) both;
+  }
+
+  .auth-card h2 { font-size: 26px; font-weight: 800; letter-spacing: -.025em; margin-bottom: 6px; color: var(--text); }
+  .sub { font-size: 13.5px; color: var(--muted); margin-bottom: 22px; }
+  .sub a, .terms a, .agree a, .forgot { color: var(--link, var(--brand-1)); text-decoration: none; font-weight: 600; }
+  .sub a:hover, .terms a:hover, .agree a:hover, .forgot:hover { text-decoration: underline; }
+
+  .field { margin-bottom: 16px; }
+  .field label { display: block; font-size: 13px; font-weight: 500; color: var(--text-2); margin-bottom: 7px; }
+  .input-wrap { position: relative; }
+  .input-icon {
+    position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+    width: 17px; height: 17px; color: var(--muted); pointer-events: none;
+    transition: color .2s;
+  }
+  .input-icon svg { width: 100%; height: 100%; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .field input {
+    width: 100%; height: 48px;
+    padding: 0 14px 0 42px;
+    background: var(--field);
+    border: 1px solid transparent;
+    border-radius: 13px;
+    box-shadow: var(--su-inset);
+    color: var(--text); font-size: 14px; font-family: inherit;
+    outline: none;
+    transition: border-color .2s, box-shadow .2s;
+  }
+  .field input.has-toggle { padding-right: 44px; }
+  .field input::placeholder { color: var(--muted); opacity: .7; }
+  .field input:focus {
+    border-color: var(--brand-1);
+    box-shadow: var(--su-inset), 0 0 0 3px rgba(91, 94, 244, .18);
+  }
+  .input-wrap:focus-within .input-icon { color: var(--brand-1); }
+
+  .input-wrap .eye {
+    position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+    width: 34px; height: 34px; min-height: 0; border: 0; border-radius: 9px;
+    background: transparent !important; box-shadow: none !important;
+    color: var(--muted); cursor: pointer;
+    display: grid; place-items: center;
+    transition: color .2s ease;
+  }
+  .input-wrap .eye:hover { color: var(--text); transform: translateY(-50%); }
+  .input-wrap .eye svg { width: 17px; height: 17px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+  .row {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 13px; margin: 4px 0 22px;
+  }
+  .remember { display: flex; align-items: center; gap: 8px; color: var(--text-2); cursor: pointer; user-select: none; }
+  .agree {
+    display: flex; gap: 9px; align-items: flex-start;
+    font-size: 12.5px; color: var(--text-2); line-height: 1.5;
+    margin: 4px 0 20px; cursor: pointer;
+  }
+  .agree .check { margin-top: 2px; }
+  .check {
+    appearance: none; -webkit-appearance: none;
+    width: 18px; height: 18px; margin: 0; flex-shrink: 0;
+    border-radius: 6px; border: 0;
+    background: var(--field); box-shadow: var(--su-inset);
+    cursor: pointer; display: grid; place-items: center;
+    transition: background .18s ease;
+  }
+  .check:checked { background: var(--brand-1); box-shadow: none; }
+  .check:checked::after {
+    content: ""; width: 5px; height: 9px;
+    border: solid #fff; border-width: 0 2px 2px 0;
+    transform: rotate(45deg) translate(-1px, -1px);
+  }
+
+  .btn-submit {
+    position: relative; overflow: hidden;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    width: 100%; height: 48px; border: 0; border-radius: 13px;
+    background: linear-gradient(135deg, var(--brand-1), var(--brand-2));
+    color: #fff; font-size: 15px; font-weight: 700; font-family: inherit;
+    cursor: pointer;
+    box-shadow: 0 12px 26px -10px var(--brand-glow);
+    transition: transform .18s ease, box-shadow .2s ease, filter .2s ease, background .25s ease;
+  }
+  .btn-submit:hover { transform: translateY(-1px); filter: brightness(1.06); box-shadow: 0 16px 30px -10px var(--brand-glow); }
+  .btn-submit:active { transform: scale(.985); }
+  .btn-submit:disabled { opacity: .85; cursor: wait; transform: none; }
+  .btn-submit.ok { background: linear-gradient(135deg, #16a34a, #22c55e); box-shadow: 0 12px 26px -10px rgba(34, 197, 94, .6); }
+  .btn-spin {
+    width: 16px; height: 16px; border-radius: 50%;
+    border: 2px solid rgba(255,255,255,.35); border-top-color: #fff;
+    animation: spin .65s linear infinite;
+  }
+
+  .or-div {
+    display: flex; align-items: center; gap: 12px;
+    margin: 18px 0 14px; font-size: 12px; color: var(--muted);
+  }
+  .or-div::before, .or-div::after { content: ""; flex: 1; height: 1px; background: var(--su-line, var(--border)); }
+  .btn-google {
+    display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+    width: 100%; height: 46px; border: 0; border-radius: 13px;
+    background: var(--surface); color: var(--text);
+    box-shadow: var(--su-raise-sm);
+    font: inherit; font-size: 14px; font-weight: 600;
+    cursor: pointer; text-decoration: none;
+    transition: transform .18s ease, box-shadow .2s ease;
+  }
+  .btn-google:hover { transform: translateY(-1px); box-shadow: var(--su-raise); }
+  .btn-google:active { box-shadow: var(--su-inset); transform: none; }
+  .btn-google svg { width: 18px; height: 18px; flex-shrink: 0; }
+
+  .terms { margin-top: 18px; text-align: center; font-size: 12px; line-height: 1.6; color: var(--muted); }
+  .error {
+    display: none; margin-bottom: 16px; padding: 11px 14px;
+    border-radius: 12px; font-size: 13px;
+    background: var(--danger-bg); border: 1px solid var(--danger-border); color: var(--danger-text);
+  }
+  .error.show { display: block; animation: copyIn .22s ease; }
+  .notice {
+    display: none; margin-bottom: 16px; padding: 12px 14px; border-radius: 12px;
+    font-size: 13px; line-height: 1.5; border: 1px solid;
+  }
+  .notice.show { display: block; }
+  .notice b { display: block; margin-bottom: 2px; font-size: 13.5px; }
+  .notice.maint { background: rgba(245, 158, 11, .12); border-color: rgba(245, 158, 11, .4); color: #fcd34d; }
+  .notice.down  { background: rgba(239, 68, 68, .1);  border-color: rgba(239, 68, 68, .35); color: #fca5a5; }
+  body.light .notice.maint { color: #92400e; }
+  body.light .notice.down  { color: #b91c1c; }
+
+  @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+  @keyframes copyIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  @keyframes orbA { 0%, 100% { transform: translate(0, 0) scale(1); } 50% { transform: translate(-28px, 24px) scale(1.08); } }
+  @keyframes orbB { 0%, 100% { transform: translate(0, 0) scale(1); } 50% { transform: translate(26px, -22px) scale(1.06); } }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  @media (max-width: 900px) {
+    .page { grid-template-columns: 1fr; }
+    .brand-panel { display: none; }
+    .form-panel { min-height: 100vh; min-height: 100dvh; padding: 72px 18px 32px; }
+    .auth-card { padding: 28px 22px 26px; border-radius: 22px; }
+    .m-logo { display: flex; }
+  }
+</style>
+<script id="ayaNotifScript">
+(function () {
+  function box() {
+    var b = document.getElementById("ayaNotifs");
+    if (!b) { b = document.createElement("div"); b.id = "ayaNotifs"; b.setAttribute("aria-live", "polite"); b.style.cssText = "position:fixed;top:0;left:0;right:0;z-index:99999;display:flex;flex-direction:column;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top,0px) + 12px) 12px 0;pointer-events:none"; (document.body || document.documentElement).appendChild(b); }
+    return b;
+  }
+  window.ayaNotify = function (msg, kind) {
+    var err = kind === "err" || kind === "error";
+    var el = document.createElement("div");
+    el.className = "aya-notif " + (err ? "err" : "ok");
+    el.setAttribute("role", err ? "alert" : "status");
+    var ico = document.createElement("span"); ico.className = "ico"; ico.textContent = err ? "!" : "\u2713";
+    var tx = document.createElement("span"); tx.className = "msg"; tx.textContent = String(msg == null ? "" : msg);
+    var cl = document.createElement("button"); cl.className = "cls"; cl.type = "button"; cl.setAttribute("aria-label", "Tutup"); cl.textContent = "\u00d7";
+    el.appendChild(ico); el.appendChild(tx); el.appendChild(cl);
+    var b = box(); b.prepend(el);
+    while (b.children.length > 3) b.lastChild.remove();
+    requestAnimationFrame(function () { el.classList.add("show"); });
+    var done = false;
+    function close() { if (done) return; done = true; el.classList.remove("show"); setTimeout(function () { el.remove(); }, 260); }
+    cl.addEventListener("click", close);
+    setTimeout(close, err ? 4500 : 3200);
+  };
+})();
+</script>
+</head>
+<body>
+
+<div class="page" id="authPage" data-mode="login">
+  <!-- Panel Kiri: Aurora Brand Showcase -->
+  <section class="brand-panel">
+    <div class="brand-orb orb-1" aria-hidden="true"></div>
+    <div class="brand-orb orb-2" aria-hidden="true"></div>
+    <div class="brand-grid" aria-hidden="true"></div>
+
+    <a class="logo" href="/">
+      <div class="logo-mark"><img src="/assets/logo-ayasoft.png" alt="" /></div>
+      <span>AyaSoft</span>
+    </a>
+
+    <div class="brand-content">
+      <div class="brand-copy" data-copy="login">
+        <h1>Selamat datang kembali</h1>
+        <p class="lead">Masuk ke dashboard untuk memantau aktivitas bot, mengatur command, dan mengelola grup yang terhubung.</p>
+      </div>
+      <div class="brand-copy" data-copy="register">
+        <h1>Buat bot aktif dalam semenit</h1>
+        <p class="lead">Daftar gratis tanpa kartu kredit. Hubungkan akunmu dan jalankan bot multi-platform langsung dari satu panel.</p>
+      </div>
+
+      <div class="features">
+        <div class="feature">
+          <div class="feature-icon"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+          <span>Bot WhatsApp, Telegram &amp; Discord tanpa coding, online 24/7</span>
+        </div>
+        <div class="feature">
+          <div class="feature-icon"><svg viewBox="0 0 24 24"><path d="M12 2 2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg></div>
+          <span>400+ fitur siap pakai, dari stiker, game, sampai AI</span>
+        </div>
+        <div class="feature">
+          <div class="feature-icon"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+          <span>Aman, sesi terenkripsi end-to-end &amp; mudah dipantau</span>
+        </div>
+      </div>
+
+      <div class="brand-stats">
+        <div class="bstat"><strong>400+</strong><span>Fitur Bot</span></div>
+        <div class="bstat"><strong>3 Platform</strong><span>WA · TG · DC</span></div>
+        <div class="bstat"><strong>24/7</strong><span>Online Nonstop</span></div>
+      </div>
+    </div>
+
+    <div class="brand-footer">© 2026 AyaSoft. Semua hak dilindungi.</div>
+  </section>
+
+  <!-- Panel Kanan: Form Auth -->
+  <section class="form-panel">
+    <button class="theme-btn" id="themeBtn" type="button" aria-label="Ganti tema">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+    </button>
+
+    <div class="auth-card">
+      <a class="m-logo" href="/"><div class="m-logo-mark"><img src="/assets/logo-ayasoft.png" alt="" /></div><span>Aya<em>soft.</em></span></a>
+
+      <div class="notice" id="notice" role="status" aria-live="polite"></div>
+
+      <!-- Panel Masuk -->
+      <div class="pane" data-pane="login">
+        <h2>Masuk</h2>
+        <p class="sub">Belum punya akun? <a href="register" data-go="register">Daftar gratis</a></p>
+        <div class="error" id="loginErr">Email atau kata sandi salah.</div>
+
+        <form id="loginForm" novalidate>
+          <div class="field">
+            <label for="email">Email</label>
+            <div class="input-wrap">
+              <input id="email" type="email" placeholder="kamu@email.com" autocomplete="email" required />
+              <span class="input-icon"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m22 7-10 6L2 7"/></svg></span>
+            </div>
+          </div>
+          <div class="field">
+            <label for="password">Kata sandi</label>
+            <div class="input-wrap">
+              <input id="password" class="has-toggle" type="password" placeholder="••••••••" autocomplete="current-password" required />
+              <span class="input-icon"><svg viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>
+              <button class="eye" type="button" data-eye="password" aria-label="Tampilkan kata sandi"><svg viewBox="0 0 24 24"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
+            </div>
+          </div>
+          <div class="row">
+            <label class="remember"><input type="checkbox" id="remember" class="check" /><span>Ingat saya</span></label>
+            <a href="forgot" class="forgot">Lupa kata sandi?</a>
+          </div>
+          <button class="btn-submit" id="loginBtn" type="submit">Masuk</button>
+        </form>
+        <div class="or-div">atau</div>
+        <button class="btn-google" type="button" data-google="login">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.51h6.47a5.53 5.53 0 0 1-2.4 3.63v3h3.88c2.27-2.09 3.54-5.17 3.54-8.87z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.94-2.91l-3.88-3c-1.07.72-2.44 1.15-4.06 1.15-3.12 0-5.77-2.11-6.72-4.95H1.28v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.28 14.29A7.2 7.2 0 0 1 4.9 12c0-.79.14-1.56.38-2.29v-3.1H1.28A12 12 0 0 0 0 12c0 1.94.46 3.77 1.28 5.39l4-3.1z"/><path fill="#EA4335" d="M12 4.76c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0 7.31 0 3.25 2.69 1.28 6.61l4 3.1c.95-2.84 3.6-4.95 6.72-4.95z"/></svg>
+          <span>Lanjutkan dengan Google</span>
+        </button>
+        <p class="terms">Dengan masuk, Anda menyetujui <a href="#">Syarat &amp; Ketentuan</a> dan <a href="#">Kebijakan Privasi</a> kami.</p>
+      </div>
+
+      <!-- Panel Daftar -->
+      <div class="pane" data-pane="register">
+        <h2>Buat akun</h2>
+        <p class="sub">Sudah punya akun? <a href="login" data-go="login">Masuk</a></p>
+        <div class="error" id="regErr">Mohon lengkapi data dengan benar.</div>
+
+        <form id="registerForm" novalidate>
+          <div class="field">
+            <label for="regName">Nama</label>
+            <div class="input-wrap">
+              <input id="regName" type="text" placeholder="4-16 karakter" autocomplete="name" required />
+              <span class="input-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span>
+            </div>
+          </div>
+          <div class="field">
+            <label for="regEmail">Email</label>
+            <div class="input-wrap">
+              <input id="regEmail" type="email" placeholder="kamu@email.com" autocomplete="email" required />
+              <span class="input-icon"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m22 7-10 6L2 7"/></svg></span>
+            </div>
+          </div>
+          <div class="field">
+            <label for="regPwd">Kata sandi</label>
+            <div class="input-wrap">
+              <input id="regPwd" class="has-toggle" type="password" placeholder="8-16 karakter" autocomplete="new-password" required />
+              <span class="input-icon"><svg viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>
+              <button class="eye" type="button" data-eye="regPwd" aria-label="Tampilkan kata sandi"><svg viewBox="0 0 24 24"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="regRef">Kode referral <span style="color:var(--muted);font-weight:400">(opsional)</span></label>
+            <div class="input-wrap">
+              <input id="regRef" type="text" placeholder="Contoh: AYA12345" autocomplete="off" style="text-transform:uppercase" />
+              <span class="input-icon"><svg viewBox="0 0 24 24"><circle cx="9" cy="7" r="4"/><path d="M17 11l2 2 4-4M3 21a6 6 0 0 1 12 0"/></svg></span>
+            </div>
+          </div>
+          <label class="agree">
+            <input type="checkbox" id="agree" class="check" />
+            <span>Saya setuju dengan <a href="#">Syarat &amp; Ketentuan</a> dan <a href="#">Kebijakan Privasi</a></span>
+          </label>
+          <button class="btn-submit" id="regBtn" type="submit">Daftar gratis</button>
+        </form>
+        <div class="or-div">atau</div>
+        <button class="btn-google" type="button" data-google="register">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.51h6.47a5.53 5.53 0 0 1-2.4 3.63v3h3.88c2.27-2.09 3.54-5.17 3.54-8.87z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.94-2.91l-3.88-3c-1.07.72-2.44 1.15-4.06 1.15-3.12 0-5.77-2.11-6.72-4.95H1.28v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.28 14.29A7.2 7.2 0 0 1 4.9 12c0-.79.14-1.56.38-2.29v-3.1H1.28A12 12 0 0 0 0 12c0 1.94.46 3.77 1.28 5.39l4-3.1z"/><path fill="#EA4335" d="M12 4.76c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0 7.31 0 3.25 2.69 1.28 6.61l4 3.1c.95-2.84 3.6-4.95 6.72-4.95z"/></svg>
+          <span>Daftar dengan Google</span>
+        </button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+  const INITIAL_MODE = "login";
+  const page = document.getElementById("authPage");
+
+  function setMode(mode, pushUrl = true) {
+    mode = mode === "register" ? "register" : "login";
+    page.dataset.mode = mode;
+    document.title = mode === "register" ? "Daftar | AyaSoft" : "Masuk | AyaSoft";
+    document.querySelectorAll(".mode-btn").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.go === mode)));
+    if (pushUrl && location.pathname !== "/" + mode) {
+      history.pushState({ mode }, "", "/" + mode);
+    }
+  }
+  document.querySelectorAll("[data-go]").forEach((el) => {
+    el.addEventListener("click", (e) => {
+      if (el.tagName === "A") {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+        e.preventDefault();
+      }
+      setMode(el.dataset.go, true);
+    });
+  });
+  window.addEventListener("popstate", () => setMode(location.pathname.includes("register") ? "register" : "login", false));
+  const urlRef = new URLSearchParams(location.search).get("ref");
+  if (urlRef) {
+    const refInp = document.getElementById("regRef");
+    if (refInp) refInp.value = urlRef.trim().toUpperCase();
+    setMode("register", false);
+  } else {
+    setMode(INITIAL_MODE, false);
+  }
+
+  const EYE_ON = `<svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>`;
+  const EYE_OFF = `<svg viewBox="0 0 24 24"><path d="M17.9 17.9A10 10 0 0 1 12 19C5.5 19 2 12 2 12a17 17 0 0 1 4.1-5M9.9 5.2A9 9 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-2.2 3.2M14.1 14.1a3 3 0 1 1-4.2-4.2M3 3l18 18"/></svg>`;
+  document.querySelectorAll("[data-eye]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const inp = document.getElementById(btn.dataset.eye);
+      const show = inp.type === "password";
+      inp.type = show ? "text" : "password";
+      btn.innerHTML = show ? EYE_OFF : EYE_ON;
+    });
+  });
+  document.getElementById("themeBtn").addEventListener("click", () => document.body.classList.toggle("light"));
+
+  const notice = document.getElementById("notice");
+  function setNotice(kind, title, text) {
+    if (!kind) { notice.className = "notice"; notice.textContent = ""; return; }
+    notice.className = "notice show " + kind;
+    notice.innerHTML = "";
+    const b = document.createElement("b"); b.textContent = title;
+    notice.appendChild(b);
+    notice.appendChild(document.createTextNode(text));
+  }
+  async function checkStatus() {
+    try {
+      const res = await fetch("/api/status", { cache: "no-store" });
+      const data = await res.json();
+      if (data && data.maintenance && data.maintenance.on) setNotice("maint", "Sedang maintenance", data.maintenance.message);
+      else setNotice(null);
+    } catch (_) {
+      setNotice("down", "Server tidak bisa dihubungi", "Login mungkin belum bisa dipakai. Coba lagi beberapa saat.");
+    }
+  }
+  checkStatus();
+  setInterval(checkStatus, 30000);
+
+  function showErr(el, msg) {
+    el.textContent = msg;
+    el.classList.remove("show");
+    void el.offsetWidth;
+    el.classList.add("show");
+    window.ayaNotify(msg, "err");
+  }
+
+  // Tombol Google OAuth (teruskan kode referral bila ada di form daftar)
+  document.querySelectorAll("[data-google]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const ref = (document.getElementById("regRef")?.value || "").trim().toUpperCase();
+      location.href = "/api/auth/google" + (ref ? `?ref=${encodeURIComponent(ref)}` : "");
+    });
+  });
+  const urlErr = new URLSearchParams(location.search).get("err");
+  if (urlErr) {
+    const errMap = {
+      google_unconfigured: "Login Google belum dikonfigurasi. Isi GOOGLE_CLIENT_ID & GOOGLE_CLIENT_SECRET atau file ayasoft-data/google-oauth.json.",
+      google_cancelled: "Login dengan Google dibatalkan.",
+      google_state: "Sesi verifikasi Google kedaluwarsa. Silakan coba lagi.",
+      google_failed: "Gagal masuk dengan Google. Coba lagi beberapa saat.",
+      maintenance: "Server sedang maintenance. Hanya admin yang bisa masuk.",
+    };
+    if (errMap[urlErr]) {
+      const targetErr = page.dataset.mode === "register" ? document.getElementById("regErr") : document.getElementById("loginErr");
+      if (targetErr) showErr(targetErr, errMap[urlErr]);
+      history.replaceState(null, "", location.pathname);
+    }
+  }
+
+  const loginBtn = document.getElementById("loginBtn");
+  const loginErr = document.getElementById("loginErr");
+  document.getElementById("loginForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    loginErr.classList.remove("show");
+    const email = document.getElementById("email").value.trim();
+    const password = document.getElementById("password").value;
+    if (!email || !password) return showErr(loginErr, "Email dan kata sandi wajib diisi.");
+
+    let ok = false;
+    loginBtn.disabled = true;
+    loginBtn.innerHTML = '<span class="btn-spin"></span><span>Memproses...</span>';
+    try {
+      const res = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password, remember: document.getElementById("remember").checked }),
+      });
+      const data = await res.json().catch(() => null);
+      if (data && data.maintenance) { setNotice("maint", "Sedang maintenance", data.error); checkStatus(); throw new Error(data.error); }
+      if (!data) throw new Error("Server sedang bermasalah. Coba lagi beberapa saat.");
+      if (!res.ok) throw new Error(data.error || "Email atau kata sandi salah.");
+      ok = true;
+      loginBtn.classList.add("ok");
+      loginBtn.textContent = "Berhasil masuk";
+      window.ayaNotify("Login berhasil.", "ok");
+      setTimeout(() => { document.body.classList.add("leaving"); setTimeout(() => { location.href = "dashboard"; }, 260); }, 350);
+    } catch (err) {
+      showErr(loginErr, err instanceof TypeError ? "Tidak bisa terhubung ke server." : (err.message || "Email atau kata sandi salah."));
+    } finally {
+      if (!ok) { loginBtn.disabled = false; loginBtn.classList.remove("ok"); loginBtn.textContent = "Masuk"; }
+    }
+  });
+
+  const regBtn = document.getElementById("regBtn");
+  const regErr = document.getElementById("regErr");
+  document.getElementById("registerForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    regErr.classList.remove("show");
+    const name = document.getElementById("regName").value.trim();
+    const email = document.getElementById("regEmail").value.trim();
+    const password = document.getElementById("regPwd").value;
+    const ref = (document.getElementById("regRef")?.value || "").trim().toUpperCase();
+    if (name.length < 4 || name.length > 16) return showErr(regErr, "Nama harus 4-16 karakter.");
+    if (!email) return showErr(regErr, "Email wajib diisi.");
+    if (password.length < 8 || password.length > 16) return showErr(regErr, "Kata sandi harus 8-16 karakter.");
+    if (!document.getElementById("agree").checked) return showErr(regErr, "Setujui Syarat & Ketentuan untuk melanjutkan.");
+
+    let ok = false;
+    regBtn.disabled = true;
+    regBtn.innerHTML = '<span class="btn-spin"></span><span>Memproses...</span>';
+    try {
+      const res = await fetch("/api/auth/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, email, password, ref }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || "Pendaftaran gagal, coba lagi.");
+      ok = true;
+      regBtn.classList.add("ok");
+      regBtn.textContent = "Akun berhasil dibuat";
+      window.ayaNotify("Pendaftaran berhasil! Silakan masuk.", "ok");
+      document.getElementById("email").value = email;
+      setTimeout(() => {
+        regBtn.disabled = false; regBtn.classList.remove("ok"); regBtn.textContent = "Daftar gratis";
+        setMode("login", true);
+        document.getElementById("password").focus();
+      }, 500);
+    } catch (err) {
+      showErr(regErr, err.message || "Pendaftaran gagal, coba lagi.");
+    } finally {
+      if (!ok) { regBtn.disabled = false; regBtn.classList.remove("ok"); regBtn.textContent = "Daftar gratis"; }
+    }
+  });
+</script>
+</body>
+</html>

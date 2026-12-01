@@ -1,0 +1,11 @@
+ayasoft-data/
+ayasoft-backups/
+node_modules/
+.npm/
+cloudflared
+tunnel-token.txt
+.env
+*.log
+backend/google-config.json
+backend/mail-config.json
+backend/terimanta.json
