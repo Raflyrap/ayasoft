@@ -3,11 +3,12 @@ const path = require("path");
 
 const CSP = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline'",           // halaman memakai script inline
-  "style-src 'self' 'unsafe-inline'",
+  "script-src 'self' 'unsafe-inline' https://panelpediabot.com https://static.cloudflareinsights.com",           // halaman memakai script inline + livechat CS
+  "style-src 'self' 'unsafe-inline' https://panelpediabot.com",
   "img-src 'self' data: blob: https:",            // https: agar URL QRIS eksternal tetap bisa dipakai
-  "font-src 'self' data:",
-  "connect-src 'self'",
+  "font-src 'self' data: https://panelpediabot.com",
+  "connect-src 'self' https://panelpediabot.com wss://panelpediabot.com https://cloudflareinsights.com",
+  "frame-src 'self' https://panelpediabot.com",
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
