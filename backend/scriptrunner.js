@@ -190,6 +190,10 @@ const BOT_API = `
   };
   this.bot = bot;
   this.console = bot.console;
+  this.fetch = function (u, o) {
+    var method = o && o.method ? String(o.method).toUpperCase() : "GET";
+    return httpCall(method, u, o);
+  };
 
   return { take: function () { return JSON.stringify({ requests: requests, logs: logs, handled: handledFlag }); } };
 }).call(this)

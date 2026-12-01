@@ -59,8 +59,8 @@ const approvalFor = (s) => autoApprove()
   : { status: "menunggu", approvedHash: "", reason: "", rejectedBy: "", verifiedAt: "" };
 const newId = () => "s" + crypto.randomBytes(6).toString("hex");
 
-// ---------- Deteksi API bot.* yang belum didukung sandbox ----------
-// Didukung: lihat BOT_API di scriptrunner.js. Semua pemakaian yang tidak didukung dikumpulkan sekaligus.
+// ---------- Validasi ketat sesuai Referensi API (/referensi-api) ----------
+// Didukung: lihat BOT_API di scriptrunner.js. Semua pemakaian di luar Referensi API otomatis ditolak.
 const BOT_SUPPORTED = {
   reply: true, send: true, react: true, sleep: true, handled: true,
   event: new Set(["type"]),
@@ -79,12 +79,79 @@ const BOT_SUPPORTED = {
   http: new Set(["get", "post"]),
   session: new Set(["get", "set", "start", "end"]),
 };
+
+// Hapus komentar (// dan /* */) serta isi string literal agar pengecekan identifier tidak salah deteksi.
+function stripComments(src) {
+  let out = "", i = 0, n = src.length;
+  while (i < n) {
+    const ch = src[i], nx = src[i + 1];
+    if (ch === "'" || ch === '"' || ch === "`") {
+      const q = ch; out += q; i++;
+      while (i < n) {
+        if (src[i] === "\\" && i + 1 < n) { out += src[i] + src[i + 1]; i += 2; continue; }
+        out += src[i];
+        if (src[i] === q) { i++; break; }
+        i++;
+      }
+    } else if (ch === "/" && nx === "/") {
+      i += 2; while (i < n && src[i] !== "\n") i++;
+    } else if (ch === "/" && nx === "*") {
+      i += 2; while (i + 1 < n && !(src[i] === "*" && src[i + 1] === "/")) i++;
+      i += 2; out += " ";
+    } else {
+      out += ch; i++;
+    }
+  }
+  return out;
+}
+
+function stripStringsAndComments(src) {
+  const noCmt = stripComments(src);
+  let out = "", i = 0, n = noCmt.length;
+  while (i < n) {
+    const ch = noCmt[i];
+    if (ch === "'" || ch === '"' || ch === "`") {
+      const q = ch; out += q + q; i++;
+      while (i < n) {
+        if (noCmt[i] === "\\" && i + 1 < n) { i += 2; continue; }
+        if (noCmt[i] === q) { i++; break; }
+        i++;
+      }
+    } else {
+      out += ch; i++;
+    }
+  }
+  return out;
+}
+
+const FORBIDDEN_RULES = [
+  { re: /(^|[^\w$.])require\s*\(/, label: "require() (tidak tersedia di sandbox, pakai API bot.*)" },
+  { re: /(^|[^\w$.])import\s*(?:\(|[\w*{])/, label: "import (tidak tersedia di sandbox, pakai API bot.*)" },
+  { re: /(^|[^\w$.])module\s*\.\s*exports\b/, label: "module.exports (format plugin lama tidak berlaku)" },
+  { re: /(^|[^\w$.])exports\s*\./, label: "exports.* (format plugin lama tidak berlaku)" },
+  { re: /(^|[^\w$.])process\s*\./, label: "process.* (diblokir demi keamanan)" },
+  { re: /(^|[^\w$.])(global|globalThis)\s*\./, label: "global/globalThis (diblokir demi keamanan)" },
+  { re: /(^|[^\w$.])(fs|child_process|worker_threads)\s*\./, label: "akses sistem/file (fs/child_process diblokir)" },
+  { re: /(^|[^\w$.])eval\s*\(/, label: "eval() (diblokir demi keamanan)" },
+  { re: /(^|[^\w$.])(new\s+)?Function\s*\(/, label: "Function() (diblokir demi keamanan)" },
+  { re: /\b__proto__\b|\bconstructor\s*\.\s*constructor\b/, label: "akses prototype/constructor (diblokir)" },
+  { re: /(^|[^\w$.])(setTimeout|setInterval|setImmediate|clearTimeout|clearInterval)\s*\(/, label: "setTimeout/setInterval (tidak tersedia, pakai await bot.sleep(ms))" },
+  { re: /(^|[^\w$.])conn\s*\./, label: "conn.* (format plugin lama, ganti ke bot.reply/bot.send)" },
+  { re: /(^|[^\w$.])handler\s*\./, label: "handler.* (atur trigger/alias di form dashboard, bukan di kode)" },
+];
+
+const PRIVATE_URL_RE = /https?:\/\/(?:localhost|127\.\d+\.\d+\.\d+|0\.0\.0\.0|10\.\d+\.\d+\.\d+|192\.168\.\d+\.\d+|169\.254\.\d+\.\d+|172\.(?:1[6-9]|2\d|3[01])\.\d+\.\d+|\[::1\])(?::\d+)?/i;
+
 function unsupportedApi(code) {
   const found = new Set();
+  const raw = String(code || "");
+  const cleanCode = stripStringsAndComments(raw);
+  const noComments = stripComments(raw);
+
+  // 1. Cek API bot.* yang tidak ada di whitelist Referensi API
   const re = /(^|[^\w$.])bot\.([A-Za-z_$][\w$]*)(?:\s*\.\s*([A-Za-z_$][\w$]*))?/g;
   let m;
-  const src = String(code || "");
-  while ((m = re.exec(src))) {
+  while ((m = re.exec(cleanCode))) {
     const top = m[2], sub = m[3];
     const topOk = Object.prototype.hasOwnProperty.call(BOT_SUPPORTED, top);
     if (!topOk) { found.add("bot." + top); continue; }
@@ -93,11 +160,24 @@ function unsupportedApi(code) {
     if (rule instanceof Set && sub && !rule.has(sub)) found.add("bot." + top + "." + sub);
     if (rule === true && sub) found.add("bot." + top + "." + sub);
   }
+
+  // 2. Cek API / pola terlarang di luar Referensi API
+  for (const r of FORBIDDEN_RULES) {
+    if (r.re.test(cleanCode)) found.add(r.label);
+  }
+
+  // 3. Cek URL jaringan internal/privat
+  if (PRIVATE_URL_RE.test(noComments)) {
+    found.add("URL internal/privat (localhost/IP lokal diblokir)");
+  }
+
   return [...found];
 }
 function unsupportedMsg(code) {
   const list = unsupportedApi(code);
-  return list.length ? "Fitur bot.* belum didukung: " + list.join(", ") + ". Hapus atau ganti dengan yang ada di sandbox." : "";
+  return list.length
+    ? "Script ditolak karena memakai fitur di luar Referensi API: " + list.join("; ") + ". Cek /referensi-api untuk daftar API yang diizinkan."
+    : "";
 }
 
 // ---------- Validasi ----------
