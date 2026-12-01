@@ -43,10 +43,17 @@ function buildMail(stage, platform, expiresAt) {
   return { subject, html, text: `${text}\n\nPerpanjang: ${link}` };
 }
 
-// Konfigurasi: backend/mail-config.json (atau ENV SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, MAIL_FROM)
+// Konfigurasi: backend/mail-config.json, DATA_DIR/smtp.json (dari Admin Panel), atau ENV SMTP_*
 function loadConfig() {
   let f = {};
   try { f = JSON.parse(fs.readFileSync(path.join(__dirname, "mail-config.json"), "utf8")); } catch {}
+  if (!f.host || !f.user || !f.pass) {
+    try {
+      const { DATA_DIR } = require("./config");
+      const s = JSON.parse(fs.readFileSync(path.join(DATA_DIR, "smtp.json"), "utf8"));
+      if (s && s.host && s.user && s.pass) f = s;
+    } catch {}
+  }
   const c = {
     host: process.env.SMTP_HOST || f.host, port: Number(process.env.SMTP_PORT || f.port || 465),
     user: process.env.SMTP_USER || f.user, pass: process.env.SMTP_PASS || f.pass,
@@ -82,7 +89,7 @@ function smtpSend(cfg, to, raw) {
     const addr = (x) => (String(x).match(/<([^>]+)>/) || [null, String(x)])[1];
     (async () => {
       await cmd(null, 220);
-      await cmd("EHLO ayasoft", 250);
+      await cmd("EHLO ayasoft.my.id", 250);
       await cmd("AUTH LOGIN", 334);
       await cmd(Buffer.from(cfg.user).toString("base64"), 334);
       await cmd(Buffer.from(cfg.pass).toString("base64"), 235);
@@ -105,8 +112,9 @@ function buildRaw(cfg, to, mail) {
   const bRel = "rel_" + id, bAlt = "alt_" + id;
   let logo = null; try { logo = fs.readFileSync(LOGO); } catch {}
   const h = [
-    `From: ${cfg.from}`, `To: ${to}`, `Subject: =?UTF-8?B?${Buffer.from(mail.subject).toString("base64")}?=`,
-    `Date: ${new Date().toUTCString()}`, `Message-ID: <${id}@ayasoft>`, "MIME-Version: 1.0",
+    `From: ${cfg.from}`, `To: ${to}`, `Reply-To: ${cfg.from}`, `Subject: =?UTF-8?B?${Buffer.from(mail.subject).toString("base64")}?=`,
+    `Date: ${new Date().toUTCString()}`, `Message-ID: <${id}@ayasoft.my.id>`, "MIME-Version: 1.0",
+    "X-Auto-Response-Suppress: OOF, AutoReply",
     `Content-Type: multipart/related; boundary="${bRel}"`, "",
     `--${bRel}`, `Content-Type: multipart/alternative; boundary="${bAlt}"`, "",
     `--${bAlt}`, 'Content-Type: text/plain; charset="UTF-8"', "Content-Transfer-Encoding: base64", "", b64(mail.text), "",

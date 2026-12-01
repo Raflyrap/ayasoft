@@ -35,19 +35,38 @@ module.exports = function createMailer(DATA_DIR) {
       });
       const expect = (code) => new Promise((res, rej) => { waiting = (l) => (l.startsWith(code) ? res(l) : rej(new Error("SMTP: " + l))); });
       const cmd = async (line, code) => { sock.write(line + "\r\n"); return expect(code); };
-      const from = cfg.from || cfg.user;
-      const fromAddr = (from.match(/<([^>]+)>/) || [null, from])[1];
+      const isGmail = /gmail\.com$/i.test(cfg.host || "");
+      let from = cfg.from || cfg.user;
+      if (isGmail || !/<[^>]+@[^>]+>/.test(from)) {
+        const nm = String(from || "").replace(/<[^>]*>/g, "").replace(/[\w.+-]+@[\w.-]+/g, "").replace(/["']/g, "").trim() || "AyaSoft";
+        from = `${nm} <${cfg.user}>`;
+      }
+      const fromAddr = (from.match(/<([^>]+)>/) || [null, cfg.user])[1];
+      const msgId = Date.now().toString(36) + Math.random().toString(36).slice(2);
       const body = Buffer.from(text, "utf8").toString("base64").replace(/(.{76})/g, "$1\r\n");
       (async () => {
         await expect("220");
-        await cmd("EHLO ayasoft", "250");
+        await cmd("EHLO ayasoft.my.id", "250");
         await cmd("AUTH LOGIN", "334");
         await cmd(Buffer.from(cfg.user).toString("base64"), "334");
         await cmd(Buffer.from(cfg.pass).toString("base64"), "235");
         await cmd(`MAIL FROM:<${fromAddr}>`, "250");
         await cmd(`RCPT TO:<${to}>`, "250");
         await cmd("DATA", "354");
-        const msg = [`From: ${from}`, `To: ${to}`, `Subject: =?UTF-8?B?${Buffer.from(subject).toString("base64")}?=`, "MIME-Version: 1.0", "Content-Type: text/plain; charset=UTF-8", "Content-Transfer-Encoding: base64", "", body].join("\r\n");
+        const msg = [
+          `From: ${from}`,
+          `To: ${to}`,
+          `Reply-To: ${from}`,
+          `Subject: =?UTF-8?B?${Buffer.from(subject).toString("base64")}?=`,
+          `Date: ${new Date().toUTCString()}`,
+          `Message-ID: <${msgId}@ayasoft.my.id>`,
+          "MIME-Version: 1.0",
+          "X-Auto-Response-Suppress: OOF, AutoReply",
+          "Content-Type: text/plain; charset=UTF-8",
+          "Content-Transfer-Encoding: base64",
+          "",
+          body,
+        ].join("\r\n");
         sock.write(msg + "\r\n.\r\n");
         await expect("250");
         sock.write("QUIT\r\n"); sock.end(); resolve();
