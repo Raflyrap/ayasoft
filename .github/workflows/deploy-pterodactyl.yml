@@ -1,0 +1,39 @@
+name: Deploy to Pterodactyl
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Restart Pterodactyl Server (triggers git pull)
+        env:
+          PTERO_URL: https://panel.warungerik.com
+          PTERO_SERVER_ID: 03866eb6
+          PTERO_API_KEY: ${{ secrets.PTERO_API_KEY }}
+        run: |
+          if [ -z "$PTERO_API_KEY" ]; then
+            echo "::error::Secret PTERO_API_KEY belum diisi di GitHub Repository Settings -> Secrets and variables -> Actions."
+            exit 1
+          fi
+
+          HTTP_CODE=$(curl -sS -o /tmp/ptero_resp.txt -w "%{http_code}" \
+            -X POST "${PTERO_URL}/api/client/servers/${PTERO_SERVER_ID}/power" \
+            -H "Authorization: Bearer ${PTERO_API_KEY}" \
+            -H "Content-Type: application/json" \
+            -H "Accept: application/json" \
+            -d '{"signal":"restart"}')
+
+          echo "Pterodactyl API HTTP status: ${HTTP_CODE}"
+          cat /tmp/ptero_resp.txt || true
+
+          if [ "$HTTP_CODE" -lt 200 ] || [ "$HTTP_CODE" -ge 300 ]; then
+            echo "::error::Gagal restart server Pterodactyl (HTTP ${HTTP_CODE})"
+            exit 1
+          fi
+
+          echo "Berhasil kirim sinyal restart ke server ${PTERO_SERVER_ID}. Server akan otomatis pull commit terbaru."

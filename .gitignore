@@ -9,3 +9,5 @@ tunnel-token.txt
 backend/google-config.json
 backend/mail-config.json
 backend/terimanta.json
+pterodtcyl
+public/pterodtcyl
