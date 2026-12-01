@@ -14,6 +14,55 @@ const PLATFORM_LABEL = { whatsapp: "WhatsApp", telegram: "Telegram", discord: "D
 
 function esc(s) { return String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
 
+const LOGO_URL = `${SITE_URL}/assets/logo-ayasoft.png`;
+
+function renderEmailShell({ badge, badgeBg, badgeColor, title, introHtml, ctaText, ctaLink, noteTitle, noteHtml }) {
+  return `<!doctype html>
+<html lang="id">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
+<body style="margin:0;padding:0;background:#eef2f7;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;color:#0f172a;-webkit-font-smoothing:antialiased">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background:#eef2f7;padding:32px 14px">
+    <tr>
+      <td align="center">
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:540px;background:#ffffff;border-radius:20px;overflow:hidden;border:1px solid #e2e8f0;box-shadow:0 12px 32px rgba(15,23,42,.08)">
+          <tr>
+            <td align="center" style="background:#0f1229;background-image:linear-gradient(135deg,#0f1229 0%,#1e1b4b 55%,#312e81 100%);padding:30px 28px 26px">
+              <img src="${LOGO_URL}" alt="AyaSoft" width="64" height="64" style="display:block;width:64px;height:64px;object-fit:contain;border:0;margin:0 auto 10px">
+              <div style="font-size:20px;font-weight:800;letter-spacing:-.3px;color:#ffffff">Aya<span style="color:#a5b4fc">soft.</span></div>
+              <div style="font-size:12px;color:#c7d2fe;margin-top:4px;letter-spacing:.3px">Platform Bot WhatsApp, Telegram &amp; Discord</div>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:32px 30px 28px">
+              <div style="text-align:center;margin-bottom:16px">
+                <span style="display:inline-block;background:${badgeBg};color:${badgeColor};font-size:11px;font-weight:700;letter-spacing:1.1px;padding:6px 14px;border-radius:999px;text-transform:uppercase">${badge}</span>
+              </div>
+              <h1 style="margin:0 0 12px;font-size:23px;line-height:1.3;font-weight:800;color:#0f172a;text-align:center">${title}</h1>
+              <p style="margin:0 0 26px;font-size:14.5px;line-height:1.7;color:#475569;text-align:center">${introHtml}</p>
+              <div style="text-align:center;margin:0 0 26px">
+                <a href="${ctaLink}" style="display:inline-block;background:#4f46e5;background-image:linear-gradient(135deg,#4f46e5,#7c3aed);color:#ffffff;text-decoration:none;font-size:14.5px;font-weight:700;padding:14px 34px;border-radius:12px;letter-spacing:.2px">${ctaText}</a>
+              </div>
+              <div style="background:#f8fafc;border:1px solid #e2e8f0;border-left:4px solid #4f46e5;border-radius:12px;padding:14px 16px;margin:0 0 22px">
+                <div style="font-size:13px;font-weight:700;color:#0f172a;margin-bottom:4px">${noteTitle}</div>
+                <div style="font-size:12.5px;line-height:1.6;color:#475569">${noteHtml}</div>
+              </div>
+              <div style="border-top:1px solid #f1f5f9;padding-top:16px;text-align:center">
+                <p style="margin:0 0 6px;font-size:12px;color:#64748b">Tombol tidak berfungsi? Salin &amp; buka tautan berikut di browser:</p>
+                <a href="${ctaLink}" style="font-size:12px;color:#4f46e5;word-break:break-all;text-decoration:none">${ctaLink}</a>
+              </div>
+            </td>
+          </tr>
+        </table>
+        <p style="margin:18px 0 0;font-size:11.5px;color:#64748b;text-align:center">
+          &copy; ${new Date().getFullYear()} AyaSoft &middot; <a href="${SITE_URL}" style="color:#4f46e5;text-decoration:none">ayasoft.my.id</a>
+        </p>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>`;
+}
+
 // stage: 3 | 1 | 0
 function buildMail(stage, platform, expiresAt) {
   const label = PLATFORM_LABEL[platform] || platform;
@@ -21,25 +70,21 @@ function buildMail(stage, platform, expiresAt) {
   const title = stage === 0 ? "Paket Kamu Sudah Berakhir" : "Paket Kamu Akan Berakhir";
   const badge = stage === 0 ? "EXPIRED" : "REMINDER";
   const text = stage === 0
-    ? `Paket bot ${label} kamu sudah berakhir pada ${when}. Perpanjang sekarang agar bot aktif kembali dan database bot tidak hilang. Terimakasih!`
-    : `Paket bot ${label} kamu akan berakhir dalam ${stage} hari (${when}). Perpanjang sekarang agar bot tetap aktif dan database bot tidak hilang. Terimakasih!`;
+    ? `Paket bot ${label} kamu sudah berakhir pada ${when}. Perpanjang sekarang agar bot aktif kembali dan database bot tidak hilang. Terima kasih!`
+    : `Paket bot ${label} kamu akan berakhir dalam ${stage} hari (${when}). Perpanjang sekarang agar bot tetap aktif dan database bot tidak hilang. Terima kasih!`;
   const subject = stage === 0 ? `Paket ${label} kamu sudah berakhir` : `Paket ${label} kamu berakhir dalam ${stage} hari`;
   const link = `${SITE_URL}/pricing.html`;
-  const html = `<!doctype html><html lang="id"><body style="margin:0;background:#d9dfec;font-family:Arial,Helvetica,sans-serif;color:#232744">
-<div style="max-width:520px;margin:0 auto;padding:28px 14px">
- <div style="background:#f7f9fd;border-radius:20px;padding:34px 28px;box-shadow:0 10px 22px -10px rgba(90,102,150,.45),4px 4px 12px rgba(140,150,185,.3)">
-  <div style="text-align:center;margin-bottom:20px">
-   <div style="display:inline-block;background:#14123a;border-radius:22px;padding:16px 22px;box-shadow:0 6px 14px -4px rgba(20,18,58,.5)"><img src="cid:aslogo" alt="AyaSoft" width="120" style="display:block;width:120px;height:auto;border:0"></div>
-   <div style="margin-top:14px"><span style="display:inline-block;background:#e6eaf4;color:#5b5ef4;font-size:11px;font-weight:700;letter-spacing:1px;padding:6px 14px;border-radius:99px">${badge}</span></div>
-  </div>
-  <h1 style="margin:0 0 12px;font-size:22px;text-align:center;color:#232744">${title}</h1>
-  <p style="margin:0 0 26px;font-size:14px;line-height:1.7;color:#3f4466;text-align:center">${esc(text)}</p>
-  <div style="text-align:center;margin-bottom:26px"><a href="${link}" style="display:inline-block;background:#5b5ef4;background-image:linear-gradient(135deg,#5b5ef4,#8b5cf6);color:#fff;text-decoration:none;font-weight:700;padding:14px 36px;border-radius:14px;box-shadow:0 6px 14px -5px rgba(91,94,244,.7)">Perpanjang Sekarang</a></div>
-  <p style="font-size:12px;line-height:1.6;color:#5f6684;margin:0 0 18px;text-align:center">Tombol tidak berfungsi? Salin tautan ini ke browser kamu:<br><a href="${link}" style="color:#5b5ef4">${link}</a></p>
-  <div style="background:#e6eaf4;border-radius:14px;padding:16px 18px;font-size:13px;line-height:1.6;color:#3f4466;box-shadow:inset 2px 2px 6px rgba(120,132,175,.35),inset -2px -2px 5px rgba(255,255,255,.9)"><b style="color:#232744">Butuh bantuan?</b><br>Ada pertanyaan soal perpanjangan? <a href="${SITE_URL}/ticket.html" style="color:#5b5ef4;font-weight:600">Hubungi tim kami</a>, kami siap membantu.</div>
- </div>
- <p style="text-align:center;font-size:11px;color:#5f6684;margin:16px 0 0">© AyaSoft · Platform Bot WhatsApp, Telegram &amp; Discord</p>
-</div></body></html>`;
+  const html = renderEmailShell({
+    badge,
+    badgeBg: stage === 0 ? "#fee2e2" : "#eef2ff",
+    badgeColor: stage === 0 ? "#dc2626" : "#4f46e5",
+    title,
+    introHtml: esc(text),
+    ctaText: "Perpanjang Sekarang",
+    ctaLink: link,
+    noteTitle: "Butuh bantuan?",
+    noteHtml: `Ada pertanyaan soal perpanjangan paket? <a href="${SITE_URL}/ticket.html" style="color:#4f46e5;font-weight:600;text-decoration:none">Hubungi tim CS AyaSoft</a>, kami siap membantu.`,
+  });
   return { subject, html, text: `${text}\n\nPerpanjang: ${link}` };
 }
 
@@ -105,24 +150,35 @@ function smtpSend(cfg, to, raw) {
 }
 
 const b64 = (x) => Buffer.from(x).toString("base64").replace(/.{76}/g, "$&\r\n");
-const LOGO = path.join(__dirname, "assets", "as-logo.png");
-
+// Pure multipart/alternative (plain text + HTML) tanpa lampiran CID agar tidak muncul ikon lampiran di Gmail.
 function buildRaw(cfg, to, mail) {
   const id = Date.now().toString(36) + Math.random().toString(36).slice(2);
-  const bRel = "rel_" + id, bAlt = "alt_" + id;
-  let logo = null; try { logo = fs.readFileSync(LOGO); } catch {}
+  const bAlt = "alt_" + id;
   const h = [
-    `From: ${cfg.from}`, `To: ${to}`, `Reply-To: ${cfg.from}`, `Subject: =?UTF-8?B?${Buffer.from(mail.subject).toString("base64")}?=`,
-    `Date: ${new Date().toUTCString()}`, `Message-ID: <${id}@ayasoft.my.id>`, "MIME-Version: 1.0",
+    `From: ${cfg.from}`,
+    `To: ${to}`,
+    `Reply-To: ${cfg.from}`,
+    `Subject: =?UTF-8?B?${Buffer.from(mail.subject).toString("base64")}?=`,
+    `Date: ${new Date().toUTCString()}`,
+    `Message-ID: <${id}@ayasoft.my.id>`,
+    "MIME-Version: 1.0",
     "X-Auto-Response-Suppress: OOF, AutoReply",
-    `Content-Type: multipart/related; boundary="${bRel}"`, "",
-    `--${bRel}`, `Content-Type: multipart/alternative; boundary="${bAlt}"`, "",
-    `--${bAlt}`, 'Content-Type: text/plain; charset="UTF-8"', "Content-Transfer-Encoding: base64", "", b64(mail.text), "",
-    `--${bAlt}`, 'Content-Type: text/html; charset="UTF-8"', "Content-Transfer-Encoding: base64", "", b64(mail.html), "",
-    `--${bAlt}--`, "",
+    `Content-Type: multipart/alternative; boundary="${bAlt}"`,
+    "",
+    `--${bAlt}`,
+    'Content-Type: text/plain; charset="UTF-8"',
+    "Content-Transfer-Encoding: base64",
+    "",
+    b64(mail.text),
+    "",
+    `--${bAlt}`,
+    'Content-Type: text/html; charset="UTF-8"',
+    "Content-Transfer-Encoding: base64",
+    "",
+    b64(mail.html),
+    "",
+    `--${bAlt}--`,
   ];
-  if (logo) h.push(`--${bRel}`, "Content-Type: image/png", "Content-Transfer-Encoding: base64", "Content-ID: <aslogo>", 'Content-Disposition: inline; filename="as-logo.png"', "", b64(logo), "");
-  h.push(`--${bRel}--`);
   return h.join("\r\n");
 }
 
@@ -189,22 +245,20 @@ function start({ dataDir, getUsers, getAccess, platforms = ["whatsapp", "telegra
 }
 
 function buildResetMail(name, link) {
-  const subject = "Atur ulang kata sandi AyaSoft";
-  const text = `Halo ${name}, kami menerima permintaan atur ulang kata sandi. Buka tautan ini (berlaku 30 menit): ${link}\nJika bukan kamu, abaikan email ini.`;
-  const html = `<!doctype html><html lang="id"><body style="margin:0;background:#d9dfec;font-family:Arial,Helvetica,sans-serif;color:#232744">
-<div style="max-width:520px;margin:0 auto;padding:28px 14px">
- <div style="background:#f7f9fd;border-radius:20px;padding:34px 28px;box-shadow:0 10px 22px -10px rgba(90,102,150,.45),4px 4px 12px rgba(140,150,185,.3)">
-  <div style="text-align:center;margin-bottom:20px">
-   <div style="display:inline-block;background:#14123a;border-radius:22px;padding:16px 22px"><img src="cid:aslogo" alt="AyaSoft" width="120" style="display:block;width:120px;height:auto;border:0"></div>
-   <div style="margin-top:14px"><span style="display:inline-block;background:#e6eaf4;color:#5b5ef4;font-size:11px;font-weight:700;letter-spacing:1px;padding:6px 14px;border-radius:99px">KATA SANDI</span></div>
-  </div>
-  <h1 style="margin:0 0 12px;font-size:22px;text-align:center">Atur Ulang Kata Sandi</h1>
-  <p style="margin:0 0 26px;font-size:14px;line-height:1.7;color:#3f4466;text-align:center">Halo ${esc(name)}, kami menerima permintaan untuk mengatur ulang kata sandi akun AyaSoft kamu. Tautan berlaku selama 30 menit.</p>
-  <div style="text-align:center;margin-bottom:26px"><a href="${link}" style="display:inline-block;background:#5b5ef4;background-image:linear-gradient(135deg,#5b5ef4,#8b5cf6);color:#fff;text-decoration:none;font-weight:700;padding:14px 36px;border-radius:14px">Atur Kata Sandi Baru</a></div>
-  <p style="font-size:12px;line-height:1.6;color:#5f6684;margin:0 0 18px;text-align:center">Tombol tidak berfungsi? Salin tautan ini ke browser kamu:<br><a href="${link}" style="color:#5b5ef4;word-break:break-all">${link}</a></p>
-  <div style="background:#e6eaf4;border-radius:14px;padding:16px 18px;font-size:13px;line-height:1.6;color:#3f4466"><b style="color:#232744">Bukan kamu?</b><br>Abaikan email ini. Kata sandi kamu tidak berubah sebelum tautan dibuka dan kata sandi baru disimpan.</div>
- </div>
-</div></body></html>`;
+  const who = name ? esc(name) : "Pengguna";
+  const subject = "Atur Ulang Kata Sandi Akun AyaSoft";
+  const text = `Halo ${name || "Pengguna"},\n\nKami menerima permintaan untuk mengatur ulang kata sandi akun AyaSoft kamu.\nBuka tautan berikut (berlaku 30 menit, sekali pakai):\n${link}\n\nJika bukan kamu yang meminta, abaikan saja email ini.`;
+  const html = renderEmailShell({
+    badge: "KEAMANAN AKUN",
+    badgeBg: "#eef2ff",
+    badgeColor: "#4f46e5",
+    title: "Atur Ulang Kata Sandi",
+    introHtml: `Halo <b>${who}</b>, kami menerima permintaan untuk mengatur ulang kata sandi akun AyaSoft kamu. Klik tombol di bawah untuk membuat kata sandi baru (berlaku <b>30 menit</b>, sekali pakai).`,
+    ctaText: "Atur Kata Sandi Baru",
+    ctaLink: link,
+    noteTitle: "Bukan kamu yang meminta?",
+    noteHtml: "Abaikan saja email ini. Kata sandi akun kamu tetap aman dan tidak akan berubah selama tautan di atas tidak dibuka.",
+  });
   return { subject, html, text };
 }
 
