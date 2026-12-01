@@ -264,13 +264,27 @@ function resolveActive(uid, s, want) {
   return { active: true };
 }
 
+// ---------- Akses Nitro (khusus member Nitro aktif di WhatsApp, Telegram, atau Discord) ----------
+function isNitroUser(uid, platform) {
+  const u = auth.findUserById(uid);
+  if (!u) return false;
+  if (u.role === "admin") return true;
+  if (platform) return auth.getAccess(u, platform).status === "paid";
+  return auth.PLATFORMS.some((p) => auth.getAccess(u, p).status === "paid");
+}
+const NITRO_ERR = "Fitur Script khusus member Nitro aktif (WhatsApp, Telegram, atau Discord). Upgrade ke Nitro di halaman Pricing.";
+function requireNitro(req, res, next) {
+  if (!isNitroUser(req.userId)) return res.status(403).json({ error: NITRO_ERR, needNitro: true });
+  next();
+}
+
 // ---------- API user: /api/bot/scripts ----------
 function userRouter() {
   const r = express.Router();
   r.use(auth.requireAuth);
   const find = (req) => load(req.userId).find((x) => x.id === req.params.id);
 
-  r.get("/", (req, res) => res.json({ scripts: load(req.userId).map(publicView), sandbox: sandboxReady() }));
+  r.get("/", (req, res) => res.json({ scripts: load(req.userId).map(publicView), sandbox: sandboxReady(), nitro: isNitroUser(req.userId) }));
 
   // Secret: hanya nama yang dikembalikan. Nilai tidak pernah keluar dari server.
   r.get("/secrets", (req, res) => {
@@ -296,17 +310,17 @@ function userRouter() {
     writeSecrets(req.userId, d);
     res.json({ ok: true });
   };
-  r.put("/secrets/account/:key", (req, res) => putSecret(req, res, "account"));
-  r.delete("/secrets/account/:key", (req, res) => delSecret(req, res, "account"));
-  r.put("/secrets/script/:id/:key", (req, res) => {
+  r.put("/secrets/account/:key", requireNitro, (req, res) => putSecret(req, res, "account"));
+  r.delete("/secrets/account/:key", requireNitro, (req, res) => delSecret(req, res, "account"));
+  r.put("/secrets/script/:id/:key", requireNitro, (req, res) => {
     if (!load(req.userId).find((x) => x.id === req.params.id)) return res.status(404).json({ error: "Script tidak ditemukan." });
     putSecret(req, res, "script", req.params.id);
   });
-  r.delete("/secrets/script/:id/:key", (req, res) => delSecret(req, res, "script", req.params.id));
+  r.delete("/secrets/script/:id/:key", requireNitro, (req, res) => delSecret(req, res, "script", req.params.id));
 
   // Verifikasi ulang: cek kompilasi kode + event handler. Lolos -> disetujui, gagal -> ditolak (alasan: error).
   // Script yang ditolak admin tidak bisa disetujui lewat verifikasi otomatis.
-  r.post("/:id/verify", (req, res) => {
+  r.post("/:id/verify", requireNitro, (req, res) => {
     const s = find(req);
     if (!s) return res.status(404).json({ error: "Script tidak ditemukan." });
     if (s.status === "ditolak" && s.rejectedBy === "admin") return res.status(400).json({ error: "Script ditolak admin. Ubah kodenya lalu simpan untuk diajukan ulang." });
@@ -330,7 +344,7 @@ function userRouter() {
     res.json(st);
   });
 
-  r.post("/", (req, res) => {
+  r.post("/", requireNitro, (req, res) => {
     const list = load(req.userId);
     if (list.length >= MAX_SCRIPTS) return res.status(400).json({ error: `Maksimal ${MAX_SCRIPTS} script.` });
     const v = clean(req.body, req.userId, null);
@@ -343,7 +357,7 @@ function userRouter() {
     res.json({ script: publicView(s), note: act.note || "" });
   });
 
-  r.put("/:id", (req, res) => {
+  r.put("/:id", requireNitro, (req, res) => {
     const s = find(req);
     if (!s) return res.status(404).json({ error: "Script tidak ditemukan." });
     const v = clean(req.body, req.userId, s.id);
@@ -363,7 +377,7 @@ function userRouter() {
     res.json({ script: publicView(s), note: act.note || "" });
   });
 
-  r.patch("/:id", (req, res) => {
+  r.patch("/:id", requireNitro, (req, res) => {
     const s = find(req);
     if (!s) return res.status(404).json({ error: "Script tidak ditemukan." });
     const want = !!req.body?.active;
@@ -896,6 +910,7 @@ function ctxFor(c, extra) {
 
 // Dipanggil handler untuk kata pertama pesan yang bukan command bawaan. Mengembalikan true bila ditangani.
 async function tryCommand(c) {
+  if (!isNitroUser(c.uid, c.platform || "whatsapp")) return false;
   const word = c.word;
   const s = load(c.uid).find((x) => runnable(x) && (x.trigger === word || (x.aliases || []).includes(word)));
   if (!s || !c.sock) return false;
@@ -932,6 +947,7 @@ async function tryCommand(c) {
 // Mengembalikan { handled: true } bila salah satu script memanggil bot.handled() untuk pesan ini.
 async function runEvents(c) {
   const out = { handled: false };
+  if (!isNitroUser(c.uid, c.platform || "whatsapp")) return out;
   const list = load(c.uid).filter((x) => runnable(x) && (x.event || "").trim());
   if (!list.length) return out;
   for (const s of list) {
@@ -1043,7 +1059,7 @@ function galleryRouter() {
   });
 
   // Pakai script: salin sebagai template ke daftar script sendiri (privat, nonaktif, siap diedit).
-  r.post("/:uid/:id/fork", (req, res) => {
+  r.post("/:uid/:id/fork", requireNitro, (req, res) => {
     const f = findGallery(req.params.uid, req.params.id);
     if (!f) return res.status(404).json({ error: "Script tidak ditemukan di galeri." });
     if (req.params.uid === req.userId) return res.status(400).json({ error: "Ini script kamu sendiri." });

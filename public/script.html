@@ -792,6 +792,10 @@ document.addEventListener("click", function (e) {
     </div>
     </div>
 
+    <div class="scr-warn hidden" id="nitroWarn" role="alert">
+      <b>Fitur Script khusus member Nitro.</b> Upgrade paket Nitro (WhatsApp, Telegram, atau Discord) di <a href="pricing" style="color:inherit;text-decoration:underline;font-weight:700">halaman Pricing</a> untuk membuat, mengedit, dan menjalankan custom script.
+    </div>
+
     <div class="scr-warn hidden" id="sandboxWarn" role="alert">
       <b>Sandbox belum aktif di server ini.</b> Script bisa dibuat dan disetujui, tetapi belum bisa dijalankan sampai server memakai Node 20.x terbaru atau 22+.
     </div>
@@ -1060,6 +1064,7 @@ document.addEventListener("click", function (e) {
   // Data dari server (/api/bot/scripts). Setiap simpan/hapus/aktif langsung ke backend.
   var items = [];
   var sandboxOk = true;
+  var nitroOk = true;
   var state = { page: 1, status: "all", editingId: null, busy: false };
 
   function api(method, url, body) {
@@ -1077,7 +1082,11 @@ document.addEventListener("click", function (e) {
     return api("GET", "/api/bot/scripts").then(function (j) {
       items = j.scripts || [];
       sandboxOk = j.sandbox !== false;
+      nitroOk = j.nitro !== false;
       $("sandboxWarn").classList.toggle("hidden", sandboxOk);
+      $("nitroWarn").classList.toggle("hidden", nitroOk);
+      $("newBtn").disabled = !nitroOk;
+      $("newBtn").title = nitroOk ? "" : "Khusus member Nitro aktif";
       renderList();
       var ed = new URLSearchParams(location.search).get("edit");
       if (ed && items.some(function (x) { return x.id === ed; })) {
