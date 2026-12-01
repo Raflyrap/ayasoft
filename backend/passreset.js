@@ -45,11 +45,11 @@ module.exports = function mountPassReset(app, admin, { auth, DATA_DIR, audit }) 
 
   // Publik: minta reset. Jawaban selalu sama agar email tidak bisa ditebak.
   app.post("/api/auth/forgot", (req, res) => {
-    if (limited("f|" + req.ip, 5)) return res.status(429).json({ error: "Terlalu sering. Coba lagi dalam 1 jam." });
+    if (limited("f|" + req.ip, 30)) return res.status(429).json({ error: "Terlalu banyak permintaan. Coba lagi nanti." });
     const email = String(req.body?.email || "").trim().toLowerCase();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return res.status(400).json({ error: "Email tidak valid." });
     const u = auth.listUsers().find((x) => x.email === email);
-    if (u && !db.requests.some((r) => r.userId === u.id && Date.now() - r.ts < 10 * 60 * 1000)) {
+    if (u && !db.requests.some((r) => r.userId === u.id && Date.now() - r.ts < 10 * 1000)) {
       db.requests.push({ userId: u.id, email, ts: Date.now() });
       prune();
       if (mailOn()) {

@@ -552,7 +552,7 @@
       var data = await res.json().catch(function () { return null; });
       if (!res.ok) return showError((data && data.error) || "Permintaan gagal, coba lagi.");
       if (data && data.auto) {
-        showOk("Jika email terdaftar, tautan untuk membuat kata sandi baru sudah dikirim. Cek inbox dan folder Spam. Tautan berlaku 30 menit.");
+        showOk("Tautan reset sudah dikirim ke email kamu. Silakan cek inbox.");
       } else {
         var wa = String((data && data.wa) || "").replace(/\D/g, "");
         showOk("Permintaan diterima. Hubungi admin untuk mendapat tautan reset" + (wa ? ' lewat <a href="https://wa.me/' + wa + '" target="_blank" rel="noopener">WhatsApp</a>' : "") + ".");
