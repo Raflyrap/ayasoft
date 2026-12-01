@@ -14,7 +14,7 @@ const PLATFORM_LABEL = { whatsapp: "WhatsApp", telegram: "Telegram", discord: "D
 
 function esc(s) { return String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
 
-const LOGO_URL = `${SITE_URL}/assets/logo-ayasoft.png`;
+const LOGO_URL = `${SITE_URL}/assets/email-logo.png`;
 
 function renderEmailShell({ badge, badgeBg, badgeColor, title, introHtml, ctaText, ctaLink, noteTitle, noteHtml }) {
   return `<!doctype html>
@@ -27,7 +27,7 @@ function renderEmailShell({ badge, badgeBg, badgeColor, title, introHtml, ctaTex
         <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:540px;background:#ffffff;border-radius:20px;overflow:hidden;border:1px solid #e2e8f0;box-shadow:0 12px 32px rgba(15,23,42,.08)">
           <tr>
             <td align="center" style="background:#0f1229;background-image:linear-gradient(135deg,#0f1229 0%,#1e1b4b 55%,#312e81 100%);padding:30px 28px 26px">
-              <img src="${LOGO_URL}" alt="AyaSoft" width="64" height="64" style="display:block;width:64px;height:64px;object-fit:contain;border:0;margin:0 auto 10px">
+              <img src="${LOGO_URL}" alt="AyaSoft" width="136" style="display:block;width:136px;max-width:100%;height:auto;border:0;margin:0 auto 12px">
               <div style="font-size:20px;font-weight:800;letter-spacing:-.3px;color:#ffffff">Aya<span style="color:#a5b4fc">soft.</span></div>
               <div style="font-size:12px;color:#c7d2fe;margin-top:4px;letter-spacing:.3px">Platform Bot WhatsApp, Telegram &amp; Discord</div>
             </td>
