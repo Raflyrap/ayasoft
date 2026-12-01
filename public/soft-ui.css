@@ -455,8 +455,8 @@ a:focus-visible, button:focus-visible, [role="button"]:focus-visible {
   body:has(.drawer) .savebar {
     left: calc(260px + (100vw - 260px) / 2) !important;
     right: auto !important;
-    transform: translateX(-50%);
-    width: min(1044px, calc(100vw - 316px));
+    transform: translateX(-50%) !important;
+    width: min(1044px, calc(100vw - 316px)) !important;
     padding: 12px 18px !important;
   }
 }
