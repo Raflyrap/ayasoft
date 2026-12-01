@@ -273,6 +273,47 @@
       "example": "Kirim {prefix}{command}"
     },
     {
+      "name": "addsewa",
+      "cat": "owner",
+      "aliases": [
+        "addsewa"
+      ],
+      "desc": "Tambah masa sewa grup (owner)",
+      "limit": 0,
+      "level": 0,
+      "cd": 0,
+      "active": true,
+      "maintenance": false,
+      "beta": false,
+      "nitro": false,
+      "cons": [
+        "owner"
+      ],
+      "example": "Kirim {prefix}{command} 30"
+    },
+    {
+      "name": "addwhitelist",
+      "cat": "group",
+      "aliases": [
+        "addwhitelist",
+        "addwl",
+        "addkudeta"
+      ],
+      "desc": "Menambahkan member ke whitelist antikudeta. Member di whitelist boleh mengangkat, menurunkan, atau mengeluarkan admin tanpa dianggap kudeta oleh bot.",
+      "limit": 0,
+      "level": 0,
+      "cd": 5,
+      "active": true,
+      "maintenance": false,
+      "beta": false,
+      "nitro": false,
+      "cons": [
+        "group",
+        "admin"
+      ],
+      "example": "Kirim {prefix}{command} <@user | reply | nomor>"
+    },
+    {
       "name": "addxp",
       "cat": "owner",
       "aliases": [
@@ -448,52 +489,6 @@
       "example": "Kirim {prefix}{command}"
     },
     {
-      "name": "antiswgroup",
-      "cat": "group",
-      "aliases": [
-        "antiswgroup",
-        "antiswgrup",
-        "antigroupsw",
-        "antigroupstatus",
-        "antistatusgroup"
-      ],
-      "desc": "Anti status group: kick, warn, atau hapus status yang men-tag grup",
-      "limit": 0,
-      "level": 0,
-      "cd": 5,
-      "active": true,
-      "maintenance": false,
-      "beta": false,
-      "nitro": false,
-      "cons": [
-        "group",
-        "admin"
-      ],
-      "example": "Kirim {prefix}{command}"
-    },
-    {
-      "name": "antimentionsw",
-      "cat": "group",
-      "aliases": [
-        "antimentionsw",
-        "antitaggroup",
-        "antimentionswgroup"
-      ],
-      "desc": "Anti mention status WhatsApp di grup (kick, warn, atau hapus)",
-      "limit": 0,
-      "level": 0,
-      "cd": 5,
-      "active": true,
-      "maintenance": false,
-      "beta": false,
-      "nitro": false,
-      "cons": [
-        "group",
-        "admin"
-      ],
-      "example": "Kirim {prefix}{command}"
-    },
-    {
       "name": "anticall",
       "cat": "owner",
       "aliases": [
@@ -534,6 +529,48 @@
       "example": "Kirim {prefix}{command}"
     },
     {
+      "name": "antigroupsw",
+      "cat": "group",
+      "aliases": [
+        "antigroupsw"
+      ],
+      "desc": "Blokir status grup / SW grup",
+      "limit": 0,
+      "level": 0,
+      "cd": 5,
+      "active": true,
+      "maintenance": false,
+      "beta": false,
+      "nitro": false,
+      "cons": [
+        "group",
+        "admin"
+      ],
+      "example": "Kirim {prefix}antigroupsw"
+    },
+    {
+      "name": "antikudeta",
+      "cat": "group",
+      "aliases": [
+        "antikudeta",
+        "antikup",
+        "antikudep"
+      ],
+      "desc": "Melindungi struktur admin grup. Jika admin biasa menurunkan admin, mengangkat admin, atau mengeluarkan admin/owner, bot membatalkan perubahannya (mengembalikan admin yang diturunkan / menurunkan admin yang diangkat paksa) lalu menendang pelaku. Bot harus jadi admin. Aksi oleh owner grup atau owner bot tetap dianggap sah.\n\nMember yang didaftarkan lewat .addwhitelist juga dianggap sah dan tidak akan ditendang.",
+      "limit": 0,
+      "level": 0,
+      "cd": 5,
+      "active": true,
+      "maintenance": false,
+      "beta": false,
+      "nitro": false,
+      "cons": [
+        "group",
+        "admin"
+      ],
+      "example": "Kirim {prefix}{command} enable|disable"
+    },
+    {
       "name": "antilink",
       "cat": "group",
       "aliases": [
@@ -568,6 +605,176 @@
       "maintenance": false,
       "beta": false,
       "nitro": true,
+      "cons": [
+        "group",
+        "admin"
+      ],
+      "example": "Kirim {prefix}{command}"
+    },
+    {
+      "name": "antilinkchannel",
+      "cat": "group",
+      "aliases": [
+        "antilinkchannel"
+      ],
+      "desc": "Blokir link channel WhatsApp di grup",
+      "limit": 0,
+      "level": 0,
+      "cd": 5,
+      "active": true,
+      "maintenance": false,
+      "beta": false,
+      "nitro": false,
+      "cons": [
+        "group",
+        "admin"
+      ],
+      "example": "Kirim {prefix}antilinkchannel"
+    },
+    {
+      "name": "antilinknokick",
+      "cat": "group",
+      "aliases": [
+        "antilinknokick"
+      ],
+      "desc": "Hapus link grup WhatsApp tanpa kick pengirim",
+      "limit": 0,
+      "level": 0,
+      "cd": 5,
+      "active": true,
+      "maintenance": false,
+      "beta": false,
+      "nitro": false,
+      "cons": [
+        "group",
+        "admin"
+      ],
+      "example": "Kirim {prefix}antilinknokick"
+    },
+    {
+      "name": "antilinkuniversal",
+      "cat": "group",
+      "aliases": [
+        "antilinkuniversal"
+      ],
+      "desc": "Blokir semua tautan URL di grup",
+      "limit": 0,
+      "level": 0,
+      "cd": 5,
+      "active": true,
+      "maintenance": false,
+      "beta": false,
+      "nitro": false,
+      "cons": [
+        "group",
+        "admin"
+      ],
+      "example": "Kirim {prefix}antilinkuniversal"
+    },
+    {
+      "name": "antiluar",
+      "cat": "group",
+      "aliases": [
+        "antiluar"
+      ],
+      "desc": "Keluarkan otomatis nomor luar Indonesia (+62)",
+      "limit": 0,
+      "level": 0,
+      "cd": 5,
+      "active": true,
+      "maintenance": false,
+      "beta": false,
+      "nitro": false,
+      "cons": [
+        "group",
+        "admin"
+      ],
+      "example": "Kirim {prefix}antiluar"
+    },
+    {
+      "name": "antimentionsw",
+      "cat": "group",
+      "aliases": [
+        "antimentionsw",
+        "antitaggroup",
+        "antimentionswgroup"
+      ],
+      "desc": "Anti mention status WhatsApp di grup (kick, warn, atau hapus)",
+      "limit": 0,
+      "level": 0,
+      "cd": 5,
+      "active": true,
+      "maintenance": false,
+      "beta": false,
+      "nitro": false,
+      "cons": [
+        "group",
+        "admin"
+      ],
+      "example": "Kirim {prefix}{command}"
+    },
+    {
+      "name": "antispam",
+      "cat": "group",
+      "aliases": [
+        "antispam"
+      ],
+      "desc": "Tindak spam pesan beruntun (on/off)",
+      "limit": 0,
+      "level": 0,
+      "cd": 5,
+      "active": true,
+      "maintenance": false,
+      "beta": false,
+      "nitro": false,
+      "cons": [
+        "group",
+        "admin"
+      ],
+      "example": "Kirim {prefix}{command}",
+      "platforms": [
+        "telegram",
+        "discord"
+      ]
+    },
+    {
+      "name": "antisticker",
+      "cat": "group",
+      "aliases": [
+        "antisticker"
+      ],
+      "desc": "Hapus otomatis stiker dari non-admin di grup",
+      "limit": 0,
+      "level": 0,
+      "cd": 5,
+      "active": true,
+      "maintenance": false,
+      "beta": false,
+      "nitro": false,
+      "cons": [
+        "group",
+        "admin"
+      ],
+      "example": "Kirim {prefix}antisticker"
+    },
+    {
+      "name": "antiswgroup",
+      "cat": "group",
+      "aliases": [
+        "antiswgroup",
+        "antiswgrup",
+        "antigroupsw",
+        "antigroupstatus",
+        "antistatusgroup"
+      ],
+      "desc": "Anti status group: kick, warn, atau hapus status yang men-tag grup",
+      "limit": 0,
+      "level": 0,
+      "cd": 5,
+      "active": true,
+      "maintenance": false,
+      "beta": false,
+      "nitro": false,
       "cons": [
         "group",
         "admin"
@@ -614,6 +821,85 @@
         "admin"
       ],
       "example": "Kirim {prefix}{command}"
+    },
+    {
+      "name": "antiwame",
+      "cat": "group",
+      "aliases": [
+        "antiwame"
+      ],
+      "desc": "Blokir link wa.me dan kick pengirim",
+      "limit": 0,
+      "level": 0,
+      "cd": 5,
+      "active": true,
+      "maintenance": false,
+      "beta": false,
+      "nitro": false,
+      "cons": [
+        "group",
+        "admin"
+      ],
+      "example": "Kirim {prefix}antiwame"
+    },
+    {
+      "name": "antiwamenokick",
+      "cat": "group",
+      "aliases": [
+        "antiwamenokick"
+      ],
+      "desc": "Hapus link wa.me tanpa kick pengirim",
+      "limit": 0,
+      "level": 0,
+      "cd": 5,
+      "active": true,
+      "maintenance": false,
+      "beta": false,
+      "nitro": false,
+      "cons": [
+        "group",
+        "admin"
+      ],
+      "example": "Kirim {prefix}antiwamenokick"
+    },
+    {
+      "name": "apakah",
+      "cat": "random",
+      "aliases": [
+        "apakah"
+      ],
+      "desc": "Jawaban ya atau tidak",
+      "limit": 0,
+      "level": 0,
+      "cd": 5,
+      "active": true,
+      "maintenance": false,
+      "beta": false,
+      "nitro": false,
+      "cons": [],
+      "example": "apakah besok hujan",
+      "platforms": [
+        "whatsapp",
+        "telegram",
+        "discord"
+      ]
+    },
+    {
+      "name": "asahotak",
+      "cat": "game",
+      "aliases": [
+        "asahotak"
+      ],
+      "desc": "Main game tebak-tebakan asah otak",
+      "limit": 0,
+      "level": 0,
+      "cd": 5,
+      "active": true,
+      "maintenance": false,
+      "beta": false,
+      "nitro": false,
+      "cons": [],
+      "example": "Kirim {prefix}asahotak"
     },
     {
       "name": "autoai",
@@ -769,14 +1055,13 @@
       "example": "Kirim {prefix}{command}"
     },
     {
-      "name": "videosuara",
-      "cat": "tools",
+      "name": "batal",
+      "cat": "shop",
       "aliases": [
-        "videosuara",
-        "videosound"
+        "batal"
       ],
-      "desc": "Ubah video menjadi MP4 dengan suara",
-      "limit": 1,
+      "desc": "Batalkan pesanan pending milikmu",
+      "limit": 0,
       "level": 0,
       "cd": 5,
       "active": true,
@@ -784,24 +1069,30 @@
       "beta": false,
       "nitro": false,
       "cons": [],
-      "example": "Reply video lalu kirim {prefix}{command}"
+      "example": "Kirim {prefix}{command}",
+      "platforms": [
+        "telegram",
+        "discord"
+      ]
     },
     {
-      "name": "smeme",
-      "cat": "tools",
+      "name": "belumabsen",
+      "cat": "group",
       "aliases": [
-        "smeme"
+        "belumabsen"
       ],
-      "desc": "Buat stiker meme dengan teks besar dari gambar atau stiker",
-      "limit": 1,
+      "desc": "Lihat daftar anggota yang belum absen",
+      "limit": 0,
       "level": 0,
       "cd": 5,
       "active": true,
       "maintenance": false,
       "beta": false,
       "nitro": false,
-      "cons": [],
-      "example": "Reply gambar lalu kirim {prefix}{command} halo|dunia"
+      "cons": [
+        "group"
+      ],
+      "example": "Kirim {prefix}belumabsen"
     },
     {
       "name": "blur",
@@ -819,6 +1110,23 @@
       "nitro": false,
       "cons": [],
       "example": "Kirim {prefix}{command}"
+    },
+    {
+      "name": "bom",
+      "cat": "game",
+      "aliases": [
+        "bom"
+      ],
+      "desc": "Main game tebak kotak bom",
+      "limit": 0,
+      "level": 0,
+      "cd": 5,
+      "active": true,
+      "maintenance": false,
+      "beta": false,
+      "nitro": false,
+      "cons": [],
+      "example": "Kirim {prefix}bom"
     },
     {
       "name": "brat",
@@ -929,6 +1237,23 @@
       "example": "Kirim {prefix}{command}"
     },
     {
+      "name": "caklontong",
+      "cat": "game",
+      "aliases": [
+        "caklontong"
+      ],
+      "desc": "Main game kuis Cak Lontong",
+      "limit": 0,
+      "level": 0,
+      "cd": 5,
+      "active": true,
+      "maintenance": false,
+      "beta": false,
+      "nitro": false,
+      "cons": [],
+      "example": "Kirim {prefix}caklontong"
+    },
+    {
       "name": "calc",
       "cat": "tools",
       "aliases": [
@@ -982,6 +1307,44 @@
       "example": "Kirim {prefix}{command}"
     },
     {
+      "name": "cekabsen",
+      "cat": "group",
+      "aliases": [
+        "cekabsen"
+      ],
+      "desc": "Lihat daftar anggota yang sudah absen",
+      "limit": 0,
+      "level": 0,
+      "cd": 5,
+      "active": true,
+      "maintenance": false,
+      "beta": false,
+      "nitro": false,
+      "cons": [
+        "group"
+      ],
+      "example": "Kirim {prefix}cekabsen"
+    },
+    {
+      "name": "cekidgroup",
+      "cat": "group",
+      "aliases": [
+        "cekidgroup"
+      ],
+      "desc": "Lihat ID JID grup saat ini",
+      "limit": 0,
+      "level": 0,
+      "cd": 5,
+      "active": true,
+      "maintenance": false,
+      "beta": false,
+      "nitro": false,
+      "cons": [
+        "group"
+      ],
+      "example": "Kirim {prefix}cekidgroup"
+    },
+    {
       "name": "cekkhodam",
       "cat": "fun",
       "aliases": [
@@ -1033,6 +1396,60 @@
       "nitro": false,
       "cons": [],
       "example": "Kirim {prefix}{command}"
+    },
+    {
+      "name": "ceksewa",
+      "cat": "general",
+      "aliases": [
+        "ceksewa",
+        "cekSewa"
+      ],
+      "desc": "Cek masa sewa grup ini",
+      "limit": 0,
+      "level": 0,
+      "cd": 5,
+      "active": true,
+      "maintenance": false,
+      "beta": false,
+      "nitro": false,
+      "cons": [],
+      "example": "Kirim {prefix}{command}"
+    },
+    {
+      "name": "cekwarn",
+      "cat": "group",
+      "aliases": [
+        "cekwarn"
+      ],
+      "desc": "Cek jumlah peringatan (warn) anggota",
+      "limit": 0,
+      "level": 0,
+      "cd": 5,
+      "active": true,
+      "maintenance": false,
+      "beta": false,
+      "nitro": false,
+      "cons": [
+        "group"
+      ],
+      "example": "Kirim {prefix}cekwarn"
+    },
+    {
+      "name": "changelog",
+      "cat": "general",
+      "aliases": [
+        "changelog"
+      ],
+      "desc": "Lihat riwayat pembaruan bot",
+      "limit": 0,
+      "level": 0,
+      "cd": 5,
+      "active": true,
+      "maintenance": false,
+      "beta": false,
+      "nitro": false,
+      "cons": [],
+      "example": "Kirim {prefix}changelog"
     },
     {
       "name": "clearchat",
@@ -1095,6 +1512,28 @@
       "example": "Kirim {prefix}{command}"
     },
     {
+      "name": "coinflip",
+      "cat": "game",
+      "aliases": [
+        "coinflip",
+        "cf"
+      ],
+      "desc": "Tebak koin",
+      "limit": 0,
+      "level": 0,
+      "cd": 5,
+      "active": true,
+      "maintenance": false,
+      "beta": false,
+      "nitro": false,
+      "cons": [],
+      "example": "Kirim {prefix}{command}",
+      "platforms": [
+        "telegram",
+        "discord"
+      ]
+    },
+    {
       "name": "daily",
       "cat": "game",
       "aliases": [
@@ -1111,6 +1550,23 @@
       "nitro": false,
       "cons": [],
       "example": "Kirim {prefix}{command}"
+    },
+    {
+      "name": "dare",
+      "cat": "game",
+      "aliases": [
+        "dare"
+      ],
+      "desc": "Tantangan acak Truth or Dare",
+      "limit": 0,
+      "level": 0,
+      "cd": 5,
+      "active": true,
+      "maintenance": false,
+      "beta": false,
+      "nitro": false,
+      "cons": [],
+      "example": "Kirim {prefix}dare"
     },
     {
       "name": "delete",
@@ -1134,6 +1590,26 @@
       "example": "Kirim {prefix}{command}"
     },
     {
+      "name": "deleteabsen",
+      "cat": "group",
+      "aliases": [
+        "deleteabsen"
+      ],
+      "desc": "Hapus sesi absen grup",
+      "limit": 0,
+      "level": 0,
+      "cd": 5,
+      "active": true,
+      "maintenance": false,
+      "beta": false,
+      "nitro": false,
+      "cons": [
+        "group",
+        "admin"
+      ],
+      "example": "Kirim {prefix}deleteabsen"
+    },
+    {
       "name": "delpremium",
       "cat": "owner",
       "aliases": [
@@ -1154,6 +1630,65 @@
       "example": "Kirim {prefix}{command}"
     },
     {
+      "name": "delsewa",
+      "cat": "owner",
+      "aliases": [
+        "delsewa"
+      ],
+      "desc": "Hapus masa sewa grup (owner)",
+      "limit": 0,
+      "level": 0,
+      "cd": 0,
+      "active": true,
+      "maintenance": false,
+      "beta": false,
+      "nitro": false,
+      "cons": [
+        "owner"
+      ],
+      "example": "Kirim {prefix}{command}"
+    },
+    {
+      "name": "delwarn",
+      "cat": "group",
+      "aliases": [
+        "delwarn"
+      ],
+      "desc": "Kurangi peringatan (warn) anggota",
+      "limit": 0,
+      "level": 0,
+      "cd": 5,
+      "active": true,
+      "maintenance": false,
+      "beta": false,
+      "nitro": false,
+      "cons": [
+        "group",
+        "admin"
+      ],
+      "example": "Kirim {prefix}delwarn"
+    },
+    {
+      "name": "delwhitelist",
+      "cat": "group",
+      "aliases": [
+        "delwhitelist"
+      ],
+      "desc": "Hapus nomor dari whitelist grup",
+      "limit": 0,
+      "level": 0,
+      "cd": 5,
+      "active": true,
+      "maintenance": false,
+      "beta": false,
+      "nitro": false,
+      "cons": [
+        "group",
+        "admin"
+      ],
+      "example": "Kirim {prefix}delwhitelist"
+    },
+    {
       "name": "demote",
       "cat": "group",
       "aliases": [
@@ -1172,6 +1707,86 @@
         "admin"
       ],
       "example": "Kirim {prefix}{command}"
+    },
+    {
+      "name": "demotedetect",
+      "cat": "group",
+      "aliases": [
+        "demotedetect"
+      ],
+      "desc": "Beri tahu grup saat ada admin diturunkan",
+      "limit": 0,
+      "level": 0,
+      "cd": 5,
+      "active": true,
+      "maintenance": false,
+      "beta": false,
+      "nitro": false,
+      "cons": [
+        "group",
+        "admin"
+      ],
+      "example": "Kirim {prefix}{command} [on|off]"
+    },
+    {
+      "name": "demotedetector",
+      "cat": "group",
+      "aliases": [
+        "demotedetector"
+      ],
+      "desc": "Deteksi dan umumkan penurunan admin grup",
+      "limit": 0,
+      "level": 0,
+      "cd": 5,
+      "active": true,
+      "maintenance": false,
+      "beta": false,
+      "nitro": false,
+      "cons": [
+        "group",
+        "admin"
+      ],
+      "example": "Kirim {prefix}demotedetector"
+    },
+    {
+      "name": "descgc",
+      "cat": "group",
+      "aliases": [
+        "descgc"
+      ],
+      "desc": "Tampilkan deskripsi grup saat ini",
+      "limit": 0,
+      "level": 0,
+      "cd": 5,
+      "active": true,
+      "maintenance": false,
+      "beta": false,
+      "nitro": false,
+      "cons": [
+        "group"
+      ],
+      "example": "Kirim {prefix}descgc"
+    },
+    {
+      "name": "dice",
+      "cat": "game",
+      "aliases": [
+        "dice"
+      ],
+      "desc": "Lempar dadu",
+      "limit": 0,
+      "level": 0,
+      "cd": 5,
+      "active": true,
+      "maintenance": false,
+      "beta": false,
+      "nitro": false,
+      "cons": [],
+      "example": "Kirim {prefix}{command}",
+      "platforms": [
+        "telegram",
+        "discord"
+      ]
     },
     {
       "name": "doc2pdf",
@@ -1263,6 +1878,25 @@
         "premium"
       ],
       "example": "Kirim {prefix}{command}"
+    },
+    {
+      "name": "everyone",
+      "cat": "general",
+      "aliases": [
+        "everyone"
+      ],
+      "desc": "Mention semua anggota grup",
+      "limit": 0,
+      "level": 0,
+      "cd": 5,
+      "active": true,
+      "maintenance": false,
+      "beta": false,
+      "nitro": false,
+      "cons": [
+        "group"
+      ],
+      "example": "Kirim {prefix}everyone"
     },
     {
       "name": "fakeff",
@@ -1446,6 +2080,25 @@
       "example": "Kirim {prefix}{command}"
     },
     {
+      "name": "groupadmin",
+      "cat": "group",
+      "aliases": [
+        "groupadmin"
+      ],
+      "desc": "Tampilkan daftar admin grup",
+      "limit": 0,
+      "level": 0,
+      "cd": 5,
+      "active": true,
+      "maintenance": false,
+      "beta": false,
+      "nitro": false,
+      "cons": [
+        "group"
+      ],
+      "example": "Kirim {prefix}groupadmin"
+    },
+    {
       "name": "groupinfo",
       "cat": "group",
       "aliases": [
@@ -1464,6 +2117,26 @@
         "group"
       ],
       "example": "Kirim {prefix}{command}"
+    },
+    {
+      "name": "groupsetting",
+      "cat": "group",
+      "aliases": [
+        "groupsetting"
+      ],
+      "desc": "Buka atau tutup chat grup (open/close)",
+      "limit": 0,
+      "level": 0,
+      "cd": 5,
+      "active": true,
+      "maintenance": false,
+      "beta": false,
+      "nitro": false,
+      "cons": [
+        "group",
+        "admin"
+      ],
+      "example": "Kirim {prefix}groupsetting"
     },
     {
       "name": "grup",
@@ -1508,6 +2181,23 @@
       "example": "Kirim {prefix}{command}"
     },
     {
+      "name": "hint",
+      "cat": "game",
+      "aliases": [
+        "hint"
+      ],
+      "desc": "Minta petunjuk untuk game yang sedang berjalan",
+      "limit": 0,
+      "level": 0,
+      "cd": 5,
+      "active": true,
+      "maintenance": false,
+      "beta": false,
+      "nitro": false,
+      "cons": [],
+      "example": "Kirim {prefix}hint"
+    },
+    {
       "name": "hitung",
       "cat": "tools",
       "aliases": [
@@ -1523,6 +2213,27 @@
       "nitro": false,
       "cons": [],
       "example": "Kirim {prefix}{command}"
+    },
+    {
+      "name": "id",
+      "cat": "general",
+      "aliases": [
+        "id"
+      ],
+      "desc": "Lihat ID kamu dan chat ini",
+      "limit": 0,
+      "level": 0,
+      "cd": 5,
+      "active": true,
+      "maintenance": false,
+      "beta": false,
+      "nitro": false,
+      "cons": [],
+      "example": "Kirim {prefix}{command}",
+      "platforms": [
+        "telegram",
+        "discord"
+      ]
     },
     {
       "name": "ig",
@@ -1561,13 +2272,12 @@
       "example": "Kirim {prefix}{command}"
     },
     {
-      "name": "infobot",
+      "name": "info",
       "cat": "general",
       "aliases": [
-        "infobot",
-        "botinfo"
+        "info"
       ],
-      "desc": "Informasi bot",
+      "desc": "Info bot, prefix, dan kategori command",
       "limit": 0,
       "level": 0,
       "cd": 5,
@@ -1576,16 +2286,21 @@
       "beta": false,
       "nitro": false,
       "cons": [],
-      "example": "Kirim {prefix}{command}"
+      "example": "Kirim {prefix}{command}",
+      "platforms": [
+        "whatsapp",
+        "telegram",
+        "discord"
+      ]
     },
     {
-      "name": "runtime",
+      "name": "infobot",
       "cat": "general",
       "aliases": [
-        "runtime",
-        "uptime"
+        "infobot",
+        "botinfo"
       ],
-      "desc": "Lama bot sudah berjalan",
+      "desc": "Informasi bot",
       "limit": 0,
       "level": 0,
       "cd": 5,
@@ -1650,6 +2365,50 @@
       "example": "Kirim {prefix}{command}"
     },
     {
+      "name": "kapankah",
+      "cat": "random",
+      "aliases": [
+        "kapankah"
+      ],
+      "desc": "Jawaban waktu acak",
+      "limit": 0,
+      "level": 0,
+      "cd": 5,
+      "active": true,
+      "maintenance": false,
+      "beta": false,
+      "nitro": false,
+      "cons": [],
+      "example": "kapankah aku kaya",
+      "platforms": [
+        "whatsapp",
+        "telegram",
+        "discord"
+      ]
+    },
+    {
+      "name": "katabijak",
+      "cat": "random",
+      "aliases": [
+        "katabijak"
+      ],
+      "desc": "Kata bijak acak",
+      "limit": 0,
+      "level": 0,
+      "cd": 5,
+      "active": true,
+      "maintenance": false,
+      "beta": false,
+      "nitro": false,
+      "cons": [],
+      "example": "Kirim {prefix}{command}",
+      "platforms": [
+        "whatsapp",
+        "telegram",
+        "discord"
+      ]
+    },
+    {
       "name": "kick",
       "cat": "group",
       "aliases": [
@@ -1669,6 +2428,25 @@
         "admin"
       ],
       "example": "Kirim {prefix}{command}"
+    },
+    {
+      "name": "kickme",
+      "cat": "group",
+      "aliases": [
+        "kickme"
+      ],
+      "desc": "Keluarkan diri sendiri dari grup",
+      "limit": 0,
+      "level": 0,
+      "cd": 5,
+      "active": true,
+      "maintenance": false,
+      "beta": false,
+      "nitro": false,
+      "cons": [
+        "group"
+      ],
+      "example": "Kirim {prefix}kickme"
     },
     {
       "name": "kuis",
@@ -1730,6 +2508,46 @@
       "example": "Kirim {prefix}{command}"
     },
     {
+      "name": "leavegc",
+      "cat": "group",
+      "aliases": [
+        "leavegc"
+      ],
+      "desc": "Perintahkan bot keluar dari grup",
+      "limit": 0,
+      "level": 0,
+      "cd": 5,
+      "active": true,
+      "maintenance": false,
+      "beta": false,
+      "nitro": false,
+      "cons": [
+        "group",
+        "owner"
+      ],
+      "example": "Kirim {prefix}leavegc"
+    },
+    {
+      "name": "left",
+      "cat": "group",
+      "aliases": [
+        "left"
+      ],
+      "desc": "Aktifkan/nonaktifkan pesan keluar anggota",
+      "limit": 0,
+      "level": 0,
+      "cd": 5,
+      "active": true,
+      "maintenance": false,
+      "beta": false,
+      "nitro": false,
+      "cons": [
+        "group",
+        "admin"
+      ],
+      "example": "Kirim {prefix}left"
+    },
+    {
       "name": "level",
       "cat": "game",
       "aliases": [
@@ -1749,6 +2567,26 @@
       "example": "Kirim {prefix}{command}"
     },
     {
+      "name": "levelling",
+      "cat": "group",
+      "aliases": [
+        "levelling"
+      ],
+      "desc": "Aktifkan/nonaktifkan sistem level di grup",
+      "limit": 0,
+      "level": 0,
+      "cd": 5,
+      "active": true,
+      "maintenance": false,
+      "beta": false,
+      "nitro": false,
+      "cons": [
+        "group",
+        "admin"
+      ],
+      "example": "Kirim {prefix}levelling"
+    },
+    {
       "name": "limit",
       "cat": "general",
       "aliases": [
@@ -1765,6 +2603,26 @@
       "nitro": false,
       "cons": [],
       "example": "Kirim {prefix}{command}"
+    },
+    {
+      "name": "linkgc",
+      "cat": "group",
+      "aliases": [
+        "linkgc"
+      ],
+      "desc": "Ambil tautan undangan grup",
+      "limit": 0,
+      "level": 0,
+      "cd": 5,
+      "active": true,
+      "maintenance": false,
+      "beta": false,
+      "nitro": false,
+      "cons": [
+        "group",
+        "admin"
+      ],
+      "example": "Kirim {prefix}linkgc"
     },
     {
       "name": "linkgroup",
@@ -1808,6 +2666,25 @@
       "example": "Kirim {prefix}{command}"
     },
     {
+      "name": "listonline",
+      "cat": "group",
+      "aliases": [
+        "listonline"
+      ],
+      "desc": "Lihat daftar anggota yang baru aktif di grup",
+      "limit": 0,
+      "level": 0,
+      "cd": 5,
+      "active": true,
+      "maintenance": false,
+      "beta": false,
+      "nitro": false,
+      "cons": [
+        "group"
+      ],
+      "example": "Kirim {prefix}listonline"
+    },
+    {
       "name": "listprem",
       "cat": "owner",
       "aliases": [
@@ -1825,6 +2702,81 @@
         "owner"
       ],
       "example": "Kirim {prefix}{command}"
+    },
+    {
+      "name": "listtotalpesan",
+      "cat": "owner",
+      "aliases": [
+        "listtotalpesan",
+        "totalpesanlist"
+      ],
+      "desc": "Daftar user dengan total pesan terbanyak",
+      "limit": 0,
+      "level": 0,
+      "cd": 5,
+      "active": true,
+      "maintenance": false,
+      "beta": false,
+      "nitro": false,
+      "cons": [
+        "owner"
+      ],
+      "example": "Kirim {prefix}{command}"
+    },
+    {
+      "name": "listwarn",
+      "cat": "group",
+      "aliases": [
+        "listwarn"
+      ],
+      "desc": "Lihat daftar semua anggota yang terkena warn",
+      "limit": 0,
+      "level": 0,
+      "cd": 5,
+      "active": true,
+      "maintenance": false,
+      "beta": false,
+      "nitro": false,
+      "cons": [
+        "group"
+      ],
+      "example": "Kirim {prefix}listwarn"
+    },
+    {
+      "name": "listwhitelist",
+      "cat": "group",
+      "aliases": [
+        "listwhitelist"
+      ],
+      "desc": "Lihat daftar whitelist grup",
+      "limit": 0,
+      "level": 0,
+      "cd": 5,
+      "active": true,
+      "maintenance": false,
+      "beta": false,
+      "nitro": false,
+      "cons": [
+        "group"
+      ],
+      "example": "Kirim {prefix}listwhitelist"
+    },
+    {
+      "name": "math",
+      "cat": "game",
+      "aliases": [
+        "math"
+      ],
+      "desc": "Main kuis matematika cepat",
+      "limit": 0,
+      "level": 0,
+      "cd": 5,
+      "active": true,
+      "maintenance": false,
+      "beta": false,
+      "nitro": false,
+      "cons": [],
+      "example": "Kirim {prefix}math"
     },
     {
       "name": "meme",
@@ -1943,6 +2895,23 @@
       "example": "Kirim {prefix}{command}"
     },
     {
+      "name": "nyerah",
+      "cat": "game",
+      "aliases": [
+        "nyerah"
+      ],
+      "desc": "Menyerah dan lihat jawaban game yang sedang aktif",
+      "limit": 0,
+      "level": 0,
+      "cd": 5,
+      "active": true,
+      "maintenance": false,
+      "beta": false,
+      "nitro": false,
+      "cons": [],
+      "example": "Kirim {prefix}nyerah"
+    },
+    {
       "name": "open",
       "cat": "group",
       "aliases": [
@@ -1984,6 +2953,27 @@
       "example": "Kirim {prefix}{command}"
     },
     {
+      "name": "order",
+      "cat": "shop",
+      "aliases": [
+        "order"
+      ],
+      "desc": "Pesan produk",
+      "limit": 0,
+      "level": 0,
+      "cd": 5,
+      "active": true,
+      "maintenance": false,
+      "beta": false,
+      "nitro": false,
+      "cons": [],
+      "example": "Kirim {prefix}{command}",
+      "platforms": [
+        "telegram",
+        "discord"
+      ]
+    },
+    {
       "name": "owner",
       "cat": "general",
       "aliases": [
@@ -2021,6 +3011,71 @@
       "example": "Kirim {prefix}{command}"
     },
     {
+      "name": "pantun",
+      "cat": "random",
+      "aliases": [
+        "pantun"
+      ],
+      "desc": "Pantun acak",
+      "limit": 0,
+      "level": 0,
+      "cd": 5,
+      "active": true,
+      "maintenance": false,
+      "beta": false,
+      "nitro": false,
+      "cons": [],
+      "example": "Kirim {prefix}{command}",
+      "platforms": [
+        "whatsapp",
+        "telegram",
+        "discord"
+      ]
+    },
+    {
+      "name": "pesanan",
+      "cat": "shop",
+      "aliases": [
+        "pesanan",
+        "orders"
+      ],
+      "desc": "Lihat pesanan kamu",
+      "limit": 0,
+      "level": 0,
+      "cd": 5,
+      "active": true,
+      "maintenance": false,
+      "beta": false,
+      "nitro": false,
+      "cons": [],
+      "example": "Kirim {prefix}{command}",
+      "platforms": [
+        "telegram",
+        "discord"
+      ]
+    },
+    {
+      "name": "pilih",
+      "cat": "game",
+      "aliases": [
+        "pilih"
+      ],
+      "desc": "Pilih acak dari beberapa pilihan (pisah dengan | atau ,)",
+      "limit": 0,
+      "level": 0,
+      "cd": 5,
+      "active": true,
+      "maintenance": false,
+      "beta": false,
+      "nitro": false,
+      "cons": [],
+      "example": "Kirim {prefix}{command}",
+      "platforms": [
+        "telegram",
+        "discord"
+      ]
+    },
+    {
       "name": "ping",
       "cat": "general",
       "aliases": [
@@ -2037,6 +3092,26 @@
       "nitro": false,
       "cons": [],
       "example": "Kirim {prefix}{command}"
+    },
+    {
+      "name": "pinmsg",
+      "cat": "group",
+      "aliases": [
+        "pinmsg"
+      ],
+      "desc": "Sematkan (pin) pesan di grup",
+      "limit": 0,
+      "level": 0,
+      "cd": 5,
+      "active": true,
+      "maintenance": false,
+      "beta": false,
+      "nitro": false,
+      "cons": [
+        "group",
+        "admin"
+      ],
+      "example": "Kirim {prefix}pinmsg"
     },
     {
       "name": "pinterest",
@@ -2169,6 +3244,46 @@
       "example": "Kirim {prefix}{command}"
     },
     {
+      "name": "promotedetect",
+      "cat": "group",
+      "aliases": [
+        "promotedetect"
+      ],
+      "desc": "Beri tahu grup saat ada anggota dijadikan admin",
+      "limit": 0,
+      "level": 0,
+      "cd": 5,
+      "active": true,
+      "maintenance": false,
+      "beta": false,
+      "nitro": false,
+      "cons": [
+        "group",
+        "admin"
+      ],
+      "example": "Kirim {prefix}{command} [on|off]"
+    },
+    {
+      "name": "promotedetector",
+      "cat": "group",
+      "aliases": [
+        "promotedetector"
+      ],
+      "desc": "Deteksi dan umumkan promosi admin grup",
+      "limit": 0,
+      "level": 0,
+      "cd": 5,
+      "active": true,
+      "maintenance": false,
+      "beta": false,
+      "nitro": false,
+      "cons": [
+        "group",
+        "admin"
+      ],
+      "example": "Kirim {prefix}promotedetector"
+    },
+    {
       "name": "purchase",
       "cat": "general",
       "aliases": [
@@ -2205,6 +3320,28 @@
       "example": "Kirim {prefix}{command}"
     },
     {
+      "name": "randomnumber",
+      "cat": "random",
+      "aliases": [
+        "randomnumber"
+      ],
+      "desc": "Angka acak",
+      "limit": 0,
+      "level": 0,
+      "cd": 5,
+      "active": true,
+      "maintenance": false,
+      "beta": false,
+      "nitro": false,
+      "cons": [],
+      "example": "randomnumber 1 10",
+      "platforms": [
+        "whatsapp",
+        "telegram",
+        "discord"
+      ]
+    },
+    {
       "name": "rank",
       "cat": "game",
       "aliases": [
@@ -2220,6 +3357,65 @@
       "nitro": false,
       "cons": [],
       "example": "Kirim {prefix}{command}"
+    },
+    {
+      "name": "rate",
+      "cat": "random",
+      "aliases": [
+        "rate"
+      ],
+      "desc": "Nilai acak 0-100",
+      "limit": 0,
+      "level": 0,
+      "cd": 5,
+      "active": true,
+      "maintenance": false,
+      "beta": false,
+      "nitro": false,
+      "cons": [],
+      "example": "rate ganteng",
+      "platforms": [
+        "whatsapp",
+        "telegram",
+        "discord"
+      ]
+    },
+    {
+      "name": "redeem",
+      "cat": "game",
+      "aliases": [
+        "redeem"
+      ],
+      "desc": "Tukarkan kode redeem menjadi hadiah",
+      "limit": 0,
+      "level": 0,
+      "cd": 5,
+      "active": true,
+      "maintenance": false,
+      "beta": false,
+      "nitro": false,
+      "cons": [],
+      "example": "Kirim {prefix}redeem"
+    },
+    {
+      "name": "refreshgroup",
+      "cat": "group",
+      "aliases": [
+        "refreshgroup"
+      ],
+      "desc": "Segarkan cache metadata grup",
+      "limit": 0,
+      "level": 0,
+      "cd": 5,
+      "active": true,
+      "maintenance": false,
+      "beta": false,
+      "nitro": false,
+      "cons": [
+        "group",
+        "admin"
+      ],
+      "example": "Kirim {prefix}refreshgroup"
     },
     {
       "name": "reminder",
@@ -2296,6 +3492,43 @@
       "example": "Kirim {prefix}{command}"
     },
     {
+      "name": "reqjoin",
+      "cat": "group",
+      "aliases": [
+        "reqjoin"
+      ],
+      "desc": "Lihat/setujui/tolak permintaan bergabung grup",
+      "limit": 0,
+      "level": 0,
+      "cd": 5,
+      "active": true,
+      "maintenance": false,
+      "beta": false,
+      "nitro": false,
+      "cons": [
+        "group",
+        "admin"
+      ],
+      "example": "Kirim {prefix}reqjoin"
+    },
+    {
+      "name": "resend",
+      "cat": "general",
+      "aliases": [
+        "resend"
+      ],
+      "desc": "Kirim ulang pesan atau media yang di-reply",
+      "limit": 0,
+      "level": 0,
+      "cd": 5,
+      "active": true,
+      "maintenance": false,
+      "beta": false,
+      "nitro": false,
+      "cons": [],
+      "example": "Kirim {prefix}resend"
+    },
+    {
       "name": "resetlimit",
       "cat": "owner",
       "aliases": [
@@ -2313,6 +3546,30 @@
         "owner"
       ],
       "example": "Kirim {prefix}{command}"
+    },
+    {
+      "name": "resetwarn",
+      "cat": "group",
+      "aliases": [
+        "resetwarn"
+      ],
+      "desc": "Hapus peringatan anggota",
+      "limit": 0,
+      "level": 0,
+      "cd": 5,
+      "active": true,
+      "maintenance": false,
+      "beta": false,
+      "nitro": false,
+      "cons": [
+        "group",
+        "admin"
+      ],
+      "example": "Kirim {prefix}{command}",
+      "platforms": [
+        "telegram",
+        "discord"
+      ]
     },
     {
       "name": "restart",
@@ -2334,6 +3591,44 @@
       "example": "Kirim {prefix}{command}"
     },
     {
+      "name": "revokelink",
+      "cat": "group",
+      "aliases": [
+        "revokelink"
+      ],
+      "desc": "Reset tautan undangan grup",
+      "limit": 0,
+      "level": 0,
+      "cd": 5,
+      "active": true,
+      "maintenance": false,
+      "beta": false,
+      "nitro": false,
+      "cons": [
+        "group",
+        "admin"
+      ],
+      "example": "Kirim {prefix}revokelink"
+    },
+    {
+      "name": "runtime",
+      "cat": "general",
+      "aliases": [
+        "runtime",
+        "uptime"
+      ],
+      "desc": "Lama bot sudah berjalan",
+      "limit": 0,
+      "level": 0,
+      "cd": 5,
+      "active": true,
+      "maintenance": false,
+      "beta": false,
+      "nitro": false,
+      "cons": [],
+      "example": "Kirim {prefix}{command}"
+    },
+    {
       "name": "sc",
       "cat": "general",
       "aliases": [
@@ -2350,6 +3645,23 @@
       "nitro": false,
       "cons": [],
       "example": "Kirim {prefix}{command}"
+    },
+    {
+      "name": "sender",
+      "cat": "general",
+      "aliases": [
+        "sender"
+      ],
+      "desc": "Tampilkan nomor/JID pengirim pesan",
+      "limit": 0,
+      "level": 0,
+      "cd": 5,
+      "active": true,
+      "maintenance": false,
+      "beta": false,
+      "nitro": false,
+      "cons": [],
+      "example": "Kirim {prefix}sender"
     },
     {
       "name": "setbot",
@@ -2391,6 +3703,26 @@
       "example": "Kirim {prefix}{command}"
     },
     {
+      "name": "setdescgc",
+      "cat": "group",
+      "aliases": [
+        "setdescgc"
+      ],
+      "desc": "Ubah deskripsi grup",
+      "limit": 0,
+      "level": 0,
+      "cd": 5,
+      "active": true,
+      "maintenance": false,
+      "beta": false,
+      "nitro": false,
+      "cons": [
+        "group",
+        "admin"
+      ],
+      "example": "Kirim {prefix}setdescgc"
+    },
+    {
       "name": "setname",
       "cat": "group",
       "aliases": [
@@ -2411,6 +3743,26 @@
       "example": "Kirim {prefix}{command}"
     },
     {
+      "name": "setnamegc",
+      "cat": "group",
+      "aliases": [
+        "setnamegc"
+      ],
+      "desc": "Ubah nama grup",
+      "limit": 0,
+      "level": 0,
+      "cd": 5,
+      "active": true,
+      "maintenance": false,
+      "beta": false,
+      "nitro": false,
+      "cons": [
+        "group",
+        "admin"
+      ],
+      "example": "Kirim {prefix}setnamegc"
+    },
+    {
       "name": "setppbot",
       "cat": "owner",
       "aliases": [
@@ -2428,6 +3780,66 @@
         "owner"
       ],
       "example": "Kirim {prefix}{command}"
+    },
+    {
+      "name": "setppgc",
+      "cat": "group",
+      "aliases": [
+        "setppgc"
+      ],
+      "desc": "Ubah foto profil grup dari gambar",
+      "limit": 0,
+      "level": 0,
+      "cd": 5,
+      "active": true,
+      "maintenance": false,
+      "beta": false,
+      "nitro": false,
+      "cons": [
+        "group",
+        "admin"
+      ],
+      "example": "Kirim {prefix}setppgc"
+    },
+    {
+      "name": "setppgcpanjang",
+      "cat": "group",
+      "aliases": [
+        "setppgcpanjang"
+      ],
+      "desc": "Ubah foto profil grup tanpa terpotong",
+      "limit": 0,
+      "level": 0,
+      "cd": 5,
+      "active": true,
+      "maintenance": false,
+      "beta": false,
+      "nitro": false,
+      "cons": [
+        "group",
+        "admin"
+      ],
+      "example": "Kirim {prefix}setppgcpanjang"
+    },
+    {
+      "name": "setwarn",
+      "cat": "group",
+      "aliases": [
+        "setwarn"
+      ],
+      "desc": "Atur batas maksimal warn sebelum kick",
+      "limit": 0,
+      "level": 0,
+      "cd": 5,
+      "active": true,
+      "maintenance": false,
+      "beta": false,
+      "nitro": false,
+      "cons": [
+        "group",
+        "admin"
+      ],
+      "example": "Kirim {prefix}setwarn"
     },
     {
       "name": "setwelcome",
@@ -2485,6 +3897,23 @@
       "example": "Kirim {prefix}{command}"
     },
     {
+      "name": "siapakahaku",
+      "cat": "game",
+      "aliases": [
+        "siapakahaku"
+      ],
+      "desc": "Main game tebak tokoh Siapakah Aku",
+      "limit": 0,
+      "level": 0,
+      "cd": 5,
+      "active": true,
+      "maintenance": false,
+      "beta": false,
+      "nitro": false,
+      "cons": [],
+      "example": "Kirim {prefix}siapakahaku"
+    },
+    {
       "name": "simi",
       "cat": "fun",
       "aliases": [
@@ -2501,6 +3930,61 @@
       "nitro": false,
       "cons": [],
       "example": "Kirim {prefix}{command}"
+    },
+    {
+      "name": "slot",
+      "cat": "game",
+      "aliases": [
+        "slot"
+      ],
+      "desc": "Mesin slot",
+      "limit": 0,
+      "level": 0,
+      "cd": 5,
+      "active": true,
+      "maintenance": false,
+      "beta": false,
+      "nitro": false,
+      "cons": [],
+      "example": "Kirim {prefix}{command}",
+      "platforms": [
+        "telegram",
+        "discord"
+      ]
+    },
+    {
+      "name": "sloth",
+      "cat": "game",
+      "aliases": [
+        "sloth"
+      ],
+      "desc": "Main game slot keberuntungan",
+      "limit": 0,
+      "level": 0,
+      "cd": 5,
+      "active": true,
+      "maintenance": false,
+      "beta": false,
+      "nitro": false,
+      "cons": [],
+      "example": "Kirim {prefix}sloth"
+    },
+    {
+      "name": "smeme",
+      "cat": "tools",
+      "aliases": [
+        "smeme"
+      ],
+      "desc": "Buat stiker meme dengan teks besar dari gambar atau stiker",
+      "limit": 1,
+      "level": 0,
+      "cd": 5,
+      "active": true,
+      "maintenance": false,
+      "beta": false,
+      "nitro": false,
+      "cons": [],
+      "example": "Reply gambar lalu kirim {prefix}{command} halo|dunia"
     },
     {
       "name": "spotify",
@@ -2595,6 +4079,42 @@
       "example": "Kirim {prefix}{command}"
     },
     {
+      "name": "streak",
+      "cat": "general",
+      "aliases": [
+        "streak"
+      ],
+      "desc": "Lihat streak chat harian kamu",
+      "limit": 0,
+      "level": 0,
+      "cd": 5,
+      "active": true,
+      "maintenance": false,
+      "beta": false,
+      "nitro": false,
+      "cons": [],
+      "example": "Kirim {prefix}streak"
+    },
+    {
+      "name": "streakgrup",
+      "cat": "group",
+      "aliases": [
+        "streakgrup"
+      ],
+      "desc": "Lihat peringkat streak harian anggota grup",
+      "limit": 0,
+      "level": 0,
+      "cd": 5,
+      "active": true,
+      "maintenance": false,
+      "beta": false,
+      "nitro": false,
+      "cons": [
+        "group"
+      ],
+      "example": "Kirim {prefix}streakgrup"
+    },
+    {
       "name": "suit",
       "cat": "game",
       "aliases": [
@@ -2604,7 +4124,7 @@
       "limit": 0,
       "level": 0,
       "cd": 5,
-      "active": false,
+      "active": true,
       "maintenance": false,
       "beta": false,
       "nitro": false,
@@ -2612,6 +4132,57 @@
         "group"
       ],
       "example": "Kirim {prefix}{command}"
+    },
+    {
+      "name": "susunkalimat",
+      "cat": "game",
+      "aliases": [
+        "susunkalimat"
+      ],
+      "desc": "Main game menyusun kalimat acak",
+      "limit": 0,
+      "level": 0,
+      "cd": 5,
+      "active": true,
+      "maintenance": false,
+      "beta": false,
+      "nitro": false,
+      "cons": [],
+      "example": "Kirim {prefix}susunkalimat"
+    },
+    {
+      "name": "susunkata",
+      "cat": "game",
+      "aliases": [
+        "susunkata"
+      ],
+      "desc": "Main game menyusun huruf menjadi kata",
+      "limit": 0,
+      "level": 0,
+      "cd": 5,
+      "active": true,
+      "maintenance": false,
+      "beta": false,
+      "nitro": false,
+      "cons": [],
+      "example": "Kirim {prefix}susunkata"
+    },
+    {
+      "name": "susunlirik",
+      "cat": "game",
+      "aliases": [
+        "susunlirik"
+      ],
+      "desc": "Main game melengkapi lirik lagu",
+      "limit": 0,
+      "level": 0,
+      "cd": 5,
+      "active": true,
+      "maintenance": false,
+      "beta": false,
+      "nitro": false,
+      "cons": [],
+      "example": "Kirim {prefix}susunlirik"
     },
     {
       "name": "tagall",
@@ -2634,6 +4205,57 @@
       "example": "Kirim {prefix}{command}"
     },
     {
+      "name": "tebakbendera",
+      "cat": "game",
+      "aliases": [
+        "tebakbendera"
+      ],
+      "desc": "Main game tebak bendera negara",
+      "limit": 0,
+      "level": 0,
+      "cd": 5,
+      "active": true,
+      "maintenance": false,
+      "beta": false,
+      "nitro": false,
+      "cons": [],
+      "example": "Kirim {prefix}tebakbendera"
+    },
+    {
+      "name": "tebakbom",
+      "cat": "game",
+      "aliases": [
+        "tebakbom"
+      ],
+      "desc": "Main game hindari bom di kotak",
+      "limit": 0,
+      "level": 0,
+      "cd": 5,
+      "active": true,
+      "maintenance": false,
+      "beta": false,
+      "nitro": false,
+      "cons": [],
+      "example": "Kirim {prefix}tebakbom"
+    },
+    {
+      "name": "tebakemoji",
+      "cat": "game",
+      "aliases": [
+        "tebakemoji"
+      ],
+      "desc": "Main game tebak kata dari emoji",
+      "limit": 0,
+      "level": 0,
+      "cd": 5,
+      "active": true,
+      "maintenance": false,
+      "beta": false,
+      "nitro": false,
+      "cons": [],
+      "example": "Kirim {prefix}tebakemoji"
+    },
+    {
       "name": "tebakgambar",
       "cat": "game",
       "aliases": [
@@ -2652,6 +4274,74 @@
         "group"
       ],
       "example": "Kirim {prefix}{command}"
+    },
+    {
+      "name": "tebakkata",
+      "cat": "game",
+      "aliases": [
+        "tebakkata"
+      ],
+      "desc": "Main game tebak kata dari petunjuk",
+      "limit": 0,
+      "level": 0,
+      "cd": 5,
+      "active": true,
+      "maintenance": false,
+      "beta": false,
+      "nitro": false,
+      "cons": [],
+      "example": "Kirim {prefix}tebakkata"
+    },
+    {
+      "name": "tekateki",
+      "cat": "game",
+      "aliases": [
+        "tekateki"
+      ],
+      "desc": "Main game teka-teki logika",
+      "limit": 0,
+      "level": 0,
+      "cd": 5,
+      "active": true,
+      "maintenance": false,
+      "beta": false,
+      "nitro": false,
+      "cons": [],
+      "example": "Kirim {prefix}tekateki"
+    },
+    {
+      "name": "tfbalance",
+      "cat": "game",
+      "aliases": [
+        "tfbalance"
+      ],
+      "desc": "Transfer balance ke pengguna lain",
+      "limit": 0,
+      "level": 0,
+      "cd": 5,
+      "active": true,
+      "maintenance": false,
+      "beta": false,
+      "nitro": false,
+      "cons": [],
+      "example": "Kirim {prefix}tfbalance"
+    },
+    {
+      "name": "tictactoe",
+      "cat": "game",
+      "aliases": [
+        "tictactoe"
+      ],
+      "desc": "Main Tic-Tac-Toe 2 pemain di grup",
+      "limit": 0,
+      "level": 0,
+      "cd": 5,
+      "active": true,
+      "maintenance": false,
+      "beta": false,
+      "nitro": false,
+      "cons": [],
+      "example": "Kirim {prefix}tictactoe"
     },
     {
       "name": "tiktok",
@@ -2687,6 +4377,45 @@
       "beta": false,
       "nitro": false,
       "cons": [],
+      "example": "Kirim {prefix}{command}"
+    },
+    {
+      "name": "totag",
+      "cat": "group",
+      "aliases": [
+        "totag"
+      ],
+      "desc": "Teruskan pesan sambil mention semua anggota",
+      "limit": 0,
+      "level": 0,
+      "cd": 5,
+      "active": true,
+      "maintenance": false,
+      "beta": false,
+      "nitro": false,
+      "cons": [
+        "group",
+        "admin"
+      ],
+      "example": "Kirim {prefix}totag"
+    },
+    {
+      "name": "totalpesan",
+      "cat": "owner",
+      "aliases": [
+        "totalpesan"
+      ],
+      "desc": "Aktifkan atau matikan penghitungan total pesan user",
+      "limit": 0,
+      "level": 0,
+      "cd": 5,
+      "active": true,
+      "maintenance": false,
+      "beta": false,
+      "nitro": false,
+      "cons": [
+        "owner"
+      ],
       "example": "Kirim {prefix}{command}"
     },
     {
@@ -2742,6 +4471,23 @@
       "nitro": false,
       "cons": [],
       "example": "Kirim {prefix}{command}"
+    },
+    {
+      "name": "truth",
+      "cat": "game",
+      "aliases": [
+        "truth"
+      ],
+      "desc": "Pertanyaan jujur Truth or Dare",
+      "limit": 0,
+      "level": 0,
+      "cd": 5,
+      "active": true,
+      "maintenance": false,
+      "beta": false,
+      "nitro": false,
+      "cons": [],
+      "example": "Kirim {prefix}truth"
     },
     {
       "name": "tts",
@@ -2800,6 +4546,26 @@
       "example": "Kirim {prefix}{command}"
     },
     {
+      "name": "unpinmsg",
+      "cat": "group",
+      "aliases": [
+        "unpinmsg"
+      ],
+      "desc": "Lepas sematan pesan di grup",
+      "limit": 0,
+      "level": 0,
+      "cd": 5,
+      "active": true,
+      "maintenance": false,
+      "beta": false,
+      "nitro": false,
+      "cons": [
+        "group",
+        "admin"
+      ],
+      "example": "Kirim {prefix}unpinmsg"
+    },
+    {
       "name": "upgrade",
       "cat": "general",
       "aliases": [
@@ -2815,6 +4581,60 @@
       "nitro": false,
       "cons": [],
       "example": "Kirim {prefix}{command}"
+    },
+    {
+      "name": "version",
+      "cat": "general",
+      "aliases": [
+        "version"
+      ],
+      "desc": "Lihat versi bot yang sedang berjalan",
+      "limit": 0,
+      "level": 0,
+      "cd": 5,
+      "active": true,
+      "maintenance": false,
+      "beta": false,
+      "nitro": false,
+      "cons": [],
+      "example": "Kirim {prefix}version"
+    },
+    {
+      "name": "videosuara",
+      "cat": "tools",
+      "aliases": [
+        "videosuara",
+        "videosound"
+      ],
+      "desc": "Ubah video menjadi MP4 dengan suara",
+      "limit": 1,
+      "level": 0,
+      "cd": 5,
+      "active": true,
+      "maintenance": false,
+      "beta": false,
+      "nitro": false,
+      "cons": [],
+      "example": "Reply video lalu kirim {prefix}{command}"
+    },
+    {
+      "name": "vote",
+      "cat": "group",
+      "aliases": [
+        "vote"
+      ],
+      "desc": "Buat atau ikut voting di grup",
+      "limit": 0,
+      "level": 0,
+      "cd": 5,
+      "active": true,
+      "maintenance": false,
+      "beta": false,
+      "nitro": false,
+      "cons": [
+        "group"
+      ],
+      "example": "Kirim {prefix}vote"
     },
     {
       "name": "warn",
@@ -2835,510 +4655,6 @@
         "admin"
       ],
       "example": "Kirim {prefix}{command}"
-    },
-    {
-      "name": "welcome",
-      "cat": "group",
-      "aliases": [
-        "welcome"
-      ],
-      "desc": "Aktifkan pesan welcome",
-      "limit": 0,
-      "level": 0,
-      "cd": 5,
-      "active": true,
-      "maintenance": false,
-      "beta": false,
-      "nitro": false,
-      "cons": [
-        "group",
-        "admin"
-      ],
-      "example": "Kirim {prefix}{command}"
-    },
-    {
-      "name": "youtube",
-      "cat": "downloader",
-      "aliases": [
-        "youtube",
-        "yt",
-        "ytdl"
-      ],
-      "desc": "Unduh video YouTube",
-      "limit": 3,
-      "level": 0,
-      "cd": 5,
-      "active": false,
-      "maintenance": false,
-      "beta": false,
-      "nitro": false,
-      "cons": [
-        "premium"
-      ],
-      "example": "Kirim {prefix}{command}"
-    },
-    {
-      "name": "ceksewa",
-      "cat": "general",
-      "aliases": [
-        "ceksewa",
-        "cekSewa"
-      ],
-      "desc": "Cek masa sewa grup ini",
-      "limit": 0,
-      "level": 0,
-      "cd": 5,
-      "active": true,
-      "maintenance": false,
-      "beta": false,
-      "nitro": false,
-      "cons": [],
-      "example": "Kirim {prefix}{command}"
-    },
-    {
-      "name": "addsewa",
-      "cat": "owner",
-      "aliases": [
-        "addsewa"
-      ],
-      "desc": "Tambah masa sewa grup (owner)",
-      "limit": 0,
-      "level": 0,
-      "cd": 0,
-      "active": true,
-      "maintenance": false,
-      "beta": false,
-      "nitro": false,
-      "cons": [
-        "owner"
-      ],
-      "example": "Kirim {prefix}{command} 30"
-    },
-    {
-      "name": "delsewa",
-      "cat": "owner",
-      "aliases": [
-        "delsewa"
-      ],
-      "desc": "Hapus masa sewa grup (owner)",
-      "limit": 0,
-      "level": 0,
-      "cd": 0,
-      "active": true,
-      "maintenance": false,
-      "beta": false,
-      "nitro": false,
-      "cons": [
-        "owner"
-      ],
-      "example": "Kirim {prefix}{command}"
-    },
-    {
-      "name": "totalpesan",
-      "cat": "owner",
-      "aliases": [
-        "totalpesan"
-      ],
-      "desc": "Aktifkan atau matikan penghitungan total pesan user",
-      "limit": 0,
-      "level": 0,
-      "cd": 5,
-      "active": true,
-      "maintenance": false,
-      "beta": false,
-      "nitro": false,
-      "cons": [
-        "owner"
-      ],
-      "example": "Kirim {prefix}{command}"
-    },
-    {
-      "name": "listtotalpesan",
-      "cat": "owner",
-      "aliases": [
-        "listtotalpesan",
-        "totalpesanlist"
-      ],
-      "desc": "Daftar user dengan total pesan terbanyak",
-      "limit": 0,
-      "level": 0,
-      "cd": 5,
-      "active": true,
-      "maintenance": false,
-      "beta": false,
-      "nitro": false,
-      "cons": [
-        "owner"
-      ],
-      "example": "Kirim {prefix}{command}"
-    },
-    {
-      "name": "antikudeta",
-      "cat": "group",
-      "aliases": [
-        "antikudeta",
-        "antikup",
-        "antikudep"
-      ],
-      "desc": "Melindungi struktur admin grup. Jika admin biasa menurunkan admin, mengangkat admin, atau mengeluarkan admin/owner, bot membatalkan perubahannya (mengembalikan admin yang diturunkan / menurunkan admin yang diangkat paksa) lalu menendang pelaku. Bot harus jadi admin. Aksi oleh owner grup atau owner bot tetap dianggap sah.\n\nMember yang didaftarkan lewat .addwhitelist juga dianggap sah dan tidak akan ditendang.",
-      "limit": 0,
-      "level": 0,
-      "cd": 5,
-      "active": true,
-      "maintenance": false,
-      "beta": false,
-      "nitro": false,
-      "cons": [
-        "group",
-        "admin"
-      ],
-      "example": "Kirim {prefix}{command} enable|disable"
-    },
-    {
-      "name": "addwhitelist",
-      "cat": "group",
-      "aliases": [
-        "addwhitelist",
-        "addwl",
-        "addkudeta"
-      ],
-      "desc": "Menambahkan member ke whitelist antikudeta. Member di whitelist boleh mengangkat, menurunkan, atau mengeluarkan admin tanpa dianggap kudeta oleh bot.",
-      "limit": 0,
-      "level": 0,
-      "cd": 5,
-      "active": true,
-      "maintenance": false,
-      "beta": false,
-      "nitro": false,
-      "cons": [
-        "group",
-        "admin"
-      ],
-      "example": "Kirim {prefix}{command} <@user | reply | nomor>"
-    },
-    {
-      "name": "promotedetect",
-      "cat": "group",
-      "aliases": [
-        "promotedetect"
-      ],
-      "desc": "Beri tahu grup saat ada anggota dijadikan admin",
-      "limit": 0,
-      "level": 0,
-      "cd": 5,
-      "active": true,
-      "maintenance": false,
-      "beta": false,
-      "nitro": false,
-      "cons": [
-        "group",
-        "admin"
-      ],
-      "example": "Kirim {prefix}{command} [on|off]"
-    },
-    {
-      "name": "demotedetect",
-      "cat": "group",
-      "aliases": [
-        "demotedetect"
-      ],
-      "desc": "Beri tahu grup saat ada admin diturunkan",
-      "limit": 0,
-      "level": 0,
-      "cd": 5,
-      "active": true,
-      "maintenance": false,
-      "beta": false,
-      "nitro": false,
-      "cons": [
-        "group",
-        "admin"
-      ],
-      "example": "Kirim {prefix}{command} [on|off]"
-    },
-    {
-      "name": "id",
-      "cat": "general",
-      "aliases": [
-        "id"
-      ],
-      "desc": "Lihat ID kamu dan chat ini",
-      "limit": 0,
-      "level": 0,
-      "cd": 5,
-      "active": true,
-      "maintenance": false,
-      "beta": false,
-      "nitro": false,
-      "cons": [],
-      "example": "Kirim {prefix}{command}",
-      "platforms": [
-        "telegram",
-        "discord"
-      ]
-    },
-    {
-      "name": "info",
-      "cat": "general",
-      "aliases": [
-        "info"
-      ],
-      "desc": "Info bot, prefix, dan kategori command",
-      "limit": 0,
-      "level": 0,
-      "cd": 5,
-      "active": true,
-      "maintenance": false,
-      "beta": false,
-      "nitro": false,
-      "cons": [],
-      "example": "Kirim {prefix}{command}",
-      "platforms": [
-        "whatsapp",
-        "telegram",
-        "discord"
-      ]
-    },
-    {
-      "name": "apakah",
-      "cat": "random",
-      "aliases": [
-        "apakah"
-      ],
-      "desc": "Jawaban ya atau tidak",
-      "limit": 0,
-      "level": 0,
-      "cd": 5,
-      "active": true,
-      "maintenance": false,
-      "beta": false,
-      "nitro": false,
-      "cons": [],
-      "example": "apakah besok hujan",
-      "platforms": [
-        "whatsapp",
-        "telegram",
-        "discord"
-      ]
-    },
-    {
-      "name": "kapankah",
-      "cat": "random",
-      "aliases": [
-        "kapankah"
-      ],
-      "desc": "Jawaban waktu acak",
-      "limit": 0,
-      "level": 0,
-      "cd": 5,
-      "active": true,
-      "maintenance": false,
-      "beta": false,
-      "nitro": false,
-      "cons": [],
-      "example": "kapankah aku kaya",
-      "platforms": [
-        "whatsapp",
-        "telegram",
-        "discord"
-      ]
-    },
-    {
-      "name": "rate",
-      "cat": "random",
-      "aliases": [
-        "rate"
-      ],
-      "desc": "Nilai acak 0-100",
-      "limit": 0,
-      "level": 0,
-      "cd": 5,
-      "active": true,
-      "maintenance": false,
-      "beta": false,
-      "nitro": false,
-      "cons": [],
-      "example": "rate ganteng",
-      "platforms": [
-        "whatsapp",
-        "telegram",
-        "discord"
-      ]
-    },
-    {
-      "name": "katabijak",
-      "cat": "random",
-      "aliases": [
-        "katabijak"
-      ],
-      "desc": "Kata bijak acak",
-      "limit": 0,
-      "level": 0,
-      "cd": 5,
-      "active": true,
-      "maintenance": false,
-      "beta": false,
-      "nitro": false,
-      "cons": [],
-      "example": "Kirim {prefix}{command}",
-      "platforms": [
-        "whatsapp",
-        "telegram",
-        "discord"
-      ]
-    },
-    {
-      "name": "pantun",
-      "cat": "random",
-      "aliases": [
-        "pantun"
-      ],
-      "desc": "Pantun acak",
-      "limit": 0,
-      "level": 0,
-      "cd": 5,
-      "active": true,
-      "maintenance": false,
-      "beta": false,
-      "nitro": false,
-      "cons": [],
-      "example": "Kirim {prefix}{command}",
-      "platforms": [
-        "whatsapp",
-        "telegram",
-        "discord"
-      ]
-    },
-    {
-      "name": "randomnumber",
-      "cat": "random",
-      "aliases": [
-        "randomnumber"
-      ],
-      "desc": "Angka acak",
-      "limit": 0,
-      "level": 0,
-      "cd": 5,
-      "active": true,
-      "maintenance": false,
-      "beta": false,
-      "nitro": false,
-      "cons": [],
-      "example": "randomnumber 1 10",
-      "platforms": [
-        "whatsapp",
-        "telegram",
-        "discord"
-      ]
-    },
-    {
-      "name": "pilih",
-      "cat": "game",
-      "aliases": [
-        "pilih"
-      ],
-      "desc": "Pilih acak dari beberapa pilihan (pisah dengan | atau ,)",
-      "limit": 0,
-      "level": 0,
-      "cd": 5,
-      "active": true,
-      "maintenance": false,
-      "beta": false,
-      "nitro": false,
-      "cons": [],
-      "example": "Kirim {prefix}{command}",
-      "platforms": [
-        "telegram",
-        "discord"
-      ]
-    },
-    {
-      "name": "dice",
-      "cat": "game",
-      "aliases": [
-        "dice"
-      ],
-      "desc": "Lempar dadu",
-      "limit": 0,
-      "level": 0,
-      "cd": 5,
-      "active": true,
-      "maintenance": false,
-      "beta": false,
-      "nitro": false,
-      "cons": [],
-      "example": "Kirim {prefix}{command}",
-      "platforms": [
-        "telegram",
-        "discord"
-      ]
-    },
-    {
-      "name": "slot",
-      "cat": "game",
-      "aliases": [
-        "slot"
-      ],
-      "desc": "Mesin slot",
-      "limit": 0,
-      "level": 0,
-      "cd": 5,
-      "active": true,
-      "maintenance": false,
-      "beta": false,
-      "nitro": false,
-      "cons": [],
-      "example": "Kirim {prefix}{command}",
-      "platforms": [
-        "telegram",
-        "discord"
-      ]
-    },
-    {
-      "name": "coinflip",
-      "cat": "game",
-      "aliases": [
-        "coinflip",
-        "cf"
-      ],
-      "desc": "Tebak koin",
-      "limit": 0,
-      "level": 0,
-      "cd": 5,
-      "active": true,
-      "maintenance": false,
-      "beta": false,
-      "nitro": false,
-      "cons": [],
-      "example": "Kirim {prefix}{command}",
-      "platforms": [
-        "telegram",
-        "discord"
-      ]
-    },
-    {
-      "name": "antispam",
-      "cat": "group",
-      "aliases": [
-        "antispam"
-      ],
-      "desc": "Tindak spam pesan beruntun (on/off)",
-      "limit": 0,
-      "level": 0,
-      "cd": 5,
-      "active": true,
-      "maintenance": false,
-      "beta": false,
-      "nitro": false,
-      "cons": [
-        "group",
-        "admin"
-      ],
-      "example": "Kirim {prefix}{command}",
-      "platforms": [
-        "telegram",
-        "discord"
-      ]
     },
     {
       "name": "warns",
@@ -3365,12 +4681,12 @@
       ]
     },
     {
-      "name": "resetwarn",
+      "name": "welcome",
       "cat": "group",
       "aliases": [
-        "resetwarn"
+        "welcome"
       ],
-      "desc": "Hapus peringatan anggota",
+      "desc": "Aktifkan pesan welcome",
       "limit": 0,
       "level": 0,
       "cd": 5,
@@ -3382,19 +4698,15 @@
         "group",
         "admin"
       ],
-      "example": "Kirim {prefix}{command}",
-      "platforms": [
-        "telegram",
-        "discord"
-      ]
+      "example": "Kirim {prefix}{command}"
     },
     {
-      "name": "order",
-      "cat": "shop",
+      "name": "werewolf2",
+      "cat": "game",
       "aliases": [
-        "order"
+        "werewolf2"
       ],
-      "desc": "Pesan produk",
+      "desc": "Main game Werewolf multiplayer di grup",
       "limit": 0,
       "level": 0,
       "cd": 5,
@@ -3402,55 +4714,31 @@
       "maintenance": false,
       "beta": false,
       "nitro": false,
-      "cons": [],
-      "example": "Kirim {prefix}{command}",
-      "platforms": [
-        "telegram",
-        "discord"
-      ]
+      "cons": [
+        "group"
+      ],
+      "example": "Kirim {prefix}werewolf2"
     },
     {
-      "name": "pesanan",
-      "cat": "shop",
+      "name": "youtube",
+      "cat": "downloader",
       "aliases": [
-        "pesanan",
-        "orders"
+        "youtube",
+        "yt",
+        "ytdl"
       ],
-      "desc": "Lihat pesanan kamu",
-      "limit": 0,
+      "desc": "Unduh video YouTube",
+      "limit": 3,
       "level": 0,
       "cd": 5,
-      "active": true,
+      "active": false,
       "maintenance": false,
       "beta": false,
       "nitro": false,
-      "cons": [],
-      "example": "Kirim {prefix}{command}",
-      "platforms": [
-        "telegram",
-        "discord"
-      ]
-    },
-    {
-      "name": "batal",
-      "cat": "shop",
-      "aliases": [
-        "batal"
+      "cons": [
+        "premium"
       ],
-      "desc": "Batalkan pesanan pending milikmu",
-      "limit": 0,
-      "level": 0,
-      "cd": 5,
-      "active": true,
-      "maintenance": false,
-      "beta": false,
-      "nitro": false,
-      "cons": [],
-      "example": "Kirim {prefix}{command}",
-      "platforms": [
-        "telegram",
-        "discord"
-      ]
+      "example": "Kirim {prefix}{command}"
     }
   ]
 }

@@ -7,7 +7,7 @@ const fs = require("fs");
 const path = require("path");
 const { DATA_DIR } = require("./config");
 
-const ACTIONS = new Set(["promotedetect", "demotedetect"]);
+const ACTIONS = new Set(["promotedetect", "demotedetect", "promotedetector", "demotedetector"]);
 const phoneOf = (jid) => String(jid || "").split("@")[0].split(":")[0].replace(/\D/g, "");
 const fileOf = (uid) => path.join(DATA_DIR, "users", uid, "promotedetect.json");
 
@@ -28,7 +28,7 @@ function save(uid) {
   fs.renameSync(tmp, f);
 }
 
-const KEY = { promotedetect: "promote", demotedetect: "demote" };
+const KEY = { promotedetect: "promote", demotedetect: "demote", promotedetector: "promote", demotedetector: "demote" };
 const isOn = (uid, jid, key) => !!(load(uid)[jid] || {})[key];
 
 async function run({ uid, name, args, jid, say, isGroup }) {

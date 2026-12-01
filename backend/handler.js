@@ -26,6 +26,7 @@ const broadcastmore = require("./broadcastmore");
 const economycmd = require("./economycmd");
 const gamecmd = require("./gamecmd");
 const groupextra = require("./groupextra");
+const extrapack = require("./extrapack");
 const groupprotect = require("./groupprotect");
 const antikudeta = require("./antikudeta");
 const ownerextra = require("./ownerextra");
@@ -412,6 +413,16 @@ async function handleOne(bot, sock, m) {
   if (isGroup && !fromMe) {
     const handled = await groupextra.inspect({ sock, uid, jid, m, sender, text, isOwner, fromMe, bot }).catch(() => false);
     if (handled) { logic.hit(uid, "moderasi_grup", { sender, group: true }); return; }
+  }
+  // Tracking streak/online + proteksi grup tambahan (antilinkchannel, antilinknokick, antilinkuniversal, antiluar, antisticker, antiwame, antiwamenokick).
+  if (!fromMe) {
+    let isAdminMsg = false;
+    if (isGroup && !isOwner) {
+      const gi = await groupInfo(sock, jid, false).catch(() => null);
+      isAdminMsg = !!(gi && gi.admins.has(sender));
+    }
+    const blocked = await extrapack.onMessage({ sock, jid, m, uid, text, sender, senderJid, isGroup, isOwner, isAdmin: isAdminMsg }).catch(() => false);
+    if (blocked) { logic.hit(uid, "proteksi_grup", { sender, group: true }); return; }
   }
 
   // Jawaban game (kuis, tebakgambar, family100) dari chat grup biasa.
@@ -804,6 +815,12 @@ async function handleOne(bot, sock, m) {
     const args = body.split(/\s+/).slice(1);
     const say = (t) => sock.sendMessage(jid, { text: t }, { quoted: m });
     return groupmore.run({ sock, jid, m, uid, name: cmd.name, args, sender, owner: isOwner, say, prefix });
+  }
+  // Paket tambahan: werewolf2, resend, streak, streakgrup, descgc, groupsetting, kickme, leavegc, linkgc, revokelink, listonline, refreshgroup, reqjoin, setdescgc, setnamegc, setppgc, setppgcpanjang, dan proteksi grup ekstra.
+  if (extrapack.ACTIONS.has(cmd.name)) {
+    const args = body.split(/\s+/).slice(1);
+    const say = (t) => sock.sendMessage(jid, { text: t }, { quoted: m });
+    return extrapack.run({ sock, jid, m, uid, name: cmd.name, args, sender, senderJid, isGroup, isOwner, say, prefix });
   }
   // Command afk: tandai diri sedang AFK di grup.
   if (afk.ACTIONS.has(cmd.name)) {
