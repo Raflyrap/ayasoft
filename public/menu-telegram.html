@@ -823,6 +823,7 @@ document.addEventListener("click", function (e) {
       <p>Nyalakan atau matikan command Telegram &amp; Discord, dan atur cooldown. Command yang dimatikan otomatis hilang dari menu.</p></div>
     </div>
     <div class="section-body">
+      <div style="margin-bottom:10px"><input id="cmdSearch" type="search" placeholder="Cari command..." style="width:100%;padding:10px 12px;border-radius:12px" autocomplete="off"></div>
       <div id="cmdList" class="cmd-list"><div class="cmd-empty">Memuat command…</div></div>
     </div>
   </div>
@@ -882,6 +883,7 @@ const VARS = [
   ["status","Status user (Owner/Premium/Free)","Premium"], ["limit","Sisa limit user","100"],
   ["balance","Saldo balance user","5.000"], ["level","Level user","12"], ["tier","Tier user","Gold"],
   ["xp","XP user","1.250"], ["maxXp","XP maksimal di level user","2.000"], ["runtime","Uptime bot","3 hari 4 jam"],
+  ["server","Server panel","ayasoft.my.id"],
   ["countdown(01/01/2099)","Hitung mundur ke tanggal tertentu","40 hari 3 jam"]
 ];
 const KNOWN = new Set(VARS.map(v => v[0]));
@@ -917,7 +919,7 @@ function insertAt(el, text) {
 const GROUPS = [
   ["Pengguna", "#22c55e", ["pushname","sender","status","limit","balance","level","tier","xp","maxXp"]],
   ["Waktu", "#06b6d4", ["ucapan","tanggal","hari","time","wib","wita","wit","countdown(01/01/2099)"]],
-  ["Bot", "#f59e0b", ["prefix","namebot","runtime"]]
+  ["Bot", "#f59e0b", ["prefix","namebot","runtime","server"]]
 ];
 const VGROUP = {}; GROUPS.forEach(g => g[2].forEach(n => VGROUP[n] = g[1]));
 $("varList").innerHTML = GROUPS.map(([title, color, names]) => `<div class="vgroup" style="--c:${color}"><h4>${title}</h4><div class="vgrid">` +
@@ -1066,9 +1068,8 @@ $("saveMenu").addEventListener("click", async () => {
 $("resetMenu").addEventListener("click", async () => {
   if (!confirm("Reset menu ke template default? Perubahan yang belum disimpan akan hilang.")) return;
   try {
-    const def = PLATFORM_DEFAULTS[PLATFORM] || DEFAULT_MENU;
-    await apiMenu("PUT", { text: def });
-    ta.value = def; savedMenu = def; paint();
+    const d = await apiMenu("PUT", { reset: true });
+    ta.value = d.text || ""; savedMenu = ta.value; paint();
     toast("Menu direset ke default");
   } catch (err) { toast(err.message, "err"); }
 });
@@ -1234,18 +1235,14 @@ paint();
 syncType();
 
 /* ---------- Command Telegram & Discord ---------- */
-const TG_DC_CMDS = ["menu","ping","id","profile","calc","pilih","dice","balance","daily","transfer","leaderboard","slot","coinflip","antilink","antispam","welcome","setwelcome","kick","ban","unban","warn","warns","resetwarn","del","katalog","order","pesanan","batal"];
 let cmdList = [];
-function findCmd(n) {
-  const k = n.toLowerCase();
-  return cmdList.find(c => c.name.toLowerCase() === k || (c.aliases || []).some(a => String(a).toLowerCase() === k));
-}
 function renderCmds() {
+  const q = ($("cmdSearch")?.value || "").trim().toLowerCase();
   const rows = [];
   const seen = new Set();
-  for (const n of TG_DC_CMDS) {
-    const c = findCmd(n);
+  for (const c of cmdList) {
     if (!c || seen.has(c.name)) continue;
+    if (q && !c.name.toLowerCase().includes(q) && !(c.desc || "").toLowerCase().includes(q) && !(c.aliases || []).some(a => String(a).toLowerCase().includes(q))) continue;
     seen.add(c.name);
     rows.push(`<div class="cmd-row">
       <div class="cmd-info"><div class="cmd-name">${esc(c.name)}</div><div class="cmd-desc">${esc(c.desc || "")}</div></div>
@@ -1253,8 +1250,9 @@ function renderCmds() {
       <div class="sw" title="Aktif / nonaktif"><input type="checkbox" data-act="${esc(c.name)}" ${c.active ? "checked" : ""} aria-label="Aktifkan ${esc(c.name)}"><span></span></div>
     </div>`);
   }
-  $("cmdList").innerHTML = rows.length ? rows.join("") : `<div class="cmd-empty">Belum ada command untuk platform ini.</div>`;
+  $("cmdList").innerHTML = rows.length ? rows.join("") : `<div class="cmd-empty">${q ? "Tidak ada command yang cocok." : "Belum ada command untuk platform ini."}</div>`;
 }
+$("cmdSearch")?.addEventListener("input", renderCmds);
 async function saveCmd(name, fields) {
   const r = await fetch("/api/bot/commands/" + encodeURIComponent(name) + "?platform=" + PLATFORM, {
     method: "PUT", headers: { "Content-Type": "application/json" }, credentials: "same-origin", body: JSON.stringify(fields),

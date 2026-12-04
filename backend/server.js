@@ -901,9 +901,14 @@ const cmdPlat = (q) => (q === "telegram" || q === "discord" ? q : "whatsapp");
 app.get("/api/bot/commands", auth.requireAuth, (req, res) => {
   // Command khusus Telegram/Discord (field "platforms") hanya muncul di halaman platform-nya.
   const plat = cmdPlat(req.query.platform);
+  let cmds = U.getCommands(req.userId, plat).filter((c) => !c.platforms || c.platforms.includes(plat));
+  if (plat === "telegram" || plat === "discord") {
+    const mb = new Set(Object.keys(require("./multibot/core").CMDS));
+    cmds = cmds.filter((c) => mb.has(c.name));
+  }
   res.json({
     platform: plat,
-    commands: U.getCommands(req.userId, plat).filter((c) => !c.platforms || c.platforms.includes(plat)),
+    commands: cmds,
     defaults: U.DEFAULTS.commands,
     aliasLocked: !auth.isAdminRequest(req),
   });
