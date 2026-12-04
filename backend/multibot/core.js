@@ -588,7 +588,13 @@ async function onMessage(uid, msg) {
 
   const p = parseCommand(msg.text, settings, msg.platform);
   if (!p) return;
-  const cmd = BY_WORD.get(p.word);
+  const stList = U.getCommands(uid, msg.platform);
+  let cmd = BY_WORD.get(p.word);
+  let st = cmd ? stList.find((x) => x.name === cmd.name) : null;
+  if (!cmd) {
+    st = stList.find((x) => (x.aliases || []).some((a) => String(a).toLowerCase() === p.word));
+    if (st) cmd = BY_WORD.get(st.name);
+  }
   if (!cmd) {
     const cc = extraplatform.pData(uid, msg.platform).customCmds?.[p.word];
     if (cc) {
@@ -597,27 +603,46 @@ async function onMessage(uid, msg) {
     }
     return;
   }
-  if (cmd.scope === "group" && !msg.isGroup) return say("Command ini hanya bisa dipakai di grup.");
-  if (cmd.scope === "owner" && !owner) return say("Command ini khusus owner bot.");
-  if (cmd.scope === "admin") {
-    if (!msg.isGroup) return say("Command ini hanya bisa dipakai di grup.");
-    if (!owner && !(await msg.client.isAdmin(msg))) return say("Command ini khusus admin grup.");
-  }
-  // Pengaturan command milik platform ini (terpisah dari WhatsApp / platform lain).
-  const st = U.getCommands(uid, msg.platform).find((x) => x.name === cmd.name);
   if (st && (!st.active || st.maintenance)) return;
+  const cons = st && Array.isArray(st.cons) ? st.cons : null;
+  const needGroup = cons ? cons.includes("group") : (cmd.scope === "group" || cmd.scope === "admin");
+  const needPriv = cons ? cons.includes("private") : false;
+  const needOwner = cons ? cons.includes("owner") : (cmd.scope === "owner");
+  const needAdmin = cons ? cons.includes("admin") : (cmd.scope === "admin");
+  const needPrem = cons ? cons.includes("premium") : false;
+
+  if (needGroup && !msg.isGroup) return say("Command ini hanya bisa dipakai di grup.");
+  if (needPriv && msg.isGroup) return say("Command ini hanya bisa dipakai di chat pribadi.");
+  if (needOwner && !owner) return say("Command ini khusus owner bot.");
+  if (needAdmin && !owner) {
+    if (!msg.isGroup) return say("Command ini hanya bisa dipakai di grup.");
+    if (!(await msg.client.isAdmin(msg))) return say("Command ini khusus admin grup.");
+  }
+  if (needPrem && !owner && !E.isPremium(uid, base.key)) {
+    return say("Command ini khusus pengguna Premium.");
+  }
   const cdMs = st && st.cd > 0 ? st.cd * 1000 : CD_MS;
   const ck = `${base.key}|${cmd.name}`;
   if (cdMs && Date.now() - (cd.get(ck) || 0) < cdMs) return;
   cd.set(ck, Date.now());
   if (cd.size > 20000) cd.clear();
 
+  if (!owner && st && (st.limit > 0 || st.level > 0)) {
+    const chk = E.consume(uid, base.key, { limitCost: st.limit || 0, levelReq: st.level || 0 }, settings);
+    if (!chk.ok) {
+      return say(chk.reason === "level" ? `Level belum cukup. Dibutuhkan level ${chk.need}.` : "Limit harianmu tidak cukup.");
+    }
+    if (chk.leveledUp) await say(`🎉 ${msg.senderName} naik ke level ${chk.level} (${chk.tier})!`);
+  }
+
   const ctx = { ...base, msg, name: cmd.name, args: p.args, rest: p.rest };
   try {
     await cmd.run(ctx);
     U.appendStat(uid, { t: Date.now(), cmd: cmd.name, cat: cmd.cat, user: base.key, group: !!msg.isGroup });
-    const x = E.consume(uid, base.key, { limitCost: 0, levelReq: 0 }, settings);
-    if (x.ok && x.leveledUp) await say(`🎉 ${msg.senderName} naik ke level ${x.level} (${x.tier})!`);
+    if (!st || (!st.limit && !st.level)) {
+      const x = E.consume(uid, base.key, { limitCost: 0, levelReq: 0 }, settings);
+      if (x.ok && x.leveledUp) await say(`🎉 ${msg.senderName} naik ke level ${x.level} (${x.tier})!`);
+    }
   } catch (err) {
     msg.client.log?.(`Command ${cmd.name}: ${err.message}`, "err");
     try { await msg.reply("Terjadi kesalahan saat menjalankan command."); } catch (_) {}
